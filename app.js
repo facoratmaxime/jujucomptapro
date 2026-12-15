@@ -1,6 +1,6 @@
-/* Not'ax
+/* Not'axe
  * Data (PDF, notes, tax sheets) is kept on the device (IndexedDB, works offline)
- * and synced with a "Not'ax" folder in Google Drive (drive.js).
+ * and synced with a "Not'axe" folder in Google Drive (drive.js).
  * Nothing is sent to GitHub. */
 'use strict';
 
@@ -22,7 +22,7 @@ const MODELES = 'Modèles de taxe';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let root = null;        // root node ("Not'ax")
+let root = null;        // root node ("Not'axe")
 let compta = null;      // root/Comptabilité
 let current = null;     // displayed section
 let rerender = null;    // redraws the current screen (after a sync brought changes)
@@ -107,7 +107,7 @@ async function boot() {
   $('#status').onclick = statusClick;
   await Drive.init();
   renderNav();
-  toast("Not'ax · " + versionText(), 3500);
+  toast("Not'axe · " + versionText(), 3500);
   setTimeout(Search.indexPdfs, 4000);
   let gsT = null;
   $('#gs').oninput = () => { clearTimeout(gsT); gsT = setTimeout(() => { const q = $('#gs').value.trim(); if (q.length > 1) { if (leave()) viewSearch(q); } }, 350); };

@@ -6,7 +6,7 @@
 const DB_NAME = 'fortier-appli';
 const DB_VER = 2;
 const ROOT_ID = 'root';
-const ROOT_NAME = "Not'ax";
+const ROOT_NAME = "Not'axe";
 
 let _db = null;
 function db() {

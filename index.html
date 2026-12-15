@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Not'ax</title>
+<title>Not'axe</title>
 <meta name="theme-color" content="#1f3a5f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Not'ax">
-<link rel="stylesheet" href="style.css?v=1.8">
+<meta name="apple-mobile-web-app-title" content="Not'axe">
+<link rel="stylesheet" href="style.css?v=1.9">
 </head>
 <body>
 <header class="top">
   <button id="menuBtn" class="ghost only-mobile" aria-label="Menu">☰</button>
   <img src="logo-96.png" alt="" class="logo" width="34" height="34">
-  <h1>Not'ax</h1>
+  <h1>Not'axe</h1>
   <form id="gsForm" class="gs" role="search"><input type="search" id="gs" placeholder="Rechercher partout…" aria-label="Rechercher partout" autocomplete="off"></form>
   <button id="status" class="status" type="button"></button>
 </header>
@@ -33,13 +33,13 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.update().catch(() => {})));
 }
 </script>
-<script src="version.js?v=1.8"></script>
-<script src="config.js?v=1.8"></script>
+<script src="version.js?v=1.9"></script>
+<script src="config.js?v=1.9"></script>
 <script src="lib/pdf.min.js"></script>
-<script src="store.js?v=1.8"></script>
-<script src="drive.js?v=1.8"></script>
-<script src="taxe.js?v=1.8"></script>
-<script src="search.js?v=1.8"></script>
-<script src="app.js?v=1.8"></script>
+<script src="store.js?v=1.9"></script>
+<script src="drive.js?v=1.9"></script>
+<script src="taxe.js?v=1.9"></script>
+<script src="search.js?v=1.9"></script>
+<script src="app.js?v=1.9"></script>
 </body>
 </html>
