@@ -19,6 +19,31 @@ const API = process.env.PISTE_API_URL || (SANDBOX ? 'https://sandbox-api.piste.g
 const CODE_COMMERCE = 'LEGITEXT000005634379';
 const FROM = +(process.env.LF_FROM || 1), TO = +(process.env.LF_TO || 200);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const UA = 'Notaxe/1.0 (+https://github.com/facoratmaxime/jujucomptapro)';
+let diagDone = false;
+/* on the first refusal, try a few variants to see what the gateway accepts (statuses only, no secret printed) */
+async function diagnose() {
+  console.log('--- Diagnostic du refus 403 ---');
+  const t = await getToken();
+  const probes = [
+    ['GET', '/consult/ping', null, {}],
+    ['GET', '/search/ping', null, {}],
+    ['POST', '/consult/getArticle', { id: 'LEGIARTI000032132242' }, {}],
+    ['POST', '/consult/getArticle', { id: 'LEGIARTI000032132242' }, { 'User-Agent': 'curl/8.5.0' }],
+    ['POST', '/consult/getArticle', { id: 'LEGIARTI000032132242' }, { Accept: '*/*' }],
+    ['POST', '/consult/getArticleWithIdandNum', { id: CODE_COMMERCE, num: 'A444-127' }, {}],
+    ['POST', '/search', { fond: 'CODE_ETAT', recherche: { champs: [{ typeChamp: 'NUM_ARTICLE', operateur: 'ET', criteres: [{ typeRecherche: 'EXACTE', valeur: 'A444-127', operateur: 'ET' }] }], pageNumber: 1, pageSize: 1, operateur: 'ET', sort: 'PERTINENCE', typePagination: 'ARTICLE' } }, {}],
+  ];
+  for (const [m, p, b, h] of probes) {
+    try {
+      const r = await fetch(API + p, { method: m, headers: { Authorization: 'Bearer ' + t, Accept: 'application/json', 'User-Agent': UA, ...(b ? { 'Content-Type': 'application/json' } : {}), ...h }, body: b ? JSON.stringify(b) : undefined });
+      const txt = (await r.text()).replace(/\s+/g, ' ').slice(0, 160);
+      console.log(`${m} ${p} ${Object.keys(h).length ? JSON.stringify(h) + ' ' : ''}→ ${r.status} ${r.headers.get('content-type') || ''} | ${txt}`);
+    } catch (e) { console.log(`${m} ${p} → erreur réseau : ${e.message}`); }
+  }
+  console.log(`API : ${API}`);
+  console.log('--- fin du diagnostic ---');
+}
 
 const { PISTE_CLIENT_ID: ID, PISTE_CLIENT_SECRET: SECRET } = process.env;
 if (!ID || !SECRET) { console.error('PISTE_CLIENT_ID / PISTE_CLIENT_SECRET manquants (secrets du dépôt GitHub).'); process.exit(1); }
@@ -30,11 +55,13 @@ async function getToken() {
     body: new URLSearchParams({ grant_type: 'client_credentials', client_id: ID, client_secret: SECRET, scope: 'openid' }) });
   if (!r.ok) throw new Error(`Jeton PISTE refusé (${r.status}) : ${(await r.text()).slice(0, 300)}`);
   const j = await r.json();
+  if (!token) console.log(`Jeton obtenu (type ${j.token_type || '?'}, portée « ${j.scope || '?'} », ${j.expires_in || '?'} s).`);
   token = j.access_token; tokenExp = Date.now() + ((j.expires_in || 3600) - 120) * 1000;
   return token;
 }
 async function call(path, body, attempt = 0) {
-  const r = await fetch(API + path, { method: 'POST', headers: { Authorization: 'Bearer ' + (await getToken()), 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(API + path, { method: 'POST', headers: { Authorization: 'Bearer ' + (await getToken()), 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': UA }, body: JSON.stringify(body) });
+  if (r.status === 403 && !diagDone) { diagDone = true; await diagnose(); }
   if (r.status === 401 && attempt < 1) { token = null; return call(path, body, attempt + 1); }
   if ((r.status === 429 || r.status >= 500) && attempt < 4) { await sleep(2000 * 2 ** attempt); return call(path, body, attempt + 1); }
   if (r.status === 403) throw Object.assign(new Error(`Accès refusé (403) à l’API Légifrance sur ${SANDBOX ? 'le bac à sable (Sandbox)' : 'la production'} : l’application PISTE n’est pas abonnée à l’API « Légifrance » ou ses conditions d’utilisation (CGU) ne sont pas acceptées. Le jeton, lui, a bien été obtenu.`), { status: 403 });
