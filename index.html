@@ -3,17 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fortier Associés – Base de taxation</title>
+<title>Juju Compta</title>
 <meta name="theme-color" content="#1f3a5f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Juju Compta">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
   <button id="menuBtn" class="ghost only-mobile" aria-label="Menu">☰</button>
-  <h1>Base de taxation <small>Fortier Associés</small></h1>
-  <span id="status" class="status"></span>
+  <img src="logo-96.png" alt="" class="logo" width="34" height="34">
+  <h1>Juju Compta</h1>
+  <button id="status" class="status" type="button"></button>
 </header>
 <div class="layout">
   <nav id="nav" class="nav"></nav>
@@ -21,7 +24,10 @@
 </div>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast" hidden></div>
+<script src="config.js"></script>
 <script src="lib/pdf.min.js"></script>
+<script src="store.js"></script>
+<script src="drive.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

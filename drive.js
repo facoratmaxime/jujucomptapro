@@ -1,0 +1,361 @@
+/* Google Drive sync.
+ * - Sign-in with Google Identity Services (token in memory/session only).
+ * - Scope drive.file: the app only sees the files it created itself in Drive.
+ * - Everything is first saved on the device (store.js); this module sends the
+ *   pending changes to Drive and brings back changes made on other devices.
+ * - Conflicts (same file changed on two devices): the device version is kept and
+ *   the Drive version is saved next to it as "… (conflit Drive <date>)". Nothing is lost. */
+'use strict';
+
+const Drive = (() => {
+  const API = 'https://www.googleapis.com/drive/v3';
+  const UP = 'https://www.googleapis.com/upload/drive/v3';
+  const FOLDER = 'application/vnd.google-apps.folder';
+  const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  const FIELDS = 'id,name,mimeType,parents,modifiedTime,md5Checksum,size,appProperties,createdTime';
+  const SMALL = 5 * 1024 * 1024;
+
+  class DriveError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+
+  /* ---------- sign-in ---------- */
+  const clientId = () => localStorage.getItem('jcp.clientId') || window.GOOGLE_CLIENT_ID || '';
+  let token = null, exp = 0;
+  try { const s = JSON.parse(sessionStorage.getItem('jcp.token') || 'null'); if (s && s.exp > Date.now()) ({ token, exp } = s); } catch { /* ignore */ }
+  const hasToken = () => !!token && Date.now() < exp;
+  const clearToken = () => { token = null; exp = 0; sessionStorage.removeItem('jcp.token'); };
+
+  let gis = null;
+  function loadGis() {
+    if (window.google?.accounts?.oauth2) return Promise.resolve();
+    if (gis) return gis;
+    gis = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = res; s.onerror = () => { gis = null; s.remove(); rej(new Error('Impossible de joindre Google (hors ligne ?)')); };
+      document.head.appendChild(s);
+    });
+    return gis;
+  }
+  async function signIn() {
+    const id = clientId();
+    if (!id) throw new Error('Identifiant client Google non configuré (voir README).');
+    await loadGis();
+    await new Promise((res, rej) => {
+      const c = google.accounts.oauth2.initTokenClient({
+        client_id: id, scope: SCOPE,
+        callback: (r) => {
+          if (r.error) return rej(new Error(r.error_description || r.error));
+          if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return rej(new Error('L’accès à Google Drive n’a pas été autorisé.'));
+          token = r.access_token; exp = Date.now() + (Number(r.expires_in || 3600) - 120) * 1000;
+          sessionStorage.setItem('jcp.token', JSON.stringify({ token, exp })); res();
+        },
+        error_callback: (e) => rej(new Error(e?.type === 'popup_closed' ? 'Fenêtre de connexion fermée.' : `Connexion Google impossible (${e?.type || 'erreur'}).`)),
+      });
+      c.requestAccessToken({ prompt: '' });
+    });
+  }
+
+  /* ---------- REST helpers ---------- */
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function api(url, { method = 'GET', json, body, headers = {} } = {}) {
+    if (!hasToken()) throw new DriveError('Connexion Google requise', 401);
+    if (!url.startsWith('http')) url = API + url;
+    const h = { Authorization: 'Bearer ' + token, ...headers };
+    if (json !== undefined) { h['Content-Type'] = 'application/json; charset=UTF-8'; body = JSON.stringify(json); }
+    for (let attempt = 0; ; attempt++) {
+      let r;
+      try { r = await fetch(url, { method, headers: h, body }); } catch { throw new DriveError('Réseau indisponible', 0); }
+      if (r.ok) return r;
+      if (r.status === 401) { clearToken(); throw new DriveError('Session Google expirée', 401); }
+      let msg = ''; try { msg = (await r.json()).error?.message || ''; } catch { /* ignore */ }
+      const retry = r.status === 429 || r.status >= 500 || (r.status === 403 && /rate ?limit/i.test(msg));
+      if (retry && attempt < 4) { await sleep(1000 * 2 ** attempt + Math.random() * 500); continue; }
+      throw new DriveError(`Google Drive (${r.status}) : ${msg || r.statusText}`, r.status);
+    }
+  }
+  async function listAll() {
+    const out = []; let page = '';
+    const q = encodeURIComponent('trashed=false');
+    do {
+      const r = await (await api(`/files?q=${q}&spaces=drive&pageSize=1000&fields=nextPageToken,files(${FIELDS})${page ? '&pageToken=' + encodeURIComponent(page) : ''}`)).json();
+      out.push(...(r.files || [])); page = r.nextPageToken;
+    } while (page);
+    return out;
+  }
+  const createFolder = async (name, parent, appProperties) =>
+    (await api(`/files?fields=${FIELDS}`, { method: 'POST', json: { name, mimeType: FOLDER, ...(parent ? { parents: [parent] } : {}), ...(appProperties ? { appProperties } : {}) } })).json();
+  const patchMeta = async (id, meta, move = '') =>
+    (await api(`/files/${id}?fields=${FIELDS}${move}`, { method: 'PATCH', json: meta })).json();
+  async function uploadFile(id, meta, blob, move = '') {
+    const type = blob.type || 'application/octet-stream';
+    const path = `${UP}/files${id ? '/' + id : ''}`;
+    const method = id ? 'PATCH' : 'POST';
+    if (blob.size <= SMALL) {
+      const b = 'jcp' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${type}\r\n\r\n`, blob, `\r\n--${b}--\r\n`]);
+      return (await api(`${path}?uploadType=multipart&fields=${FIELDS}${move}`, { method, body, headers: { 'Content-Type': `multipart/related; boundary=${b}` } })).json();
+    }
+    const init = await api(`${path}?uploadType=resumable&fields=${FIELDS}${move}`, { method, json: meta, headers: { 'X-Upload-Content-Type': type } });
+    const loc = init.headers.get('Location');
+    if (!loc) throw new DriveError('Envoi impossible (pas d’adresse d’envoi)', 0);
+    let r;
+    try { r = await fetch(loc, { method: 'PUT', body: blob }); } catch { throw new DriveError('Réseau indisponible', 0); }
+    if (!r.ok) throw new DriveError(`Google Drive (${r.status}) : envoi interrompu`, r.status);
+    return r.json();
+  }
+  async function download(id) {
+    return (await api(`/files/${id}?alt=media`)).blob();
+  }
+  async function fetchBlob(n) {
+    const b = await download(n.driveId);
+    await Blobs.put(n.id, b);
+    await Nodes.update(n.id, (x) => { x.hasBlob = true; x.size = b.size; });
+    return b;
+  }
+  async function sameBlob(a, b) {
+    if (!a || !b || a.size !== b.size) return false;
+    const [x, y] = await Promise.all([a.arrayBuffer(), b.arrayBuffer()]);
+    const u = new Uint8Array(x), v = new Uint8Array(y);
+    for (let i = 0; i < u.length; i++) if (u[i] !== v[i]) return false;
+    return true;
+  }
+  function conflictName(name) {
+    const d = new Date(), p = (n) => String(n).padStart(2, '0');
+    const tag = ` (conflit Drive ${p(d.getDate())}-${p(d.getMonth() + 1)}-${d.getFullYear()} ${p(d.getHours())}h${p(d.getMinutes())})`;
+    const i = name.lastIndexOf('.');
+    return i > 0 ? name.slice(0, i) + tag + name.slice(i) : name + tag;
+  }
+
+  /* ---------- one full sync pass. Returns true if local data changed. ---------- */
+  async function syncOnce() {
+    let changed = false;
+    emit({ progress: 'Lecture de Google Drive…' });
+    const remote = await listAll();
+    const byId = new Map(remote.map((f) => [f.id, f]));
+    const kids = new Map();
+    for (const f of remote) for (const p of f.parents || []) { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(f); }
+
+    /* 1. root folder "Base de taxation" (tagged with an appProperty) */
+    await FS.root();
+    let local = await Nodes.all();
+    const root = local.find((n) => n.id === ROOT_ID);
+    const rootF = remote.filter((f) => f.mimeType === FOLDER && f.appProperties?.jujucompta === 'root')
+      .sort((a, b) => (a.createdTime < b.createdTime ? -1 : 1))[0];
+    if (!rootF || (root.driveId && root.driveId !== rootF.id)) {
+      if (root.driveId) {
+        // the root folder disappeared from Drive: send everything again rather than wiping the device
+        for (const n of local) {
+          if (n.id === ROOT_ID) continue;
+          if (n.deleted) await Nodes.drop(n.id);
+          else await Nodes.update(n.id, (x) => { delete x.driveId; delete x.md5; x.dirty = true; if (x.kind === 'file') x.cdirty = true; });
+        }
+      }
+      const f = rootF || await createFolder(ROOT_NAME, null, { jujucompta: 'root' });
+      await Nodes.update(ROOT_ID, (x) => { x.driveId = f.id; x.driveMtime = f.modifiedTime; x.dirty = false; });
+    } else if (!root.driveId) {
+      await Nodes.update(ROOT_ID, (x) => { x.driveId = rootF.id; x.driveMtime = rootF.modifiedTime; x.dirty = false; });
+    }
+
+    /* 2. pull: walk the Drive tree and update the device */
+    local = await Nodes.all();
+    const byDrive = new Map(local.filter((n) => n.driveId).map((n) => [n.driveId, n]));
+    const seen = new Set([ROOT_ID]);
+    const rootNode = local.find((n) => n.id === ROOT_ID);
+    const queue = [[rootNode.driveId, rootNode]];
+    while (queue.length) {
+      const [pid, P] = queue.shift();
+      for (const f of kids.get(pid) || []) {
+        const isDir = f.mimeType === FOLDER;
+        if (!isDir && f.mimeType.startsWith('application/vnd.google-apps.')) continue; // native Google Docs: not handled
+        const name = normName(f.name);
+        let n = byDrive.get(f.id);
+        if (n && seen.has(n.id)) continue;
+        if (!n) {
+          const twin = local.find((x) => x.parent === P.id && !x.driveId && !x.deleted && x.name === name && (x.kind === 'directory') === isDir);
+          if (twin && isDir) {
+            // same folder created on two devices: merge them
+            await Nodes.update(twin.id, (x) => { x.driveId = f.id; x.driveMtime = f.modifiedTime; x.dirty = false; });
+            n = twin; n.driveId = f.id;
+          } else if (twin) {
+            // same file created on two devices before syncing
+            const rb = await download(f.id);
+            if (await sameBlob(await Blobs.get(twin.id), rb)) {
+              await Nodes.update(twin.id, (x) => { x.driveId = f.id; x.driveMtime = f.modifiedTime; x.md5 = f.md5Checksum; x.dirty = false; x.cdirty = false; });
+            } else {
+              await Nodes.update(twin.id, (x) => { x.driveId = f.id; x.driveMtime = f.modifiedTime; x.md5 = f.md5Checksum; });
+              await FS.write(P, conflictName(name), rb, rb.type); changed = true;
+            }
+            n = twin; n.driveId = f.id;
+          } else {
+            n = { id: uid(), parent: P.id, name, kind: isDir ? 'directory' : 'file', driveId: f.id, driveMtime: f.modifiedTime,
+              md5: f.md5Checksum, size: +f.size || 0, mime: f.mimeType, dirty: false, rev: 0, hasBlob: false, mtime: Date.parse(f.modifiedTime) || Date.now() };
+            await Nodes.put(n); local.push(n); changed = true;
+          }
+        } else if (!n.deleted && n.driveMtime !== f.modifiedTime) {
+          const contentChanged = !isDir && n.md5 !== f.md5Checksum;
+          if (!n.dirty) {
+            await Nodes.update(n.id, (x) => {
+              x.name = name; x.parent = P.id; x.driveMtime = f.modifiedTime;
+              if (contentChanged) { x.hasBlob = false; x.md5 = f.md5Checksum; x.size = +f.size || 0; x.mime = f.mimeType; }
+            });
+            changed = true;
+          } else if (contentChanged && n.cdirty) {
+            const rb = await download(f.id);
+            await FS.write(P, conflictName(name), rb, rb.type);
+            await Nodes.update(n.id, (x) => { x.driveMtime = f.modifiedTime; x.md5 = f.md5Checksum; });
+            changed = true;
+          } else {
+            await Nodes.update(n.id, (x) => { x.driveMtime = f.modifiedTime; if (contentChanged) { x.hasBlob = false; x.md5 = f.md5Checksum; } });
+            if (contentChanged) changed = true;
+          }
+        }
+        seen.add(n.id);
+        if (isDir && !n.deleted) queue.push([f.id, n]);
+      }
+    }
+
+    /* 3. items that are no longer in the Drive base (deleted on another device) */
+    local = await Nodes.all();
+    const childrenOf = new Map();
+    for (const n of local) { if (!childrenOf.has(n.parent)) childrenOf.set(n.parent, []); childrenOf.get(n.parent).push(n); }
+    const hasLocalWork = (n) => (n.dirty && !n.deleted) || (childrenOf.get(n.id) || []).some(hasLocalWork);
+    for (const n of local) {
+      if (n.id === ROOT_ID || !n.driveId || seen.has(n.id)) continue;
+      if (n.deleted) { await Nodes.drop(n.id); continue; }
+      if (hasLocalWork(n)) await Nodes.update(n.id, (x) => { delete x.driveId; delete x.md5; x.dirty = true; if (x.kind === 'file') x.cdirty = true; });
+      else { await Nodes.drop(n.id); changed = true; }
+    }
+
+    /* 4. push: send local changes, parents first */
+    local = await Nodes.all();
+    const L = new Map(local.map((n) => [n.id, n]));
+    const depth = (n) => { let d = 0; for (let x = n; x && x.parent; x = L.get(x.parent)) d++; return d; };
+    const todo = local.filter((n) => n.id !== ROOT_ID && (n.dirty || n.deleted)).sort((a, b) => depth(a) - depth(b));
+    let k = 0;
+    for (const t of todo) {
+      emit({ progress: `Envoi vers Drive… ${++k}/${todo.length}` });
+      const n = await Nodes.get(t.id);
+      if (!n) continue;
+      const parent = await Nodes.get(n.parent);
+      if (n.deleted) {
+        if (parent && !parent.deleted && n.driveId) {
+          try { await patchMeta(n.driveId, { trashed: true }); } catch (e) { if (e.status !== 404) throw e; }
+        }
+        await Nodes.drop(n.id); continue;
+      }
+      if (!parent || !parent.driveId) continue;
+      const rev = n.rev;
+      const rp = n.driveId && byId.get(n.driveId)?.parents?.[0];
+      let move = rp && rp !== parent.driveId ? `&addParents=${parent.driveId}&removeParents=${rp}` : '';
+      let res;
+      if (n.kind === 'directory') {
+        res = n.driveId ? await patchMeta(n.driveId, { name: n.name }, move) : await createFolder(n.name, parent.driveId);
+      } else if (n.cdirty || !n.driveId) {
+        const blob = await Blobs.get(n.id);
+        if (blob && n.driveId) {
+          // last check just before overwriting: another device may have sent a new version meanwhile
+          let cur = null;
+          try { cur = await (await api(`/files/${n.driveId}?fields=${FIELDS},trashed`)).json(); } catch (e) { if (e.status !== 404) throw e; }
+          if (!cur || cur.trashed) { n.driveId = null; move = ""; }
+          else if (n.md5 && cur.md5Checksum && cur.md5Checksum !== n.md5) {
+            const rb = await download(n.driveId);
+            if (!(await sameBlob(blob, rb))) { await FS.write(parent, conflictName(n.name), rb, rb.type); changed = true; }
+          }
+        }
+        if (!blob) { if (!n.driveId) { await Nodes.drop(n.id); continue; } res = await patchMeta(n.driveId, { name: n.name }, move); }
+        else res = await uploadFile(n.driveId, n.driveId ? { name: n.name } : { name: n.name, parents: [parent.driveId] }, blob, move);
+      } else {
+        res = await patchMeta(n.driveId, { name: n.name }, move);
+      }
+      await Nodes.update(n.id, (x) => {
+        x.driveId = res.id; x.driveMtime = res.modifiedTime;
+        if (res.md5Checksum) x.md5 = res.md5Checksum;
+        if (x.rev === rev) { x.dirty = false; x.cdirty = false; }
+      });
+      byId.set(res.id, { ...res, parents: [parent.driveId] });
+    }
+
+    /* 5. download files that are not on the device yet (for offline use) */
+    const need = (await Nodes.all()).filter((n) => n.kind === 'file' && !n.hasBlob && n.driveId && !n.deleted);
+    let got = 0;
+    const worker = async () => {
+      while (need.length) {
+        const n = need.shift();
+        await fetchBlob(n);
+        emit({ progress: `Téléchargement… ${++got}/${got + need.length}` });
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    return changed || got > 0;
+  }
+
+  /* ---------- state, scheduling ---------- */
+  const listeners = new Set();
+  const state = { connected: false, status: 'idle', pending: 0, last: null, error: '', progress: '' };
+  function emit(p) { Object.assign(state, p); listeners.forEach((f) => { try { f(state); } catch (e) { console.error(e); } }); }
+  let running = false, again = false, timer = null;
+  const remoteListeners = new Set();
+
+  function schedule(ms = 3000) { clearTimeout(timer); timer = setTimeout(sync, ms); }
+  async function refreshPending() { emit({ pending: await FS.pendingCount() }); }
+
+  async function sync() {
+    clearTimeout(timer);
+    if (!state.connected) return refreshPending();
+    if (running) { again = true; return; }
+    if (!navigator.onLine) { emit({ status: 'offline' }); return refreshPending(); }
+    if (!hasToken()) { emit({ status: 'auth' }); return refreshPending(); }
+    running = true; let changed = false;
+    emit({ status: 'sync', error: '', progress: '' });
+    try {
+      const job = async () => { do { again = false; if (await syncOnce()) changed = true; } while (again); };
+      if (navigator.locks) await navigator.locks.request('jcp-sync', job); else await job();
+      const last = Date.now(); await kvSet('lastSync', last);
+      emit({ status: 'ok', last, progress: '' });
+    } catch (e) {
+      console.error(e);
+      emit({ progress: '', ...(e.status === 401 ? { status: 'auth' } : e.status === 0 ? { status: 'offline' } : { status: 'error', error: e.message }) });
+    } finally {
+      running = false;
+      await refreshPending();
+      if (changed) remoteListeners.forEach((f) => f());
+    }
+  }
+
+  async function init() {
+    state.connected = !!(await kvGet('google'));
+    state.last = await kvGet('lastSync');
+    FS.onchange = () => { refreshPending(); if (state.connected) schedule(); };
+    FS.fetchBlob = async (n) => {
+      if (!n.driveId || !state.connected || !hasToken() || !navigator.onLine)
+        throw new Error('Ce fichier n’est pas encore sur cet appareil : connecte-toi à Internet puis synchronise.');
+      return fetchBlob(n);
+    };
+    addEventListener('online', () => sync());
+    addEventListener('offline', () => emit({ status: 'offline' }));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+    setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 5 * 60 * 1000);
+    if (state.connected && navigator.onLine) loadGis().catch(() => {});
+    await refreshPending();
+    if (state.connected) sync(); else emit({ status: 'idle' });
+  }
+  async function connect() {
+    await signIn();
+    await kvSet('google', { since: Date.now() });
+    state.connected = true;
+    await sync();
+  }
+  async function disconnect() {
+    try { if (token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(token, () => {}); } catch { /* ignore */ }
+    clearToken(); await kvDel('google');
+    emit({ connected: false, status: 'idle' });
+  }
+
+  return {
+    init, connect, disconnect, sync, state, hasToken, clientId,
+    setClientId: (v) => (v ? localStorage.setItem('jcp.clientId', v.trim()) : localStorage.removeItem('jcp.clientId')),
+    on: (f) => { listeners.add(f); f(state); },
+    onRemoteChange: (f) => remoteListeners.add(f),
+    _test: { syncOnce },
+  };
+})();

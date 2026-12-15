@@ -1,12 +1,16 @@
-// Service worker : met l'application en cache pour qu'elle s'ouvre sans connexion.
-const CACHE = 'fortier-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'lib/pdf.min.js', 'lib/pdf.worker.min.js'];
+// Service worker: keeps the app shell in cache so it opens without a connection.
+// Google APIs (other origins) are never intercepted.
+const CACHE = 'juju-compta-v2';
+const SHELL = ['./', 'index.html', 'style.css', 'config.js', 'store.js', 'drive.js', 'app.js', 'manifest.webmanifest',
+  'favicon.png', 'logo-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
+  'lib/pdf.min.js', 'lib/pdf.worker.min.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request).then((hit) => {
-    const net = fetch(e.request).then((r) => { if (r.ok) caches.open(CACHE).then((c) => c.put(e.request, r.clone())); return r; }).catch(() => hit);
-    return hit || net;
-  }));
+  // network first (fresh code when online), cache when offline
+  e.respondWith(fetch(e.request).then((r) => {
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))));
 });

@@ -1,6 +1,7 @@
-/* Base de taxation – Fortier Associés
- * Les données (PDF, notes, fiches) restent dans un dossier de TON ordinateur
- * (synchronisé par Google Drive). Rien n'est envoyé sur GitHub ni sur un serveur. */
+/* Juju Compta
+ * Data (PDF, notes, tax sheets) is kept on the device (IndexedDB, works offline)
+ * and synced with a "Juju Compta" folder in Google Drive (drive.js).
+ * Nothing is sent to GitHub. */
 'use strict';
 
 const SECTIONS = [
@@ -20,92 +21,89 @@ const MODELES = 'Modèles de taxe';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const collator = new Intl.Collator('fr', { numeric: true, sensitivity: 'base' });
 
-let root = null;      // dossier choisi
-let compta = null;    // root/Comptabilité
-let current = null;   // section affichée
-const cache = {};     // id section -> [{handle,name,fiche}]
+let root = null;        // root node ("Juju Compta")
+let compta = null;      // root/Comptabilité
+let current = null;     // displayed section
+let rerender = null;    // redraws the current screen (after a sync brought changes)
+let formDirty = false;  // unsaved text in the current screen
 
-/* ---------- petits utilitaires ---------- */
+/* ---------- small helpers ---------- */
 function toast(msg, ms = 2800) {
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toast.t); if (ms) toast.t = setTimeout(() => (t.hidden = true), ms);
 }
-function idb() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open('fortier-appli', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('kv');
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-  });
-}
-async function kvGet(k) { const db = await idb(); return new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); }
-async function kvSet(k, v) { const db = await idb(); return new Promise((res) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; }); }
-
-const sub = (dir, name, create = true) => dir.getDirectoryHandle(name, { create });
-async function entries(dir) {
-  const out = []; for await (const [, h] of dir.entries()) out.push(h);
-  return out.sort((a, b) => collator.compare(a.name, b.name));
-}
-async function readJSON(dir, name) {
-  try { return JSON.parse(await (await (await dir.getFileHandle(name)).getFile()).text()); } catch { return null; }
-}
-async function writeFile(dir, name, data) {
-  const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
-  await w.write(data); await w.close();
-}
-async function copyInto(dir, file) {
-  let name = file.name, i = 2;
-  const exists = async (n) => { try { await dir.getFileHandle(n); return true; } catch { return false; } };
-  while (await exists(name)) { const p = file.name.lastIndexOf('.'); name = p > 0 ? `${file.name.slice(0, p)} (${i++})${file.name.slice(p)}` : `${file.name} (${i++})`; }
-  await writeFile(dir, name, file); return name;
-}
+const sub = (dir, name, create = true) => FS.dir(dir, name, create);
+const entries = (dir) => FS.list(dir);
+const readJSON = (dir, name) => FS.readJSON(dir, name);
+const writeFile = (dir, name, data) => FS.write(dir, name, data);
+const copyInto = (dir, file) => FS.copyInto(dir, file);
 function safeName(s) {
   return s.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110).replace(/[. ]+$/, '') || 'Sans titre';
 }
-async function openFile(handle) {
-  const f = await handle.getFile(); window.open(URL.createObjectURL(f), '_blank');
-}
-
-/* ---------- connexion au dossier de données ---------- */
-async function boot() {
-  if (!('showDirectoryPicker' in window)) {
-    $('#main').innerHTML = `<div class="card"><h3>Navigateur non compatible</h3><p>Cette application a besoin de <b>Google Chrome</b> ou <b>Microsoft Edge</b> sur ordinateur pour lire et écrire dans ton dossier Google Drive.</p></div>`;
-    return;
-  }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  const h = await kvGet('root');
-  if (h) {
-    if ((await h.queryPermission({ mode: 'readwrite' })) === 'granted') return init(h);
-    $('#main').innerHTML = `<div class="card"><h3>Bienvenue</h3><p>Dossier de données : <b>${esc(h.name)}</b></p>
-      <button id="reco">Reconnecter le dossier</button> <button class="sec" id="pick">Choisir un autre dossier</button></div>`;
-    $('#reco').onclick = async () => { if ((await h.requestPermission({ mode: 'readwrite' })) === 'granted') init(h); };
-    $('#pick').onclick = pickRoot;
-    return;
-  }
-  renderConnect();
-}
-function renderConnect() {
-  $('#nav').innerHTML = '';
-  $('#main').innerHTML = `<div class="card"><h3>Première utilisation</h3>
-    <p>Choisis le dossier où seront rangées toutes tes données : un dossier de <b>Google Drive pour ordinateur</b> (par ex. <i>Mon Drive › Base de taxation</i>).
-    Les PDF, tes notes et les fiches y seront enregistrés et synchronisés par Drive.</p>
-    <button id="pick">Choisir le dossier de données</button></div>`;
-  $('#pick').onclick = pickRoot;
-}
-async function pickRoot() {
+async function openFile(node) {
   try {
-    const h = await showDirectoryPicker({ mode: 'readwrite', id: 'fortier-data' });
-    await kvSet('root', h); init(h);
-  } catch { /* annulé */ }
+    const b = await FS.blob(node);
+    const url = URL.createObjectURL(b.type ? b : new Blob([b], { type: node.mime || guessMime(node.name) }));
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    // phones without a built-in PDF viewer (and Word/Excel files) are downloaded instead
+    if (navigator.pdfViewerEnabled === false || !/pdf|text|image/.test(b.type || node.mime || '')) a.download = node.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { toast(e.message, 5000); }
 }
-async function init(h) {
-  root = h;
+const fmtTime = (t) => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const fmtSize = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' ko');
+
+/* ---------- start-up ---------- */
+async function boot() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+  root = await FS.root();
   compta = await sub(root, 'Comptabilité');
   await sub(root, 'Ressources humaines');
   for (const s of SECTIONS) await sub(compta, s.nom);
-  $('#status').textContent = '📁 ' + root.name;
-  renderNav(); show(SECTIONS[0]);
+  Drive.on(renderStatus);
+  Drive.onRemoteChange(() => {
+    if (rerender && !formDirty) rerender();
+    else toast('Nouvelles données reçues de Google Drive (enregistre pour les voir).', 4000);
+  });
+  $('#status').onclick = statusClick;
+  await Drive.init();
+  renderNav();
+  if (!Drive.state.connected && !(await kvGet('welcomeDone'))) viewData();
+  else show(SECTIONS[0]);
+}
+
+/* ---------- sync status in the header ---------- */
+function renderStatus(s) {
+  const el = $('#status');
+  const p = s.pending ? ` · ${s.pending} modif. en attente` : '';
+  let txt;
+  if (!s.connected) txt = '☁ Connecter Drive';
+  else if (s.status === 'sync') txt = '⟳ ' + (s.progress || 'Synchronisation…');
+  else if (s.status === 'offline') txt = '⚡ Hors ligne' + p;
+  else if (s.status === 'auth') txt = '🔑 Reconnecter Google' + p;
+  else if (s.status === 'error') txt = '⚠ Erreur de synchro' + p;
+  else if (s.status === 'ok') txt = (s.pending ? '⟳ ' : '✓ ') + 'Drive ' + fmtTime(s.last) + p;
+  else txt = '☁ Drive' + p;
+  el.textContent = txt;
+  el.title = s.error || '';
+  el.className = 'status ' + (s.status === 'error' || s.status === 'auth' || !s.connected ? 'warn' : '');
+  const d = $('#syncInfo'); if (d) d.innerHTML = syncInfo(s);
+}
+async function statusClick() {
+  const s = Drive.state;
+  if (!s.connected) return viewData();
+  if (s.status === 'auth') return connectGoogle();
+  if (s.status === 'error') { toast(s.error, 6000); }
+  Drive.sync();
+}
+async function connectGoogle() {
+  if (!Drive.clientId()) { viewData(); return toast('Renseigne d’abord l’identifiant client Google.', 4000); }
+  try { await Drive.connect(); toast('Google Drive connecté ✓'); if (rerender) rerender(); }
+  catch (e) { toast(e.message, 6000); }
 }
 
 /* ---------- navigation ---------- */
@@ -113,11 +111,16 @@ function renderNav() {
   $('#nav').innerHTML = `<h2>Comptabilité</h2>` +
     SECTIONS.map((s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`).join('') +
     `<h2>Ressources humaines</h2><button disabled>Bientôt disponible</button>
-     <h2>Données</h2><button id="chg">Changer de dossier</button>`;
-  $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); }));
-  $('#chg').onclick = pickRoot;
+     <h2>Données</h2><button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>`;
+  $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
+  $('#data').onclick = () => { if (leave()) { viewData(); $('#nav').classList.remove('open'); } };
 }
 $('#menuBtn').onclick = () => $('#nav').classList.toggle('open');
+function leave() {
+  if (formDirty && !confirm('Tes notes ne sont pas enregistrées. Quitter quand même ?')) return false;
+  formDirty = false; return true;
+}
+addEventListener('beforeunload', (e) => { if (formDirty) { e.preventDefault(); e.returnValue = ''; } });
 
 async function show(sec) {
   current = sec; renderNav();
@@ -127,18 +130,20 @@ async function show(sec) {
   return viewFiles(sec, dir);
 }
 
-/* ---------- section à sous-dossiers (Actes, Formalités, Circulaires) ---------- */
-async function loadList(sec, dir) {
+/* ---------- sections with sub-folders (Actes, Formalités, Circulaires) ---------- */
+async function loadList(dir) {
   const items = [];
   for (const h of await entries(dir)) {
     if (h.kind !== 'directory') continue;
     items.push({ handle: h, name: h.name, fiche: (await readJSON(h, FICHE_FILE)) || {} });
   }
-  cache[sec.id] = items; return items;
+  return items;
 }
 async function viewMulti(sec, dir) {
-  $('#main').innerHTML = `<p class="muted">Chargement…</p>`;
-  const items = await loadList(sec, dir);
+  const q0 = $('#q')?.value || '';
+  rerender = () => viewMulti(sec, dir);
+  if (!$('#lst')) $('#main').innerHTML = `<p class="muted">Chargement…</p>`;
+  const items = await loadList(dir);
   const intro = sec.cat ? 'Importe les PDF : le nom de chaque dossier est lu automatiquement dans le titre du PDF.' : 'Importe les PDF : un dossier est créé pour chacun, nommé d’après le fichier.';
   $('#main').innerHTML = `<h2>${esc(sec.nom)} <span class="muted">(${items.length})</span></h2>
     <div class="card"><div class="row">
@@ -147,10 +152,11 @@ async function viewMulti(sec, dir) {
       <button class="sec" id="newf">Nouveau dossier</button></div>
       <p class="muted" style="margin:8px 0 0">${intro}</p></div>
     <div class="list" id="lst"></div>`;
+  $('#q').value = q0;
   const draw = () => {
     const q = $('#q').value.trim().toLowerCase();
     const f = items.filter((i) => !q || i.name.toLowerCase().includes(q) || JSON.stringify(i.fiche).toLowerCase().includes(q));
-    $('#lst').innerHTML = f.map((i, k) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span>${i.fiche.commentaires || i.fiche.tarif ? '<span class="tag">● renseigné</span>' : ''}</button>`).join('') || '<p class="muted">Aucun résultat.</p>';
+    $('#lst').innerHTML = f.map((i) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span>${i.fiche.commentaires || i.fiche.tarif ? '<span class="tag">● renseigné</span>' : ''}</button>`).join('') || '<p class="muted">Aucun résultat.</p>';
     $('#lst').querySelectorAll('.item').forEach((b) => (b.onclick = () => { const i = items[+b.dataset.k]; viewFolder(i.handle, { title: i.name, sec, back: () => viewMulti(sec, dir) }); }));
   };
   $('#q').oninput = draw; draw();
@@ -161,7 +167,7 @@ async function viewMulti(sec, dir) {
   };
 }
 
-/* ---------- import de PDF avec lecture automatique du titre ---------- */
+/* ---------- PDF import, folder name read from the PDF title ---------- */
 async function pdfText(file) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
@@ -211,50 +217,125 @@ async function importPdfs(sec, dir, files) {
   };
 }
 
-/* ---------- fiche d'un dossier (acte, formalité, document de référence) ---------- */
-async function viewFolder(dir, { title, sec, back, flat }) {
+/* ---------- one folder (act, formality, reference document) ---------- */
+async function viewFolder(dir, opts) {
+  const { title, sec, back, flat } = opts;
+  formDirty = false;
+  rerender = () => viewFolder(dir, opts);
+  if (!(await Nodes.get(dir.id)) || (await Nodes.get(dir.id)).deleted) { toast('Ce dossier a été supprimé sur un autre appareil.'); return back ? back() : show(sec); }
   const fiche = (await readJSON(dir, FICHE_FILE)) || {};
   const all = await entries(dir);
   const files = all.filter((h) => h.kind === 'file' && h.name !== FICHE_FILE && h.name !== NOTES_FILE);
   let modeles = [];
-  try { modeles = (await entries(await sub(dir, MODELES, false))).filter((h) => h.kind === 'file'); } catch { /* pas encore */ }
+  try { modeles = (await entries(await sub(dir, MODELES, false))).filter((h) => h.kind === 'file'); } catch { /* none yet */ }
   const taxe = !flat && sec.cat;
+  const fileRow = (h, i, attr, icon) => `<div class="file"><a data-${attr}="${i}">${icon} ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted" title="Sera téléchargé à la prochaine synchro">☁</span>' : ''}<button class="ghost del" data-d${attr}="${i}" title="Supprimer">🗑</button></div>`;
   $('#main').innerHTML = `${back ? '<button class="sec" id="back">← Retour</button>' : ''}
     <h2>${esc(title)}</h2>${fiche.numero ? `<p class="muted">Tableau 5, n° ${esc(fiche.numero)}</p>` : ''}
-    <div class="card"><h3>Documents PDF</h3><div id="fl">${files.map((h, i) => `<div class="file"><a data-o="${i}">📄 ${esc(h.name)}</a></div>`).join('') || '<p class="muted">Aucun document.</p>'}</div>
+    <div class="card"><h3>Documents PDF</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
       <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
     ${taxe ? `<div class="card"><h3>Fiche de taxation</h3><div class="grid2">
       <div><label>Tarif à utiliser</label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>
       <div><label>Base des émoluments</label><input type="text" id="f_base" value="${esc(fiche.base)}"></div>
       <div><label>Émoluments de formalités possibles</label><input type="text" id="f_form" value="${esc(fiche.formalites)}"></div>
       <div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div></div></div>
-      <div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => `<div class="file"><a data-m="${i}">📎 ${esc(h.name)}</a></div>`).join('') || '<p class="muted">Aucun modèle pour l’instant.</p>'}</div>
+      <div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => fileRow(h, i, 'm', '📎')).join('') || '<p class="muted">Aucun modèle pour l’instant.</p>'}</div>
       <p><label class="btn sec">Ajouter un modèle<input type="file" id="addm" multiple hidden></label></p></div>` : ''}
     <div class="card"><h3>Commentaires / observations</h3><textarea id="notes" placeholder="Résumé du PDF, tes notes, cas particuliers…">${esc(fiche.commentaires)}</textarea>
       <p><button id="save">Enregistrer</button> <span class="muted" id="saved"></span></p></div>`;
-  if (back) $('#back').onclick = back;
-  $('#fl').querySelectorAll('[data-o]').forEach((a) => (a.onclick = () => openFile(files[+a.dataset.o])));
-  $('#main').querySelectorAll('[data-m]').forEach((a) => (a.onclick = () => openFile(modeles[+a.dataset.m])));
-  const refresh = () => viewFolder(dir, { title, sec, back, flat });
-  $('#add').onchange = async (e) => { for (const f of e.target.files) await copyInto(dir, f); toast('Document(s) ajouté(s) ✓'); refresh(); };
-  if (taxe) $('#addm').onchange = async (e) => { const d = await sub(dir, MODELES); for (const f of e.target.files) await copyInto(d, f); toast('Modèle(s) ajouté(s) ✓'); refresh(); };
+  if (back) $('#back').onclick = () => { if (leave()) back(); };
+  const M = $('#main');
+  M.querySelectorAll('[data-o]').forEach((a) => (a.onclick = () => openFile(files[+a.dataset.o])));
+  M.querySelectorAll('[data-m]').forEach((a) => (a.onclick = () => openFile(modeles[+a.dataset.m])));
+  const del = async (h) => { if (confirm(`Supprimer « ${h.name} » ?\n(Il ira dans la corbeille de Google Drive à la prochaine synchro.)`)) { await FS.remove(h); toast('Supprimé'); rerender(); } };
+  M.querySelectorAll('[data-do]').forEach((b) => (b.onclick = () => del(files[+b.dataset.do])));
+  M.querySelectorAll('[data-dm]').forEach((b) => (b.onclick = () => del(modeles[+b.dataset.dm])));
+  M.querySelectorAll('input[type=text], textarea').forEach((el) => (el.oninput = () => { formDirty = true; $('#saved').textContent = 'Non enregistré'; }));
+  $('#add').onchange = async (e) => { for (const f of e.target.files) await copyInto(dir, f); toast('Document(s) ajouté(s) ✓'); rerender(); };
+  if (taxe) $('#addm').onchange = async (e) => { const d = await sub(dir, MODELES); for (const f of e.target.files) await copyInto(d, f); toast('Modèle(s) ajouté(s) ✓'); rerender(); };
   $('#save').onclick = async () => {
-    const data = { ...fiche, commentaires: $('#notes').value };
+    const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, formalites: $('#f_form').value, droits: $('#f_droits').value });
     await writeFile(dir, FICHE_FILE, JSON.stringify(data, null, 2));
     await writeFile(dir, NOTES_FILE, `# ${title}\n\n${data.commentaires}\n`);
-    $('#saved').textContent = 'Enregistré ✓'; if (sec) delete cache[sec.id];
+    formDirty = false; $('#saved').textContent = 'Enregistré ✓';
   };
 }
 
-/* ---------- sections « fichiers libres » ---------- */
+/* ---------- free-file sections ---------- */
 async function viewFiles(sec, dir) {
+  rerender = () => viewFiles(sec, dir);
   const files = (await entries(dir)).filter((h) => h.kind === 'file');
   $('#main').innerHTML = `<h2>${esc(sec.nom)}</h2><div class="card">
-    ${files.map((h, i) => `<div class="file"><a data-o="${i}">📄 ${esc(h.name)}</a></div>`).join('') || '<p class="muted">Aucun fichier pour l’instant.</p>'}
+    ${files.map((h, i) => `<div class="file"><a data-o="${i}">📄 ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted">☁</span>' : ''}<button class="ghost del" data-d="${i}" title="Supprimer">🗑</button></div>`).join('') || '<p class="muted">Aucun fichier pour l’instant.</p>'}
     <p><label class="btn sec">Ajouter des fichiers (Excel, Word, PDF…)<input type="file" id="add" multiple hidden></label></p></div>`;
   $('#main').querySelectorAll('[data-o]').forEach((a) => (a.onclick = () => openFile(files[+a.dataset.o])));
+  $('#main').querySelectorAll('[data-d]').forEach((b) => (b.onclick = async () => {
+    const h = files[+b.dataset.d];
+    if (confirm(`Supprimer « ${h.name} » ?`)) { await FS.remove(h); viewFiles(sec, dir); }
+  }));
   $('#add').onchange = async (e) => { for (const f of e.target.files) await copyInto(dir, f); toast('Fichier(s) ajouté(s) ✓'); viewFiles(sec, dir); };
 }
 
-boot();
+/* ---------- data: Google Drive connection and import of an existing folder ---------- */
+function syncInfo(s) {
+  if (!s.connected) return '<p>Non connecté. Tes données sont enregistrées sur cet appareil uniquement.</p>';
+  const st = { ok: '✓ À jour', sync: '⟳ ' + (s.progress || 'Synchronisation…'), offline: '⚡ Hors ligne : les modifications partiront au retour du réseau',
+    auth: '🔑 Session Google expirée : clique sur « Reconnecter »', error: '⚠ ' + esc(s.error), idle: '—' }[s.status] || '—';
+  return `<p><b>Connecté</b> au dossier <i>Mon Drive › ${esc(ROOT_NAME)}</i>.</p>
+    <p>${st}</p><p class="muted">Dernière synchro : ${s.last ? fmtTime(s.last) : 'jamais'} · Modifications en attente : ${s.pending}</p>`;
+}
+async function viewData() {
+  current = 'data'; renderNav(); rerender = null; formDirty = false;
+  await kvSet('welcomeDone', true);
+  const s = Drive.state;
+  let usage = '';
+  try { const e = await navigator.storage.estimate(); usage = `Espace utilisé sur cet appareil : ${fmtSize(e.usage || 0)}`; } catch { /* ignore */ }
+  const oldFolder = await kvGet('root');
+  $('#main').innerHTML = `<h2>Google Drive et import</h2>
+    <div class="card"><h3>Synchronisation Google Drive</h3>
+      <p class="muted">L’application fonctionne sans connexion : tout est enregistré sur cet appareil. Dès que tu es en ligne et connectée,
+      les modifications sont envoyées dans Google Drive et celles faites sur tes autres appareils (PC du cabinet, ordinateur, téléphone) sont récupérées.</p>
+      <div id="syncInfo">${syncInfo(s)}</div>
+      <div class="row">${s.connected
+        ? `<button id="syncNow">Synchroniser maintenant</button>${s.status === 'auth' ? '<button id="conn">Reconnecter Google</button>' : ''}<button class="sec" id="disc">Déconnecter</button>`
+        : `<button id="conn">Se connecter à Google Drive</button>`}</div>
+      <details style="margin-top:12px"><summary class="muted">Réglage technique : identifiant client Google</summary>
+        <p class="muted">À renseigner une seule fois si l’application ne le connaît pas déjà (voir README).</p>
+        <div class="row"><input type="text" id="cid" class="grow" placeholder="xxxxxxxx.apps.googleusercontent.com" value="${esc(localStorage.getItem('jcp.clientId') || '')}"><button class="sec" id="cidSave">Enregistrer</button></div>
+      </details></div>
+    <div class="card"><h3>Importer un dossier existant</h3>
+      <p class="muted">${oldFolder ? '<b>Tu utilisais un dossier sur l’ordinateur avec l’ancienne version.</b> ' : ''}Sélectionne le dossier qui contient
+      <i>Comptabilité</i> (et <i>Ressources humaines</i>) : tout son contenu est copié dans l’application, puis envoyé dans Google Drive. Les fichiers déjà présents et identiques sont ignorés.</p>
+      <label class="btn sec">Choisir le dossier à importer<input type="file" id="impDir" webkitdirectory multiple hidden></label></div>
+    <p class="muted">${usage}</p>`;
+  if ($('#conn')) $('#conn').onclick = connectGoogle;
+  if ($('#syncNow')) $('#syncNow').onclick = () => Drive.sync();
+  if ($('#disc')) $('#disc').onclick = async () => { if (confirm('Déconnecter Google Drive ? Tes données restent sur cet appareil.')) { await Drive.disconnect(); viewData(); } };
+  $('#cidSave').onclick = () => { Drive.setClientId($('#cid').value); toast('Identifiant enregistré ✓'); };
+  $('#impDir').onchange = (e) => importTree([...e.target.files]);
+}
+async function importTree(files) {
+  const list = files.filter((f) => f.webkitRelativePath && !/(^|\/)(\.|desktop\.ini$|thumbs\.db$|~\$)/i.test(f.webkitRelativePath));
+  if (!list.length) return toast('Aucun fichier trouvé dans ce dossier.');
+  const keepTop = (p) => /^(Comptabilité|Ressources humaines)$/i.test(p.normalize('NFC'));
+  if (!confirm(`Importer ${list.length} fichier(s) dans l’application ?`)) return;
+  let added = 0, skipped = 0;
+  for (let i = 0; i < list.length; i++) {
+    toast(`Import… ${i + 1}/${list.length}`, 0);
+    const f = list[i];
+    const parts = f.webkitRelativePath.split('/');
+    if (!keepTop(parts[0])) parts.shift();
+    const name = parts.pop();
+    let dir = root;
+    for (const p of parts) dir = await sub(dir, p);
+    const ex = await FS.find(dir, name);
+    if (ex && ex.kind === 'file' && ex.size === f.size) { skipped++; continue; }
+    await FS.write(dir, name, f, f.type); added++;
+  }
+  await kvDel('root');
+  toast(`${added} fichier(s) importé(s)${skipped ? `, ${skipped} déjà présent(s)` : ''} ✓`, 5000);
+  show(SECTIONS[0]);
+}
+
+boot().catch((e) => { console.error(e); $('#main').innerHTML = `<div class="card"><h3>Erreur au démarrage</h3><p>${esc(e.message)}</p></div>`; });

@@ -1,25 +1,47 @@
-# Base de taxation – Fortier Associés
+# Juju Compta
 
 Application web (PWA) : partie **Comptabilité** prête, partie **Ressources humaines** à venir.
 
 ## Principe
-- **Le code** de l'application est hébergé sur GitHub Pages (public, sans aucune donnée).
-- **Les données** (PDF, notes, fiches de taxation) sont enregistrées dans un dossier de ton Google Drive
-  (Google Drive pour ordinateur) : elles ne passent jamais par GitHub.
-- **Hors ligne** : l'application se met en cache (service worker) et ton dossier Drive est « Disponible hors connexion ».
+- **Le code** de l'application est hébergé sur GitHub Pages (public, sans aucune donnée) :
+  `https://facoratmaxime.github.io/jujucomptapro/`
+- **Les données** (PDF, notes, fiches de taxation) sont enregistrées **sur chaque appareil** (stockage du navigateur)
+  et **synchronisées avec Google Drive**, dans le dossier *Mon Drive › Juju Compta*. Elles ne passent jamais par GitHub.
+- **Hors ligne** : l'application s'ouvre et fonctionne sans connexion (service worker + données locales).
+  Les modifications partent dans Drive dès que le réseau revient ; celles faites sur les autres appareils sont récupérées.
+- Fonctionne sur le PC du cabinet, un ordinateur perso et un téléphone, sans rien installer
+  (Chrome, Edge, Firefox ou Safari récents).
 
-## Mise en ligne sur GitHub Pages
-1. Crée un dépôt GitHub (ex. `base-taxation`). **Ne mets aucun PDF dedans.**
-2. Dépose-y tout le contenu de ce dossier (`index.html`, `app.js`, `style.css`, `sw.js`, `manifest.webmanifest`, `icon.svg`, `lib/`).
-3. *Settings › Pages › Build and deployment › Deploy from a branch › main / (root)*.
-4. L'adresse sera `https://<ton-compte>.github.io/base-taxation/`.
+## Synchronisation Google Drive
+- Connexion Google dans l'application (menu *Données › Google Drive et import*).
+- Droit demandé : `drive.file` — l'application ne voit **que les fichiers qu'elle a créés elle-même**,
+  pas le reste du Drive.
+- Synchro automatique : quelques secondes après chaque modification, au retour du réseau, à l'ouverture de l'appli
+  et toutes les 5 minutes. Le bouton en haut à droite indique l'état et lance une synchro.
+- La session Google dure environ 1 heure : ensuite le bouton passe à « 🔑 Reconnecter Google » (un clic).
+  Rien n'est perdu entre-temps, les modifications attendent sur l'appareil.
+- Conflit (même fichier modifié sur deux appareils avant synchro) : la version de l'appareil est gardée et celle de
+  Drive est enregistrée à côté sous le nom « … (conflit Drive <date>) ». Rien n'est écrasé sans copie.
+- Suppression : un fichier supprimé dans l'appli va dans la **corbeille** Google Drive (récupérable 30 jours).
+- ⚠ Les fichiers ajoutés directement dans Drive (site web ou Drive pour ordinateur) ne sont pas visibles par
+  l'appli (limite du droit `drive.file`). Toujours ajouter les documents depuis l'application.
 
-## Première utilisation
-1. Installe **Google Drive pour ordinateur**, crée un dossier `Base de taxation` dans Mon Drive,
-   clic droit › *Disponibilité hors connexion › Disponible hors connexion*.
-2. Ouvre l'adresse dans **Chrome ou Edge** (ordinateur), clique sur « Choisir le dossier de données » et sélectionne ce dossier.
-3. Optionnel : icône « Installer » dans la barre d'adresse pour l'ouvrir comme une application.
-4. Au début de chaque session, un clic sur « Reconnecter le dossier » peut être demandé (sécurité du navigateur).
+## Configuration Google Cloud (une seule fois)
+1. https://console.cloud.google.com/ › créer un projet (ex. `Juju Compta`).
+2. *API et services › Bibliothèque* › activer **Google Drive API**.
+3. *API et services › Écran de consentement OAuth* (Google Auth Platform) : type **Externe**, nom « Juju Compta »,
+   e-mail d'assistance. Champ d'application : `.../auth/drive.file` (non sensible, pas de validation Google nécessaire).
+   Dans *Audience*, ajouter le compte Gmail de Justine comme **utilisateur test** (ou publier l'application).
+4. *Identifiants › Créer des identifiants › ID client OAuth* : type **Application Web**,
+   origines JavaScript autorisées : `https://facoratmaxime.github.io` (et `http://localhost:8000` pour tester en local).
+   Pas d'URI de redirection nécessaire.
+5. Copier l'ID client (`xxxx.apps.googleusercontent.com`) dans `config.js` (`window.GOOGLE_CLIENT_ID = '…'`) et pousser,
+   ou le coller dans l'appli : *Données › Google Drive et import › Réglage technique*.
+
+## Reprise des données de l'ancienne version
+L'ancienne version écrivait dans un dossier de Google Drive pour ordinateur. Pour reprendre son contenu :
+*Données › Google Drive et import › Choisir le dossier à importer*, sélectionner le dossier qui contient
+`Comptabilité`. Tout est copié dans l'appli puis envoyé dans *Mon Drive › Juju Compta*.
 
 ## Import des PDF
 - *Actes* / *Formalités* : « Importer des PDF » lit le titre entre `Tableau 5, Actes. – …` (ou `Formalités`) et `. – Tableau 5, n° …`,
@@ -27,9 +49,13 @@ Application web (PWA) : partie **Comptabilité** prête, partie **Ressources hum
 - Chaque dossier contient : PDF, fiche de taxation (tarif, base des émoluments, émoluments de formalités, droits de mutation),
   dossier « Modèles de taxe », et « Commentaires / observations » (enregistré aussi en `Commentaires-Observations.md`).
 
-## Structure créée dans le dossier choisi
+## Structure (dans l'appli et dans *Mon Drive › Juju Compta*)
 ```
 Comptabilité/ Actes · Formalités · Dispositions générales · Règlements · Modifications règlements 2018
               Code de déontologie · Circulaires · Documents créés · Clôture annuelle et DAP
 Ressources humaines/
 ```
+
+## Fichiers
+`index.html` · `style.css` · `app.js` (écrans) · `store.js` (stockage local IndexedDB) · `drive.js` (synchro Google Drive)
+· `config.js` (ID client Google) · `sw.js` (hors ligne) · `manifest.webmanifest` + icônes · `lib/` (pdf.js)
