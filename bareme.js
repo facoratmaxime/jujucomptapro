@@ -79,8 +79,12 @@ const Bareme = (() => {
   /* editable block inside the tax sheet */
   function mount(box, data, esc, onDirty, lex) {
     let rows = (data?.situations || []).map((x) => ({ ...x }));
+    // nothing yet: propose the situations of the cited article (Légifrance text), saved only with « Enregistrer »
+    let proposed = false;
+    if (!rows.length && lex?.text) { rows = parse(lex.text); proposed = rows.length > 0; }
     const draw = () => {
-      box.innerHTML = `<div class="brows">${rows.map((r, i) => `<div class="brow" data-i="${i}">
+      if (proposed && draw.n++) proposed = false; // the notice disappears once edited
+      box.innerHTML = `${proposed ? `<p class="bprop">Proposé à partir du texte de l’article ${esc(lex.num)} (Légifrance${lex.debut ? `, en vigueur depuis le ${new Date(lex.debut).toLocaleDateString('fr-FR')}` : ''}). Vérifie puis enregistre la fiche pour le garder.</p>` : ''}<div class="brows">${rows.map((r, i) => `<div class="brow" data-i="${i}">
           <input type="text" class="b-lab" value="${esc(r.label)}" placeholder="Situation (ex. 1° Consenti par un tiers dans l’acte principal)">
           <select class="b-mode">${MODES.map(([k, l]) => `<option value="${k}" ${r.mode === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
           <input type="text" class="b-val" value="${esc(r.valeur)}" placeholder="${hint[r.mode] || ''}" ${r.mode === 'libre' || r.mode === 'autre' ? 'disabled' : ''}>
@@ -121,7 +125,7 @@ const Bareme = (() => {
       };
       if (box.querySelector('.c-sit')) { box.querySelector('.c-sit').onchange = calc; box.querySelector('.c-in').oninput = calc; calc(); }
     };
-    draw();
+    draw.n = 0; draw();
     return { read: () => ({ situations: rows.filter((r) => r.label || r.valeur) }) };
   }
   const FW = { '1': 'la totalité', '1/2': 'la moitié (1/2)', '1/3': 'un tiers (1/3)', '2/3': 'deux tiers (2/3)', '1/4': 'un quart (1/4)', '3/4': 'trois quarts (3/4)', '2': 'le double' };

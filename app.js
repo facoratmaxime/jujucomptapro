@@ -6,7 +6,7 @@
 
 const SECTIONS = [
   { id: 'actes', nom: 'Actes', type: 'multi', cat: 'Actes' },
-  { id: 'formalites', nom: 'Formalités', type: 'multi', cat: 'Formalités' },
+  { id: 'formalites', nom: 'Formalités', type: 'multi', cat: 'Formalités', droits: false },
   { id: 'dg', nom: 'Dispositions générales', type: 'flat' },
   { id: 'reglements', nom: 'Règlements', type: 'flat' },
   { id: 'modif2018', nom: 'Modifications règlements 2018', type: 'flat' },
@@ -336,7 +336,7 @@ async function viewFolder(dir, opts) {
       <div class="grid2">
       <div><label>Tarif à utiliser (résumé)</label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>
       <div><label>Base des émoluments</label><input type="text" id="f_base" value="${esc(fiche.base)}"></div>
-      <div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div></div>
+      ${sec.droits === false ? '' : `<div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div>`}</div>
       <div class="fblock"><label>Émoluments de formalités possibles</label><div id="fm"></div></div></div>
       <div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => {
         const m = fiche.modeles?.[h.name];
@@ -403,7 +403,7 @@ async function viewFolder(dir, opts) {
   }));
   /* tax projects: read, store the lines, fill the empty fields of the sheet */
   const updateFiche = async (fn) => { const f = (await readJSON(dir, FICHE_FILE)) || {}; fn(f); await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); return f; };
-  const FIELDS = [['tarif', 'f_tarif'], ['base', 'f_base'], ['droits', 'f_droits']];
+  const FIELDS = [['tarif', 'f_tarif'], ['base', 'f_base'], ...(sec.droits === false ? [] : [['droits', 'f_droits']])];
   const readModels = async (list) => {
     if (formDirty) await saveForm();
     let read = 0, filled = false;
@@ -483,7 +483,8 @@ async function viewFolder(dir, opts) {
   async function saveForm() {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) {
-      Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, droits: $('#f_droits').value });
+      Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value });
+      if ($('#f_droits')) data.droits = $('#f_droits').value;
       data.formalitesListe = fm.read(); data.formalites = Formalites.text(data.formalitesListe);
       data.bareme = bm.read();
       const tab = $('#f_tab').value.trim();
@@ -567,7 +568,7 @@ async function exportFolderPdf(dir, sec, title) {
     ${f.tableau || f.numero ? `<p class="meta">Correspondance au tarif : ${esc(f.tableau || `Tableau 5, n° ${f.numero}`)}</p>` : ''}
     ${arts.length ? `<h2>Articles de loi</h2><table class="kv">${arts.map((a, i) => `<tr><td>${i ? 'Cité' : 'Principal'}</td><td>${esc(a)}</td></tr>`).join('')}</table>` : ''}
     ${(f.bareme?.situations || []).length ? `<h2>Tarif selon la situation</h2><table>${f.bareme.situations.map((x) => `<tr><td>${esc(x.label)}</td><td>${esc(Bareme.summary({ situations: [x] }).replace(/^.*? : /, ''))}</td></tr>`).join('')}</table>` : ''}
-    ${sec.cat ? `<h2>Fiche de taxation</h2><table class="kv">${kv('Tarif à utiliser', f.tarif)}${kv('Base des émoluments', f.base)}${(f.formalitesListe || []).length ? '' : kv('Émoluments de formalités possibles', f.formalites)}${kv('Droits de mutation', f.droits)}</table>` : ''}
+    ${sec.cat ? `<h2>Fiche de taxation</h2><table class="kv">${kv('Tarif à utiliser', f.tarif)}${kv('Base des émoluments', f.base)}${(f.formalitesListe || []).length ? '' : kv('Émoluments de formalités possibles', f.formalites)}${sec.droits === false ? '' : kv('Droits de mutation', f.droits)}</table>` : ''}
     ${(f.formalitesListe || []).length ? `<h2>Émoluments de formalités possibles (${f.formalitesListe.length})</h2><table><tr><th>Code</th><th>Formalité</th><th class="r">Qté</th><th class="r">Prix unit. HT</th><th>Quand</th></tr>
       ${f.formalitesListe.map((x) => `<tr><td>${esc(x.code)}</td><td>${esc(x.libelle)}</td><td class="r">${x.qte ?? ''}</td><td class="r">${x.pu != null ? Taxe.eur(x.pu) : ''}</td><td>${x.cas === 'selon' ? 'Selon le cas' : 'Toujours'}</td></tr>`).join('')}</table>
       ${Formalites.total(f.formalitesListe, 'toujours') ? `<p>Total habituel : <b>${Taxe.eur(Formalites.total(f.formalitesListe, 'toujours'))}</b> HT</p>` : ''}` : ''}
