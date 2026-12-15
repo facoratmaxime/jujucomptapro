@@ -1,0 +1,127 @@
+/* "Tarif à utiliser": list of situations with their fee rule, read from the text of a
+ * tariff article (e.g. A444-127: 1° a quarter, 2° the whole, 3° half of the main deed's fees). */
+'use strict';
+
+const Bareme = (() => {
+  const MODES = [
+    ['fraction', 'Fraction des émoluments de l’acte principal'],
+    ['fixe', 'Montant fixe (€ HT)'],
+    ['pourcentage', 'Pourcentage d’une base'],
+    ['tranches', 'Barème proportionnel par tranches'],
+    ['libre', 'Honoraires libres / sur devis'],
+    ['autre', 'Autre (voir le texte)'],
+  ];
+  const WORDS = [[/trois\s+quarts/, 0.75, '3/4'], [/\bdeux\s+tiers/, 2 / 3, '2/3'], [/\bun\s+quart|\bquart\b/, 0.25, '1/4'], [/\bun\s+tiers|\btiers\b/, 1 / 3, '1/3'],
+    [/\bmoiti[ée]/, 0.5, '1/2'], [/\bdouble\b/, 2, '2'], [/totalit[ée]|qui auraient [ée]t[ée] per[çc]us|m[êe]mes [ée]moluments/, 1, '1']];
+  const num = (s) => { const v = parseFloat(String(s).replace(/[\s  ]/g, '').replace(',', '.')); return isNaN(v) ? null : v; };
+  const r2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
+  const eur = (v) => (v == null ? '' : v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €');
+
+  /* rule of one piece of text */
+  function rule(seg) {
+    const t = seg.toLowerCase();
+    if (/honoraires\s+libres|librement|convention d.honoraires/.test(t)) return { mode: 'libre', valeur: '' };
+    if (/tranche|bar[èe]me|de \d[\d\s]* ?€ (?:à|a) \d/.test(t) && /%/.test(t)) return { mode: 'tranches', valeur: tranchesFromText(seg) };
+    for (const [re, , label] of WORDS) if (re.test(t)) return { mode: 'fraction', valeur: label };
+    const f = t.match(/(\d)\s*\/\s*(\d)/); if (f) return { mode: 'fraction', valeur: `${f[1]}/${f[2]}` };
+    const e = seg.match(/(\d[\d\s  ]*[.,]\d{2})\s*(?:€|euros?)/i); if (e) return { mode: 'fixe', valeur: e[1].replace(/[\s  ]/g, '') };
+    const p = seg.match(/(\d+(?:[.,]\d+)?)\s*%/); if (p) return { mode: 'pourcentage', valeur: p[1] };
+    return { mode: 'autre', valeur: '' };
+  }
+  // "de 0 à 6 500 € : 3,870 % ; de 6 500 € à 17 000 € : 1,596 % ; au-delà de 60 000 € : 0,799 %" -> "0-6500:3.870;6500-17000:1.596;60000-:0.799"
+  function tranchesFromText(s) {
+    const out = [];
+    for (const m of s.matchAll(/(?:de\s+(\d[\d\s  ]*)\s*(?:€|euros?)?\s*(?:à|a|jusqu.à)\s*(\d[\d\s  ]*)|au-del[àa]\s+de\s+(\d[\d\s  ]*))\s*(?:€|euros?)?\s*[:,]?\s*(\d+[.,]\d+)\s*%/gi)) {
+      out.push(m[3] ? `${num(m[3])}-:${m[4].replace(',', '.')}` : `${num(m[1])}-${num(m[2])}:${m[4].replace(',', '.')}`);
+    }
+    return out.join(';');
+  }
+  /* split an article text into situations "1°, 2°, 3°" */
+  function parse(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    const parts = t.split(/(?=(?:^|[\s;:.])\d{1,2}\s?°\s)/).map((x) => x.trim()).filter(Boolean);
+    const items = parts.filter((p) => /^\d{1,2}\s?°/.test(p));
+    const segs = items.length >= 2 ? items : [t];
+    return segs.map((s) => {
+      const label = s.replace(/^\d{1,2}\s?°\s*/, '').replace(/\s*[;.]\s*$/, '')
+        .replace(/,?\s*(?:d['’]un\s+[ée]molument|des\s+[ée]moluments|d['’]une\s+somme|un\s+[ée]molument|un quart|la moiti[ée]|le tiers|la totalit[ée]|les [ée]moluments qui auraient|trois quarts|deux tiers).*$/i, '').trim();
+      const n = (s.match(/^(\d{1,2})\s?°/) || [])[1];
+      return { label: (n ? n + '° ' : '') + (label.length > 180 ? label.slice(0, 177) + '…' : label), ...rule(s) };
+    });
+  }
+  /* fee for a situation; input = main deed fees (fraction) or base (percentage/brackets) */
+  function compute(sit, input) {
+    const v = sit.valeur, x = num(input);
+    if (sit.mode === 'fixe') return { ok: true, montant: num(v), detail: 'montant fixe' };
+    if (sit.mode === 'fraction') {
+      const f = String(v).match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/), k = f ? +f[1] / +f[2] : num(v);
+      if (k == null || x == null) return { ok: false };
+      return { ok: true, montant: r2(x * k), detail: `${v} × ${eur(x)}` };
+    }
+    if (sit.mode === 'pourcentage') { const k = num(v); if (k == null || x == null) return { ok: false }; return { ok: true, montant: r2(x * k / 100), detail: `${String(v).replace('.', ',')} % × ${eur(x)}` }; }
+    if (sit.mode === 'tranches') {
+      if (x == null) return { ok: false };
+      let tot = 0; const det = [];
+      for (const tr of String(v).split(';').map((s) => s.trim()).filter(Boolean)) {
+        const m = tr.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)?\s*:\s*(\d+(?:[.,]\d+)?)$/); if (!m) return { ok: false, err: `Tranche illisible : « ${tr} »` };
+        const lo = +m[1], hi = m[2] ? +m[2] : Infinity, rate = num(m[3]);
+        const part = Math.max(0, Math.min(x, hi) - lo);
+        if (part > 0) { tot += part * rate / 100; det.push(`${eur(part)} × ${String(rate).replace('.', ',')} %`); }
+      }
+      return { ok: true, montant: r2(tot), detail: det.join(' + ') };
+    }
+    return { ok: false };
+  }
+  const needs = (mode) => (mode === 'fraction' ? 'Émoluments de l’acte principal (€ HT)' : mode === 'pourcentage' || mode === 'tranches' ? 'Base de calcul (€)' : null);
+  const hint = { fraction: 'ex. 1/4, 1/2, 1', fixe: 'ex. 26,41', pourcentage: 'ex. 0,5', tranches: 'ex. 0-6500:3.870;6500-17000:1.596;17000-60000:1.064;60000-:0.799', libre: '', autre: '' };
+
+  /* editable block inside the tax sheet */
+  function mount(box, data, esc, onDirty) {
+    let rows = (data?.situations || []).map((x) => ({ ...x }));
+    const draw = () => {
+      box.innerHTML = `<div class="brows">${rows.map((r, i) => `<div class="brow" data-i="${i}">
+          <input type="text" class="b-lab" value="${esc(r.label)}" placeholder="Situation (ex. 1° Consenti par un tiers dans l’acte principal)">
+          <select class="b-mode">${MODES.map(([k, l]) => `<option value="${k}" ${r.mode === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <input type="text" class="b-val" value="${esc(r.valeur)}" placeholder="${hint[r.mode] || ''}" ${r.mode === 'libre' || r.mode === 'autre' ? 'disabled' : ''}>
+          <button type="button" class="ghost del b-del" title="Retirer">🗑</button></div>`).join('') || '<p class="muted" style="margin:0">Aucune situation. Colle le texte de l’article ou ajoute une ligne.</p>'}</div>
+        <p style="margin:6px 0"><button type="button" class="sec small b-add">+ Ajouter une situation</button>
+          <button type="button" class="sec small b-paste">📋 Remplir depuis le texte de l’article</button></p>
+        <div class="b-pastebox" hidden><textarea rows="5" placeholder="Colle ici le texte de l’article copié sur Légifrance (ex. « L'antichrèse et le cautionnement par acte séparé … donnent lieu à la perception : 1° … 2° … 3° … »)"></textarea>
+          <p><button type="button" class="small b-go">Analyser le texte</button> <span class="muted sm">Remplace les situations actuelles.</span></p></div>
+        ${rows.length ? `<div class="calc"><b>Calculer</b><div class="row"><select class="c-sit">${rows.map((r, i) => `<option value="${i}">${esc(r.label || 'Situation ' + (i + 1))}</option>`).join('')}</select>
+          <input type="number" class="c-in" step="0.01" placeholder="montant"><span class="c-out"></span></div><p class="muted sm c-lab"></p></div>` : ''}`;
+      box.querySelectorAll('.brow').forEach((el) => {
+        const i = +el.dataset.i;
+        el.querySelector('.b-lab').oninput = (e) => { rows[i].label = e.target.value; onDirty(); };
+        el.querySelector('.b-val').oninput = (e) => { rows[i].valeur = e.target.value; onDirty(); calc(); };
+        el.querySelector('.b-mode').onchange = (e) => { rows[i].mode = e.target.value; onDirty(); draw(); };
+        el.querySelector('.b-del').onclick = () => { rows.splice(i, 1); onDirty(); draw(); };
+      });
+      box.querySelector('.b-add').onclick = () => { rows.push({ label: '', mode: 'fraction', valeur: '' }); onDirty(); draw(); };
+      box.querySelector('.b-paste').onclick = () => { const pb = box.querySelector('.b-pastebox'); pb.hidden = !pb.hidden; if (!pb.hidden) pb.querySelector('textarea').focus(); };
+      box.querySelector('.b-go').onclick = () => {
+        const res = parse(box.querySelector('.b-pastebox textarea').value);
+        if (!res.length) return;
+        rows = res; onDirty(); draw();
+      };
+      const calc = () => {
+        const s = box.querySelector('.c-sit'); if (!s) return;
+        const r = rows[+s.value], need = needs(r.mode);
+        box.querySelector('.c-in').hidden = !need; box.querySelector('.c-lab').textContent = need || (r.mode === 'libre' ? 'Honoraires libres : pas de calcul.' : '');
+        box.querySelector('.c-in').placeholder = need || '';
+        const c = compute(r, box.querySelector('.c-in').value);
+        box.querySelector('.c-out').innerHTML = c.ok ? `= <b>${eur(c.montant)}</b> HT <span class="muted sm">(${esc(c.detail)})</span>` : c.err ? `<span class="warn">${esc(c.err)}</span>` : '';
+      };
+      if (box.querySelector('.c-sit')) { box.querySelector('.c-sit').onchange = calc; box.querySelector('.c-in').oninput = calc; calc(); }
+    };
+    draw();
+    return { read: () => ({ situations: rows.filter((r) => r.label || r.valeur) }) };
+  }
+  const FW = { '1': 'la totalité', '1/2': 'la moitié (1/2)', '1/3': 'un tiers (1/3)', '2/3': 'deux tiers (2/3)', '1/4': 'un quart (1/4)', '3/4': 'trois quarts (3/4)', '2': 'le double' };
+  const fracWords = (v) => FW[String(v).replace(/\s/g, '')] || v;
+  /* one-line summary for lists, search and export */
+  const summary = (b) => (b?.situations || []).map((s) => `${s.label} : ${s.mode === 'fraction' ? fracWords(s.valeur) + ' des émoluments de l’acte principal' : s.mode === 'fixe' ? s.valeur + ' € HT' : s.mode === 'pourcentage' ? s.valeur + ' %' : s.mode === 'tranches' ? 'barème ' + s.valeur : s.mode === 'libre' ? 'honoraires libres' : 'voir le texte'}`).join(' ; ');
+
+  return { parse, compute, mount, summary, MODES };
+})();

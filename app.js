@@ -324,8 +324,10 @@ async function viewFolder(dir, opts) {
         <div id="artList" class="artlist"></div>
         <p style="margin:6px 0 0"><button class="sec small" id="artAdd" type="button">+ Ajouter un article</button>
         <span class="muted" style="font-size:12px">● = article principal (affiché dans la liste des actes)</span></p></div>
+      <div class="bareme"><label>Tarif à utiliser selon la situation ${fiche.article ? `<span class="muted">(${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` · <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">texte sur Légifrance ↗</a>` : ''})</span>` : ''}</label>
+        <div id="bm"></div></div>
       <div class="grid2">
-      <div><label>Tarif à utiliser</label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>
+      <div><label>Tarif à utiliser (résumé)</label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>
       <div><label>Base des émoluments</label><input type="text" id="f_base" value="${esc(fiche.base)}"></div>
       <div><label>Émoluments de formalités possibles</label><input type="text" id="f_form" value="${esc(fiche.formalites)}"></div>
       <div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div></div></div>
@@ -443,6 +445,7 @@ async function viewFolder(dir, opts) {
   };
   const readArts = () => ({ list: [...M.querySelectorAll('.artIn')].map((el) => el.value.trim()),
     princ: +(M.querySelector('input[name=artP]:checked')?.value || 0) });
+  const bm = taxe ? Bareme.mount($('#bm'), fiche.bareme, esc, markDirty) : null;
   if (taxe) {
     drawArts(artsInit, 0);
     $('#artAdd').onclick = () => { const cur = readArts(); cur.list.push(''); drawArts(cur.list, cur.princ); M.querySelectorAll('.artIn')[cur.list.length - 1].focus(); markDirty(); };
@@ -453,6 +456,7 @@ async function viewFolder(dir, opts) {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) {
       Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, formalites: $('#f_form').value, droits: $('#f_droits').value });
+      data.bareme = bm.read();
       const tab = $('#f_tab').value.trim();
       if (tab !== (data.tableau || (data.numero ? `Tableau 5, n° ${data.numero}` : ''))) { data.tableau = tab; data.tableauAuto = false; }
       const { list, princ } = readArts();
@@ -533,6 +537,7 @@ async function exportFolderPdf(dir, sec, title) {
   fill(`<h1>${esc(title)}</h1><p class="meta">${esc(sec.nom)}${f.numero ? ` · Tableau 5, n° ${esc(f.numero)}` : ''} · Statut : ${statutLabel(statutOf(f))}</p>
     ${f.tableau || f.numero ? `<p class="meta">Correspondance au tarif : ${esc(f.tableau || `Tableau 5, n° ${f.numero}`)}</p>` : ''}
     ${arts.length ? `<h2>Articles de loi</h2><table class="kv">${arts.map((a, i) => `<tr><td>${i ? 'Cité' : 'Principal'}</td><td>${esc(a)}</td></tr>`).join('')}</table>` : ''}
+    ${(f.bareme?.situations || []).length ? `<h2>Tarif selon la situation</h2><table>${f.bareme.situations.map((x) => `<tr><td>${esc(x.label)}</td><td>${esc(Bareme.summary({ situations: [x] }).replace(/^.*? : /, ''))}</td></tr>`).join('')}</table>` : ''}
     ${sec.cat ? `<h2>Fiche de taxation</h2><table class="kv">${kv('Tarif à utiliser', f.tarif)}${kv('Base des émoluments', f.base)}${kv('Émoluments de formalités possibles', f.formalites)}${kv('Droits de mutation', f.droits)}</table>` : ''}
     ${f.commentaires ? `<h2>Commentaires / observations</h2><div style="white-space:pre-wrap">${esc(f.commentaires)}</div>` : ''}
     ${(f.journal || []).length ? `<h2>Journal des cas particuliers</h2>${f.journal.map((e) => `<div class="j"><b>${new Date(e.d).toLocaleDateString('fr-FR')}</b> — ${esc(e.t)}</div>`).join('')}` : ''}
