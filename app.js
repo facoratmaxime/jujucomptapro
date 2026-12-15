@@ -80,6 +80,14 @@ addEventListener('unhandledrejection', (e) => { console.error(e.reason); toast('
 const fmtTime = (t) => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const fmtSize = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' ko');
 
+/* ---------- version ---------- */
+function versionText() {
+  if (!self.APP_VERSION) return '';
+  const d = new Date(self.APP_BUILD);
+  const when = isNaN(d) ? '' : ` · mise en prod le ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+  return `Version ${self.APP_VERSION}${when}`;
+}
+
 /* ---------- start-up ---------- */
 async function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -96,6 +104,7 @@ async function boot() {
   $('#status').onclick = statusClick;
   await Drive.init();
   renderNav();
+  toast('Juju Compta · ' + versionText(), 3500);
   if (!Drive.state.connected && !(await kvGet('welcomeDone'))) viewData();
   else show(SECTIONS[0]);
 }
@@ -135,7 +144,8 @@ function renderNav() {
   $('#nav').innerHTML = `<h2>Comptabilité</h2>` +
     SECTIONS.map((s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`).join('') +
     `<h2>Ressources humaines</h2><button disabled>Bientôt disponible</button>
-     <h2>Données</h2><button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>`;
+     <h2>Données</h2><button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>
+     <p class="version">${esc(versionText())}</p>`;
   $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
   $('#data').onclick = () => { if (leave()) { viewData(); $('#nav').classList.remove('open'); } };
 }
