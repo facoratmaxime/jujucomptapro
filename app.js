@@ -259,9 +259,9 @@ async function importPdfs(sec, dir, files) {
     toast(`Lecture des PDF… ${i + 1}/${files.length}`, 0);
     const f0 = files[i]; let f = null, r = null;
     try { f = await memCopy(f0); } catch (e) { console.warn(e); }
-    let article = '';
-    if (f) { try { const tx = await pdfText(f); if (sec.cat) r = extract(tx, sec.cat); article = Taxe.articles(tx.join(' ')).principal; } catch (e) { console.warn(e); } }
-    rows.push({ file: f || f0, nom: safeName(r ? r.titre : f0.name.replace(/\.pdf$/i, '')), titre: r?.titre || '', numero: r?.numero || '', article, ok: !!r || !sec.cat, err: !f, use: !!f });
+    let article = '', perception = '';
+    if (f) { try { const tx = await pdfText(f); if (sec.cat) r = extract(tx, sec.cat); article = Taxe.articles(tx.join(' ')).principal; if (sec.tarif === false) perception = Taxe.basePerception(tx.join(' ')); } catch (e) { console.warn(e); } }
+    rows.push({ file: f || f0, nom: safeName(r ? r.titre : f0.name.replace(/\.pdf$/i, '')), titre: r?.titre || '', numero: r?.numero || '', article, perception, ok: !!r || !sec.cat, err: !f, use: !!f });
   }
   $('#toast').hidden = true;
   const dlg = $('#dlg');
@@ -285,7 +285,9 @@ async function importPdfs(sec, dir, files) {
         const d = await sub(dir, r.nom);
         await copyInto(d, r.file);
         const old = await readJSON(d, FICHE_FILE);
-        if (!old) await writeFile(d, FICHE_FILE, JSON.stringify({ numero: r.numero, titre: r.titre || r.nom, ...(r.article ? { article: r.article, articleAuto: true } : {}) }, null, 2));
+        const per = r.perception ? { base: r.perception, baseAuto: true, basePerception: r.perception } : {};
+        if (!old) await writeFile(d, FICHE_FILE, JSON.stringify({ numero: r.numero, titre: r.titre || r.nom, ...(r.article ? { article: r.article, articleAuto: true } : {}), ...per }, null, 2));
+        else if (r.perception && (!old.base || old.baseAuto)) await writeFile(d, FICHE_FILE, JSON.stringify({ ...old, ...per }, null, 2));
         else if (!old.article && r.article) await writeFile(d, FICHE_FILE, JSON.stringify({ ...old, article: r.article, articleAuto: true }, null, 2));
         ok++;
       } catch (e) { console.warn(e); fails.push(r.file.name); }
@@ -311,35 +313,39 @@ async function viewFolder(dir, opts) {
   const lexAlerts = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean).map((a) => Lex.changeOf(a)).filter((c) => c && (fiche.lexVu || {})[c.num] !== c.date);
   // formality: the emolument base comes from the table of the cited article
   const artNum = Lex.numOf(fiche.article);
-  const baseArt = taxe && sec.tarif === false ? Bareme.baseText((fiche.bareme?.situations || []).length ? fiche.bareme.situations : Lex.get(fiche.article) ? Bareme.parse(Lex.get(fiche.article).text) : []) : '';
-  const tabRef = fiche.tableau || (fiche.numero && sec.cat ? `Tableau 5, n° ${fiche.numero}` : '');
+  const baseArt = taxe && sec.tarif === false ? fiche.basePerception || Bareme.baseText((fiche.bareme?.situations || []).length ? fiche.bareme.situations : Lex.get(fiche.article) ? Bareme.parse(Lex.get(fiche.article).text) : []) : '';
+  // the reference is the "Tableau X, n° Y" that follows the act's name in the PDF title (read at import as numero),
+  // unless it was typed by hand
+  const titleRef = fiche.numero && sec.cat ? `Tableau 5, n° ${fiche.numero}` : '';
+  const tabRef = (fiche.tableauAuto === false && fiche.tableau) || titleRef || fiche.tableau || '';
   const fileRow = (h, i, attr, icon) => `<div class="file"><a data-${attr}="${i}">${icon} ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted" title="Sera téléchargé à la prochaine synchro">☁</span>' : ''}<button class="ghost del" data-d${attr}="${i}" title="Supprimer">🗑</button></div>`;
-  $('#main').innerHTML = `${back ? '<div class="row"><button class="sec" id="back">← Retour</button><span class="grow"></span><button class="sec" id="pdf">🖨 Exporter en PDF</button><button class="sec" id="ren">✎ Renommer</button><button class="sec" id="delf">🗑 Supprimer</button></div>' : ''}
-    <h2>${esc(title)}</h2>${tabRef ? `<p class="muted">${esc(tabRef)}${Taxe.tableauUrl(tabRef) ? ` · <a class="lf" href="${Taxe.tableauUrl(tabRef)}" target="_blank" rel="noopener">article correspondant sur Légifrance ↗</a>` : ''}</p>` : ''}
-    ${back ? `<div class="strow"><label for="f_statut">Statut de la fiche</label><select id="f_statut">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      ${fiche.statut ? '' : '<span class="muted sm">(proposé automatiquement)</span>'}${taxe && sec.modeles !== false ? '<span class="grow"></span><button class="sec small" id="ctl">🔍 Contrôler un projet de taxe</button>' : ''}</div>` : ''}
+  const two = taxe; // act / formality: two columns on wide screens
+  $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
+      <div class="fttl"><h2>${esc(title)}</h2>
+        ${back ? `<div class="fmeta"><select id="f_statut" class="stsel st-${statutOf(fiche)}" title="Statut de la fiche">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${fiche.statut ? '' : '<span class="muted sm">statut proposé automatiquement</span>'}</div>` : ''}</div>
+      <div class="factions">${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back ? '<button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
+        <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
-    <div class="card"><h3>Documents PDF</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
-      <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
+    <div class="fgrid ${two ? 'two' : ''}"><div class="fcol">
     ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}</p>` : ''}
-    ${taxe ? `<div class="card"><h3>Fiche de taxation</h3>
-      <div class="tabrow"><label for="f_tab">Correspondance au tarif ${fiche.tableauAuto && fiche.tableau ? '<span class="muted">(lue dans le PDF, modifiable)</span>' : ''}</label>
+    ${taxe ? `<div class="card"><h3>Références</h3>
+      <div class="tabrow"><label for="f_tab">Correspondance au tarif <span class="muted">(Tableau X, n° Y du titre du PDF${fiche.tableauAuto === false ? ', saisie manuelle' : ''})</span></label>
         <div class="artrow"><input type="text" id="f_tab" value="${esc(tabRef)}" placeholder="ex. Tableau 5, n° 98">
         ${Taxe.tableauUrl(tabRef) ? `<a class="lf" id="f_tabL" href="${Taxe.tableauUrl(tabRef)}" target="_blank" rel="noopener" title="Article correspondant sur Légifrance">↗</a>` : '<span class="lf"></span>'}</div>
         ${fiche.tableauxAutres?.length ? `<p class="muted sm" style="margin:4px 0 0">Autres références citées : ${fiche.tableauxAutres.map(esc).join(' · ')}</p>` : ''}</div>
-      <div><label>Articles de loi ${fiche.articleAuto && fiche.article ? '<span class="muted">(lus automatiquement dans le PDF, modifiables)</span>' : ''}</label>
+      <div><label>Articles de loi <span class="muted">(● article principal, affiché dans la liste)</span></label>
         <div id="artList" class="artlist"></div>
-        <p style="margin:6px 0 0"><button class="sec small" id="artAdd" type="button">+ Ajouter un article</button>
-        <span class="muted" style="font-size:12px">● = article principal (affiché dans la liste des actes)</span></p>
+        <p style="margin:6px 0 0"><button class="sec small" id="artAdd" type="button">+ Ajouter un article</button></p>
         ${(() => { const known = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean).map((a) => Lex.get(a)).filter(Boolean);
-          return known.length ? `<details class="lextxt"><summary>📖 Texte des articles (Légifrance, mis à jour le ${Lex.fr(Lex.data.maj)})</summary>${known.map((a) => `<div class="lexa"><b>${esc(a.num)}</b>${a.debut ? ` <span class="muted sm">en vigueur depuis le ${Lex.fr(a.debut)}</span>` : ''}<div class="lext">${esc(a.text)}</div></div>`).join('')}</details>` : ''; })()}</div>
-      ${sec.tarif === false ? '' : `<div class="bareme"><label>Tarif à utiliser selon la situation ${fiche.article ? `<span class="muted">(${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` · <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">texte sur Légifrance ↗</a>` : ''})</span>` : ''}</label>
-        <div id="bm"></div></div>`}
+          return known.length ? `<details class="lextxt"><summary>📖 Texte des articles (Légifrance, mis à jour le ${Lex.fr(Lex.data.maj)})</summary>${known.map((a) => `<div class="lexa"><b>${esc(a.num)}</b>${a.debut ? ` <span class="muted sm">en vigueur depuis le ${Lex.fr(a.debut)}</span>` : ''}<div class="lext">${esc(a.text)}</div></div>`).join('')}</details>` : ''; })()}</div></div>
+      <div class="card"><h3>Fiche de taxation</h3>
+      ${sec.tarif === false ? '' : `<div class="bareme"><label>Tarif à utiliser selon la situation</label><div id="bm"></div></div>`}
       <div class="grid2">
-      ${sec.tarif === false ? '' : `<div><label>Tarif à utiliser (résumé)</label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>`}
-      <div class="${sec.tarif === false ? 'span2' : ''}"><label>Base des émoluments ${baseArt ? `<button type="button" class="linkbtn" id="baseArt" title="${esc(baseArt)}">↺ montant de l’article${artNum ? ' ' + esc(artNum) : ''}</button>` : ''}</label>
-        <input type="text" id="f_base" value="${esc(fiche.base || baseArt)}">${!fiche.base && baseArt ? `<p class="muted sm" style="margin:4px 0 0">Repris du tableau de l’article${artNum ? ' ' + esc(artNum) : ''}${Lex.get(fiche.article) && !(fiche.bareme?.situations || []).length ? ' (Légifrance)' : ''} : enregistre la fiche pour le garder.</p>` : ''}</div>
+      ${sec.tarif === false || !fiche.tarif ? '' : `<div class="span2"><label>Libellé du tarif <span class="muted">(repris d’un modèle de taxe)</span></label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>`}
+      <div class="${sec.tarif === false ? 'span2' : ''}"><label>Base des émoluments ${baseArt ? `<button type="button" class="linkbtn" id="baseArt" title="${esc(baseArt)}">↺ ${fiche.basePerception ? 'base de perception du PDF' : 'montant de l’article' + (artNum ? ' ' + esc(artNum) : '')}</button>` : ''}</label>
+        <input type="text" id="f_base" value="${esc(fiche.base || baseArt)}">${fiche.basePerception && fiche.baseAuto && fiche.base === fiche.basePerception ? '<p class="muted sm" style="margin:4px 0 0">Repris de la « Base de perception » du PDF.</p>'
+          : !fiche.base && baseArt ? `<p class="muted sm" style="margin:4px 0 0">${fiche.basePerception ? 'Repris de la « Base de perception » du PDF' : `Repris du tableau de l’article${artNum ? ' ' + esc(artNum) : ''}${Lex.get(fiche.article) && !(fiche.bareme?.situations || []).length ? ' (Légifrance)' : ''}`} : enregistre la fiche pour le garder.</p>` : ''}</div>
       ${sec.droits === false ? '' : `<div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div>`}</div>
       ${sec.listeFormalites === false ? `<div class="fblock"><label>Actes liés <span class="muted">(actes dont la liste de formalités contient celle-ci)</span></label><div id="actlies"><p class="muted">Recherche…</p></div></div>`
         : '<div class="fblock"><label>Émoluments de formalités possibles</label><div id="fm"></div></div>'}</div>
@@ -351,17 +357,21 @@ async function viewFolder(dir, opts) {
           : /\.pdf$/i.test(h.name) ? `<p class="muted"><button class="sec" data-read="${i}">Lire ce projet de taxe</button></p>` : '');
       }).join('') || '<p class="muted">Aucun modèle pour l’instant. Ajoute un « Projet de taxe » en PDF : il sera lu automatiquement.</p>'}</div>
       <p><label class="btn sec">Ajouter un modèle<input type="file" id="addm" multiple hidden></label></p></div>`}` : ''}
-    <div class="card"><h3>Commentaires / observations</h3><textarea id="notes" placeholder="Résumé du PDF, tes notes, cas particuliers…">${esc(fiche.commentaires)}</textarea>
-      <p><button id="save">Enregistrer</button> <span class="muted" id="saved"></span></p></div>
+    </div><div class="fcol">
+    <div class="card"><h3>Documents</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
+      <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
+    <div class="card"><h3>Commentaires / observations</h3><textarea id="notes" placeholder="Résumé du PDF, tes notes…">${esc(fiche.commentaires)}</textarea></div>
     ${back ? `<div class="card"><h3>Journal des cas particuliers</h3>
       <div class="jadd"><textarea id="jnew" rows="2" placeholder="Nouveau cas : situation rencontrée, décision prise, référence du dossier…"></textarea><button id="jbtn">Ajouter au journal</button></div>
       <div id="jlist" class="jlist">${(fiche.journal || []).map((e) => `<div class="jent" data-j="${esc(e.id)}"><div class="jd">${new Date(e.d).toLocaleDateString('fr-FR')}${e.m ? ' <span class="muted">(modifié)</span>' : ''}
-        <span class="grow"></span><button class="ghost jed" title="Modifier">✎</button><button class="ghost jdel" title="Supprimer">🗑</button></div><div class="jt">${esc(e.t)}</div></div>`).join('') || '<p class="muted">Aucun cas noté pour l’instant.</p>'}</div></div>` : ''}`;
+        <span class="grow"></span><button class="ghost jed" title="Modifier">✎</button><button class="ghost jdel" title="Supprimer">🗑</button></div><div class="jt">${esc(e.t)}</div></div>`).join('') || '<p class="muted">Aucun cas noté pour l’instant.</p>'}</div></div>` : ''}
+    </div></div>`;
   if (back) $('#back').onclick = () => { if (leave()) back(); };
   if (back) {
     $('#pdf').onclick = () => exportFolderPdf(dir, sec, title);
     if ($('#ctl')) $('#ctl').onclick = () => { if (leave()) viewControle({ card: dir, sec, back: () => viewFolder(dir, opts) }); };
     $('#f_statut').onchange = async (e) => {
+      e.target.className = 'stsel st-' + e.target.value;
       const f = (await readJSON(dir, FICHE_FILE)) || {}; f.statut = e.target.value;
       await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); toast('Statut : ' + statutLabel(f.statut) + ' ✓');
     };
@@ -440,8 +450,8 @@ async function viewFolder(dir, opts) {
     if (fm) fm.set(Formalites.fromModels([fiche.modeles[modeles[+b.dataset.use].name]]).map(({ freq, ...x }) => x));
     formDirty = true; $('#saved').textContent = 'Non enregistré'; $('#f_tarif').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }));
-  const markDirty = () => { formDirty = true; $('#saved').textContent = 'Non enregistré'; };
-  M.querySelectorAll('input[type=text], textarea').forEach((el) => (el.oninput = markDirty));
+  const markDirty = () => { formDirty = true; $('#saved').textContent = 'Non enregistré'; $('#save').classList.add('dirty'); };
+  M.querySelectorAll('input[type=text], textarea').forEach((el) => { if (el.id !== 'jnew' && !el.closest('.jt')) el.oninput = markDirty; });
   /* editable list of legal articles: the first checked one is the main article */
   const artsInit = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean);
   const drawArts = (arts, princ) => {
@@ -504,13 +514,13 @@ async function viewFolder(dir, opts) {
   async function saveForm() {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) {
-      Object.assign(data, { base: $('#f_base').value });
+      if ($('#f_base').value !== (data.base || '')) { data.base = $('#f_base').value; data.baseAuto = false; }
       if ($('#f_tarif')) data.tarif = $('#f_tarif').value;
       if ($('#f_droits')) data.droits = $('#f_droits').value;
       if (fm) { data.formalitesListe = fm.read(); data.formalites = Formalites.text(data.formalitesListe); }
       if (bm) data.bareme = bm.read();
       const tab = $('#f_tab').value.trim();
-      if (tab !== (data.tableau || (data.numero ? `Tableau 5, n° ${data.numero}` : ''))) { data.tableau = tab; data.tableauAuto = false; }
+      if (tab !== tabRef) { data.tableau = tab; data.tableauAuto = false; }
       const { list, princ } = readArts();
       const main = list[princ] || '', others = [...new Set(list.filter((a, i) => a && i !== princ && a !== main))];
       const final = main ? { article: main, autres: others } : { article: others[0] || '', autres: others.slice(1) };
@@ -520,7 +530,7 @@ async function viewFolder(dir, opts) {
     }
     await writeFile(dir, FICHE_FILE, JSON.stringify(data, null, 2));
     await writeFile(dir, NOTES_FILE, notesMd(title, data));
-    formDirty = false; $('#saved').textContent = 'Enregistré ✓';
+    formDirty = false; $('#saved').textContent = 'Enregistré ✓'; $('#save').classList.remove('dirty');
     if (taxe) drawArts([data.article, ...(data.articlesAutres || [])].filter(Boolean), 0);
   }
   $('#save').onclick = saveForm;
@@ -538,7 +548,7 @@ async function fillArticles() {
         const pdfs = (await entries(d)).filter((x) => x.kind === 'file' && /\.pdf$/i.test(x.name));
         if (!pdfs.length) continue;
         const stampA = pdfs.map((p) => p.id + ':' + (p.md5 || p.rev || 0)).join('|');
-        if ((await kvGet('ref2:' + d.id)) === stampA) continue;
+        if ((await kvGet('ref3:' + d.id)) === stampA) continue;
         const f = (await readJSON(d, FICHE_FILE)) || {};
         let text = '', missing = false;
         for (const p of pdfs) { const t = await Search.textOf(p); if (t == null) missing = true; else text += ' ' + t; }
@@ -554,8 +564,13 @@ async function fillArticles() {
           if (tb.principal && (tb.principal !== f.tableau || JSON.stringify(tb.autres) !== JSON.stringify(f.tableauxAutres || [])))
             Object.assign(upd, { tableau: tb.principal, tableauAuto: true, tableauxAutres: tb.autres });
         }
+        if (sec.tarif === false) {
+          const per = Taxe.basePerception(text);
+          if (per && per !== f.basePerception) Object.assign(upd, { basePerception: per });
+          if (per && (!f.base || (f.baseAuto && f.base !== per))) Object.assign(upd, { base: per, baseAuto: true });
+        }
         if (Object.keys(upd).length) { await writeFile(d, FICHE_FILE, JSON.stringify({ ...f, ...upd }, null, 2)); n++; }
-        await kvSet('ref2:' + d.id, stampA);
+        await kvSet('ref3:' + d.id, stampA);
       }
     }
   } finally { fillArticles.running = false; }
@@ -661,6 +676,28 @@ async function viewControle(opts = {}) {
   };
 }
 
+/* ---------- connection badges (home page) ---------- */
+function homeBadges() {
+  const s = Drive.state, ago = (t) => (t ? when(t) : '');
+  let d;
+  if (!s.connected) d = ['off', '☁ Google Drive : non connecté', 'Données enregistrées sur cet appareil uniquement'];
+  else if (s.status === 'auth') d = ['err', '☁ Google Drive : à reconnecter', 'Session Google expirée : clique pour te reconnecter'];
+  else if (s.status === 'error') d = ['err', '☁ Google Drive : erreur', s.error];
+  else if (s.status === 'offline' || !navigator.onLine) d = ['warn', '☁ Google Drive : hors ligne', `${s.pending} modification(s) en attente`];
+  else if (s.status === 'sync') d = ['warn', '☁ Google Drive : synchronisation…', ''];
+  else d = [s.pending ? 'warn' : 'ok', `☁ Google Drive : ${s.pending ? s.pending + ' en attente' : 'synchronisé'}${s.last ? ' · ' + ago(s.last) : ''}`, ''];
+  const L = Lex.data, e = L?.etat;
+  let l;
+  if (!L) l = ['off', '⚖ Légifrance (PISTE) : pas encore de données', 'La tâche GitHub quotidienne n’a pas encore enregistré de résultat'];
+  else if (e && e.ok === false) l = ['err', '⚖ Légifrance (PISTE) : erreur', e.message || ''];
+  else if (e && e.partiel) l = ['warn', `⚖ Légifrance (PISTE) : récupération ${e.verifies}/${e.total}`, e.message || ''];
+  else {
+    const old = L.maj && (Date.now() - Date.parse(L.maj)) / 86400000 > 3;
+    l = [old ? 'warn' : 'ok', `⚖ Légifrance (PISTE) : ${old ? 'vérifié le' : 'à jour'} ${Lex.fr(L.maj)} · ${L.nb} articles`, old ? 'Plus de 3 jours sans vérification : regarder l’onglet Actions de GitHub' : ''];
+  }
+  return [['drive', ...d], ['lex', ...l]].map(([k, cls, txt, tip]) => `<button class="hb hb-${cls}" data-badge="${k}" title="${esc(tip)}">${esc(txt)}</button>`).join('');
+}
+
 /* ---------- home page ---------- */
 function trackRecent(dir, sec) {
   try {
@@ -730,7 +767,8 @@ async function viewHome() {
   const stats = SECTIONS.filter((s) => s.type === 'multi').map((s) => [s.nom, count(s)]);
   const row = (x, extra = '') => `<button class="item hm" data-c="${x.card.id}" data-s="${x.sec.id}"><span class="t">${esc(x.card.name)}<br><span class="muted sm">${esc(x.sec.nom)}${extra}</span></span><span class="muted sm">${when(x.t)}</span></button>`;
   const ds = Drive.state;
-  $('#main').innerHTML = `<div class="hhead"><h2>Accueil</h2>
+  const badges = homeBadges();
+  $('#main').innerHTML = `<div class="hhead"><h2>Accueil</h2><div class="hbadges">${badges}</div>
       <label class="muted sm">Afficher <select id="homeN">${[5, 10, 20].map((v) => `<option ${v === N ? 'selected' : ''}>${v}</option>`).join('')}</select> éléments</label></div>
     <div class="hgrid">
       <div class="card"><h3>Derniers dossiers consultés</h3><div class="list">${recent.map((x) => row(x)).join('') || '<p class="muted">Aucun pour l’instant sur cet appareil.</p>'}</div></div>
@@ -751,6 +789,7 @@ async function viewHome() {
         <tr><td>Documents (PDF, Word, Excel…)</td><td class="r"><b>${files.length}</b></td></tr>
         <tr><td>Google Drive</td><td class="r">${ds.connected ? (ds.last ? 'synchro ' + when(ds.last) : 'connecté') : 'non connecté'}${ds.pending ? ` · ${ds.pending} en attente` : ''}</td></tr></table></div>
     </div>`;
+  $('#main').querySelectorAll('[data-badge]').forEach((b) => (b.onclick = () => { if (b.dataset.badge === 'drive' && Drive.state.status === 'auth') connectGoogle(); else viewData(); }));
   $('#homeN').onchange = (e) => { localStorage.setItem('jcp.homeN', e.target.value); viewHome(); };
   $('#toGlos').onclick = () => viewGlossaire();
   $('#main').querySelectorAll('[data-stgo]').forEach((b) => (b.onclick = () => { viewMulti.st = b.dataset.stgo; show(SECTIONS[0]); }));

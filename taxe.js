@@ -157,6 +157,9 @@ const Taxe = (() => {
   function tableaux(text) {
     const t = String(text || '').replace(/\s+/g, ' ');
     const found = [];
+    // the title of a tariff fascicle: "Tableau 5, Actes. – NAME OF THE ACT. – Tableau 5, n° 98": this one is the reference
+    const title = t.match(/Tableau\s*\d+\s*,\s*[A-Za-zÀ-ÿ]+\s*\.\s*[–—-]\s*.+?\s*\.?\s*[–—-]\s*Tableau\s*(\d+)\s*,\s*n\s*[°ºo]\s*(\d+)/i);
+    if (title) found.push({ ref: `Tableau ${title[1]}, n° ${title[2]}`, n: 1, first: -1 });
     const push = (tb, n, i) => { const ref = `Tableau ${tb}, n° ${n}`; const e = found.find((x) => x.ref === ref); if (e) e.n++; else found.push({ ref, n: 1, first: i }); };
     for (const m of t.matchAll(/Tableau\s*(\d+)\s*,\s*n\s*[°ºo]\s*(\d+)/gi)) push(m[1], m[2], m.index);
     for (const m of t.matchAll(/\bn\s*[°ºo]\s*(\d+)\s+du\s+tableau\s*(\d+)/gi)) push(m[2], m[1], m.index);
@@ -167,5 +170,18 @@ const Taxe = (() => {
   // Légifrance full-text search of "98 du tableau 5" finds the matching article (e.g. A444-118)
   const tableauUrl = (ref) => { const m = String(ref).match(/Tableau\s*(\d+)\s*,\s*n\s*°?\s*(\d+)/i); return m ? 'https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=ALL&query=' + encodeURIComponent(`"${m[2]} du tableau ${m[1]}"`) + '&searchType=ALL&typePagination=DEFAULT&pageSize=10&page=1' : null; };
 
-  return { parse, toFiche, html, eur, articles, tableaux, tableauUrl };
+  /* "Base de perception : 15,09 €" in a formality PDF -> "15,09 €" (amount if there is one, else the short text) */
+  function basePerception(text) {
+    const t = String(text || '').replace(/\s+/g, ' ');
+    const m = t.match(/Base\s+de\s+perception\s*[:.–-]?\s*(.{1,140})/i);
+    if (!m) return '';
+    const amt = m[1].match(/^(?:[^0-9€]{0,30}?)(\d{1,3}(?:[\s\u00a0\u202f.]?\d{3})*(?:[,.]\d{1,2})?)\s*(?:€|euros?|EUR)/i);
+    if (amt) {
+      const v = parseFloat(amt[1].replace(/[\s\u00a0\u202f]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
+      if (!isNaN(v)) return v.toLocaleString('fr-FR', { minimumFractionDigits: /[,.]\d{1,2}$/.test(amt[1]) ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+    }
+    return m[1].split(/[.;]\s|\s[–-]\s/)[0].trim().slice(0, 80);
+  }
+
+  return { parse, toFiche, html, eur, articles, tableaux, tableauUrl, basePerception };
 })();
