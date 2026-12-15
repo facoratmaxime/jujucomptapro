@@ -21,7 +21,7 @@ button,.btn{font:inherit;border-radius:8px;border:1px solid var(--brand);backgro
 button:hover{background:var(--brand2)}
 button.sec,.btn.sec{background:#fff;color:var(--brand)}button.sec:hover{background:#eef2f8}
 button.ghost{background:none;border:0;color:inherit;font-size:20px;padding:0 6px}
-input[type=text],input[type=search],textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit}
+input[type=text],input[type=search],input[type=number],select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit}
 textarea{min-height:140px;resize:vertical}
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
 .list{display:grid;gap:8px}
@@ -59,10 +59,18 @@ table.taxe th,table.taxe td{padding:4px 6px;border-bottom:1px solid var(--line);
 table.taxe .r{text-align:right;white-space:nowrap}table.taxe tr.blk td{background:#eef2f8;font-weight:600;color:var(--brand)}
 table.taxe tr.tot td{font-weight:600}table.taxe tr.big td{font-size:14px;border-top:2px solid var(--brand)}
 p.warn{color:var(--warn);font-size:13px}
-@media(max-width:600px){table.taxe th:nth-child(3),table.taxe td:nth-child(3){display:none}}
+@media(max-width:600px){table.taxe:not(.paie) th:nth-child(3),table.taxe:not(.paie) td:nth-child(3){display:none}}
 .gs{flex:1;max-width:420px;margin-left:12px}
 .gs input{color:var(--ink);background:rgba(255,255,255,.95);border:0;border-radius:999px;padding:6px 14px;font-size:14px}
 h3.grp{font-size:14px;margin:18px 0 8px;color:var(--brand)}
 .item.res{align-items:flex-start}.item .snip{font-size:13px;color:var(--mute)}.item .snip .lab{color:var(--brand2)}
 mark{background:#ffe58a;color:inherit;border-radius:2px;padding:0 1px}
 @media(max-width:800px){.top{flex-wrap:wrap}.gs{order:5;flex-basis:100%;max-width:none;margin:6px 0 2px}.top h1{font-size:16px}}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:10px 0 0}
+.tag.beta{font-size:11px;background:#fff4e5;color:var(--warn);border:1px solid #f5c58a;border-radius:999px;padding:1px 8px;vertical-align:middle;font-weight:500}
+table.paie tr.ln{cursor:pointer}table.paie tr.ln:hover td{background:#f8fafd}table.paie .tw{color:var(--mute);font-size:11px}
+table.paie tr.expl td{background:#fbfcfe;color:var(--mute);font-size:13px;padding:6px 10px 10px 22px}
+table.paie td.pat,table.paie th.pat{color:#5b6b82}
+.tscroll{overflow-x:auto}
+table.paie .mob{display:none}
+@media(max-width:600px){table.paie .cb,table.paie .ct{display:none}table.paie .mob{display:inline;color:var(--ink)}table.paie td,table.paie th{padding:5px 4px}}

@@ -151,11 +151,12 @@ async function connectGoogle(chooseAccount = false) {
 function renderNav() {
   $('#nav').innerHTML = `<h2>Comptabilité</h2>` +
     SECTIONS.map((s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`).join('') +
-    `<h2>Ressources humaines</h2><button disabled>Bientôt disponible</button>
+    `<h2>Ressources humaines</h2><button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>
      <h2>Données</h2><button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>
      <p class="version">${esc(versionText())}</p>`;
   $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
   $('#data').onclick = () => { if (leave()) { viewData(); $('#nav').classList.remove('open'); } };
+  $('#paie').onclick = () => { if (leave()) { current = 'paie'; renderNav(); rerender = null; Paie.view($('#main'), esc); $('#nav').classList.remove('open'); } };
 }
 $('#menuBtn').onclick = () => $('#nav').classList.toggle('open');
 function leave() {
