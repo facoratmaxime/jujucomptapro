@@ -14,6 +14,10 @@ const Paie = (() => {
     mutuelleCrpcen: 70.09,        // salarié seul, régime conventionnel (1,75 % PMSS)
     csg: { assiette: 98.25, deduc: 6.80, nonDeduc: 2.40, crds: 0.50 },
     allocFam: 5.25, chomage: 4.00, ags: 0.25, fnalMoins50: 0.10, fnal50: 0.50,
+    // convention collective du notariat (IDCC 2205), avenant n° 65 : point à 16,06 € pour 35 h depuis le 1er mars 2026
+    notariat: { point: 16.06, depuis: '1er mars 2026',
+      grille: [['E', 'Employé', 120], ['T1', 'Technicien niveau 1', 132], ['T2', 'Technicien niveau 2', 146], ['T3', 'Technicien niveau 3', 195],
+        ['C1', 'Cadre niveau 1', 220], ['C2', 'Cadre niveau 2', 270], ['C3', 'Cadre niveau 3', 340], ['C4', 'Cadre niveau 4', 380]] },
   };
   const r2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
   const eur = (v) => (v == null || v === 0 ? '' : v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -83,31 +87,70 @@ const Paie = (() => {
     return { lignes: L, totSal, totPat, net, imposable, pas, verse: r2(net - pas), cout: r2(b + totPat) };
   }
 
-  const DEFAULTS = { brut: 3000, cadre: false, avant2023: true, mutuelle: RATES.mutuelleCrpcen, tauxPas: 0, maladieReduit: false, effectif50: false };
+  const DEFAULTS = { mode: 'brut', brut: 3000, coef: 146, coefAutre: '', quotite: 100, supplement: 0, netCible: 2300, treizieme: false,
+    cadre: false, avant2023: true, mutuelle: RATES.mutuelleCrpcen, tauxPas: 0, maladieReduit: false, effectif50: false };
+
+  /* gross salary giving a wanted net before tax (bisection on compute) */
+  function brutPourNet(net, p) {
+    let lo = 0, hi = Math.max(1000, net * 3);
+    for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (compute({ ...p, brut: mid }).net < net) lo = mid; else hi = mid; }
+    return r2(hi);
+  }
 
   function view(main, esc) {
     let p = { ...DEFAULTS };
     try { Object.assign(p, JSON.parse(localStorage.getItem('jcp.paie') || '{}')); } catch { /* ignore */ }
+    const N = RATES.notariat;
     main.innerHTML = `<h2>Simulateur de fiche de paie <span class="tag beta">ébauche</span></h2>
-      <div class="card"><div class="grid2">
-        <div><label>Salaire brut mensuel (€)</label><input type="number" id="p_brut" min="0" step="0.01" value="${p.brut}"></div>
-        <div><label>Taux de prélèvement à la source (%)</label><input type="number" id="p_pas" min="0" max="60" step="0.1" value="${p.tauxPas}"></div>
-        <div><label>Mutuelle : cotisation mensuelle totale (€)</label><input type="number" id="p_mut" min="0" step="0.01" value="${p.mutuelle}"></div>
-        <div><label>Statut</label><select id="p_cadre"><option value="0">Non-cadre</option><option value="1" ${p.cadre ? 'selected' : ''}>Cadre</option></select></div>
-      </div>
-      <label class="chk"><input type="checkbox" id="p_av" ${p.avant2023 ? 'checked' : ''}> Embauché(e) dans le notariat avant le 1er septembre 2023 (retraite CRPCEN)</label>
-      <label class="chk"><input type="checkbox" id="p_red" ${p.maladieReduit ? 'checked' : ''}> Taux maladie employeur réduit (${pct(RATES.crpcen.maladieReduit)})</label>
-      <label class="chk"><input type="checkbox" id="p_50" ${p.effectif50 ? 'checked' : ''}> Étude de 50 salariés ou plus</label></div>
+      <div class="card">
+        <div class="seg" id="p_mode">${[['brut', 'Je connais le brut'], ['coef', 'Coefficient conventionnel'], ['net', 'Je vise un net']].map(([k, l]) => `<button type="button" data-m="${k}" class="${p.mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="grid2">
+          <div class="m-brut"><label>Salaire brut mensuel de base (€)</label><input type="number" id="p_brut" min="0" step="0.01" value="${p.brut}"></div>
+          <div class="m-coef"><label>Coefficient (grille du notariat)</label><select id="p_coef">${N.grille.map(([c, l, v]) => `<option value="${v}" ${+p.coef === v ? 'selected' : ''}>${c} – ${l} (${v})</option>`).join('')}<option value="autre" ${p.coef === 'autre' ? 'selected' : ''}>Autre coefficient…</option></select></div>
+          <div class="m-coef m-autre"><label>Coefficient personnalisé</label><input type="number" id="p_coefAutre" min="0" step="1" value="${p.coefAutre}"></div>
+          <div class="m-coef"><label>Temps de travail (%)</label><input type="number" id="p_quot" min="1" max="100" step="1" value="${p.quotite}"></div>
+          <div class="m-coef"><label>Supplément au-dessus du minimum (€)</label><input type="number" id="p_supp" min="0" step="0.01" value="${p.supplement}"></div>
+          <div class="m-net"><label>Net mensuel souhaité avant impôt (€)</label><input type="number" id="p_net" min="0" step="0.01" value="${p.netCible}"></div>
+          <div><label>Taux de prélèvement à la source (%)</label><input type="number" id="p_pas" min="0" max="60" step="0.1" value="${p.tauxPas}"></div>
+          <div><label>Mutuelle : cotisation mensuelle totale (€)</label><input type="number" id="p_mut" min="0" step="0.01" value="${p.mutuelle}"></div>
+          <div><label>Statut</label><select id="p_cadre"><option value="0">Non-cadre</option><option value="1" ${p.cadre ? 'selected' : ''}>Cadre</option></select></div>
+        </div>
+        <p class="muted sm m-coef">Salaire minimum = coefficient × valeur du point (${N.point.toLocaleString('fr-FR')} € depuis le ${N.depuis}, pour 35 h), au prorata du temps de travail.</p>
+        <label class="chk"><input type="checkbox" id="p_13" ${p.treizieme ? 'checked' : ''}> Mois de versement du 13e mois (prime égale au salaire de base du mois)</label>
+        <label class="chk"><input type="checkbox" id="p_av" ${p.avant2023 ? 'checked' : ''}> Embauché(e) dans le notariat avant le 1er septembre 2023 (retraite CRPCEN)</label>
+        <label class="chk"><input type="checkbox" id="p_red" ${p.maladieReduit ? 'checked' : ''}> Taux maladie employeur réduit (${pct(RATES.crpcen.maladieReduit)})</label>
+        <label class="chk"><input type="checkbox" id="p_50" ${p.effectif50 ? 'checked' : ''}> Étude de 50 salariés ou plus</label></div>
       <div id="p_res"></div>
       <p class="muted">Simulation pédagogique avec les taux au 1er janvier ${RATES.annee} (plafond mensuel ${eur(RATES.pmss)} €). Elle ne remplace pas le logiciel de paie :
-      les taux employeur sont à vérifier. Pas encore pris en compte : accident du travail, formation professionnelle, taxe d’apprentissage, versement mobilité,
-      forfait social, réduction générale de cotisations, heures supplémentaires, absences, 13e mois, titres-restaurant, transport.</p>`;
+      les taux employeur sont à vérifier. Pour le mois du 13e mois, le plafond de la Sécurité sociale est appliqué au mois seul (un vrai logiciel régularise le plafond sur l’année).
+      Pas encore pris en compte : accident du travail, formation professionnelle, taxe d’apprentissage, versement mobilité, forfait social, réduction générale de cotisations,
+      heures supplémentaires, absences, prime d’ancienneté, titres-restaurant, transport.</p>`;
     const $ = (s) => main.querySelector(s);
+    let lastCoef = p.coef;
     const draw = () => {
-      p = { brut: +$('#p_brut').value || 0, tauxPas: +$('#p_pas').value || 0, mutuelle: +$('#p_mut').value || 0, cadre: $('#p_cadre').value === '1',
+      p = { mode: main.querySelector('#p_mode .on').dataset.m, brut: +$('#p_brut').value || 0, coef: $('#p_coef').value === 'autre' ? 'autre' : +$('#p_coef').value,
+        coefAutre: $('#p_coefAutre').value, quotite: +$('#p_quot').value || 100, supplement: +$('#p_supp').value || 0, netCible: +$('#p_net').value || 0,
+        treizieme: $('#p_13').checked, tauxPas: +$('#p_pas').value || 0, mutuelle: +$('#p_mut').value || 0, cadre: $('#p_cadre').value === '1',
         avant2023: $('#p_av').checked, maladieReduit: $('#p_red').checked, effectif50: $('#p_50').checked };
+      // a cadre coefficient selects the cadre status (can be changed afterwards)
+      const coefVal = p.coef === 'autre' ? +p.coefAutre || 0 : p.coef;
+      if (p.mode === 'coef' && p.coef !== lastCoef) { p.cadre = coefVal >= 220; $('#p_cadre').value = p.cadre ? '1' : '0'; }
+      lastCoef = p.coef;
+      main.querySelectorAll('.m-brut,.m-coef,.m-net').forEach((el) => { el.hidden = !el.classList.contains('m-' + p.mode); });
+      main.querySelectorAll('.m-autre').forEach((el) => { el.hidden = p.mode !== 'coef' || p.coef !== 'autre'; });
       try { localStorage.setItem('jcp.paie', JSON.stringify(p)); } catch { /* ignore */ }
-      const c = compute(p);
+      // base salary according to the mode
+      let base, origine;
+      if (p.mode === 'coef') {
+        const mini = r2(coefVal * N.point * p.quotite / 100);
+        base = r2(mini + p.supplement);
+        origine = `${coefVal} × ${N.point.toLocaleString('fr-FR')} €${p.quotite !== 100 ? ` × ${p.quotite} %` : ''} = ${eur(mini)} €${p.supplement ? ` + supplément ${eur(p.supplement)} €` : ''}`;
+      } else if (p.mode === 'net') {
+        base = brutPourNet(p.netCible, p);
+        origine = `brut calculé pour obtenir ${eur(p.netCible)} € net avant impôt${p.treizieme ? ' (hors 13e mois)' : ''}`;
+      } else { base = p.brut; origine = 'saisi'; }
+      const prime = p.treizieme ? base : 0;
+      const c = compute({ ...p, brut: r2(base + prime) });
       let g = '';
       const rows = c.lignes.map((l, i) => {
         const head = l.g !== g ? `<tr class="blk"><td colspan="5">${esc(l.g)}</td></tr>` : ''; g = l.g;
@@ -116,22 +159,26 @@ const Paie = (() => {
           <tr class="expl" id="ex${i}" hidden><td colspan="5"><span class="mob">${l.base == null ? '' : `Base ${eur(l.base)} € · `}${l.tSal ? 'taux salarié ' + pct(l.tSal) : ''}${l.tSal && l.tPat ? ' · ' : ''}${l.tPat ? 'taux employeur ' + pct(l.tPat) : ''}<br></span>${esc(l.info)}</td></tr>`;
       }).join('');
       const T = (label, sal, pat, cls = 'tot') => `<tr class="${cls}"><td>${label}</td><td class="cb"></td><td class="ct"></td><td class="r">${sal}</td><td class="r pat">${pat}</td></tr>`;
+      const sub = (label, v) => `<tr><td>${label}</td><td class="cb"></td><td class="ct"></td><td class="r">${v}</td><td></td></tr>`;
       $('#p_res').innerHTML = `<div class="card"><div class="tscroll"><table class="taxe paie"><thead><tr><th>Ligne</th><th class="r cb">Base</th><th class="r ct">Taux sal. / pat.</th><th class="r">Part salarié</th><th class="r pat">Part employeur</th></tr></thead>
-        <tbody>${T('Salaire brut', eur(p.brut), '')}${rows}
+        <tbody>${sub(`Salaire de base <span class="muted sm">(${esc(origine)})</span>`, eur(base))}${prime ? sub('Prime de 13e mois', eur(prime)) : ''}
+        ${T('Salaire brut', eur(r2(base + prime)), '')}${rows}
         ${T('Total des cotisations', eur(c.totSal), eur(c.totPat))}
         ${T('Net à payer avant impôt', eur(c.net), '', 'tot big')}
         ${T(`Prélèvement à la source (${pct(p.tauxPas)} × net imposable)`, c.pas ? '− ' + eur(c.pas) : '0,00', '', '')}
         ${T('Net versé', eur(c.verse), '', 'tot big')}
         ${T('Net imposable <span class="muted">(net + CSG non déductible + CRDS + part employeur mutuelle)</span>', eur(c.imposable), '', '')}
         ${T('Coût employeur (partiel)', '', eur(c.cout))}</tbody></table></div>
-        <p class="muted">Touche une ligne pour voir son explication.</p></div>`;
+        ${p.mode === 'coef' && base < 1867.02 * p.quotite / 100 ? '<p class="warn">⚠ Inférieur au SMIC : vérifier.</p>' : ''}
+        <p class="muted">Touche une ligne pour voir son explication.${p.treizieme ? ' Sur l’année, le 13e mois représente un mois de salaire de base en plus.' : ''}</p></div>`;
       $('#p_res').querySelectorAll('tr.ln').forEach((tr) => (tr.onclick = () => {
         const ex = $('#ex' + tr.dataset.i); ex.hidden = !ex.hidden; tr.querySelector('.tw').textContent = ex.hidden ? '▸' : '▾';
       }));
     };
+    main.querySelectorAll('#p_mode button').forEach((b) => (b.onclick = () => { main.querySelectorAll('#p_mode button').forEach((x) => x.classList.toggle('on', x === b)); draw(); }));
     main.querySelectorAll('input, select').forEach((el) => (el.oninput = draw));
     draw();
   }
 
-  return { RATES, compute, view };
+  return { RATES, compute, view, brutPourNet };
 })();

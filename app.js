@@ -16,6 +16,14 @@ const SECTIONS = [
   { id: 'cloture', nom: 'Clôture annuelle et DAP', type: 'files' },
 ];
 const NOTES_FILE = 'Commentaires-Observations.md';
+const STATUTS = [['a_completer', 'À compléter'], ['a_verifier', 'À vérifier'], ['valide', 'Validée']];
+const statutOf = (f) => (f && f.statut) || (f && (f.tarif || f.commentaires || (f.journal || []).length) ? 'a_verifier' : 'a_completer');
+const statutLabel = (k) => (STATUTS.find((s) => s[0] === k) || STATUTS[0])[1];
+const statutBadge = (f) => { const k = statutOf(f); return `<span class="st st-${k}">${statutLabel(k)}</span>`; };
+function notesMd(title, f) {
+  const j = (f.journal || []).map((e) => `- ${new Date(e.d).toLocaleDateString('fr-FR')} : ${e.t.replace(/\n/g, ' ')}`).join('\n');
+  return `# ${title}\n\n${f.commentaires || ''}\n${j ? `\n## Journal des cas particuliers\n\n${j}\n` : ''}`;
+}
 const FICHE_FILE = 'fiche.json';
 const MODELES = 'Modèles de taxe';
 
@@ -154,11 +162,13 @@ function renderNav() {
   $('#nav').innerHTML = `<button id="home" class="${current === 'home' ? 'on' : ''}">🏠 Accueil</button><h2>Comptabilité</h2>` +
     SECTIONS.map((s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`).join('') +
     `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>` +
+    `<button id="ctlNav" class="${current === 'controle' ? 'on' : ''}">Contrôler une taxe</button>` +
     `<h2>Ressources humaines</h2><button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>
      <h2>Données</h2><button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>
      <p class="version">${esc(versionText())}</p>`;
   $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
   $('#home').onclick = () => { if (leave()) { viewHome(); $('#nav').classList.remove('open'); } };
+  $('#ctlNav').onclick = () => { if (leave()) { viewControle(); $('#nav').classList.remove('open'); } };
   $('#glos').onclick = () => { if (leave()) { viewGlossaire(); $('#nav').classList.remove('open'); } };
   $('#data').onclick = () => { if (leave()) { viewData(); $('#nav').classList.remove('open'); } };
   $('#paie').onclick = () => { if (leave()) { current = 'paie'; renderNav(); rerender = null; Paie.view($('#main'), esc); $('#nav').classList.remove('open'); } };
@@ -199,15 +209,23 @@ async function viewMulti(sec, dir) {
       <label class="btn">Importer des PDF<input type="file" id="imp" accept="application/pdf" multiple hidden></label>
       <button class="sec" id="newf">Nouveau dossier</button></div>
       <p class="muted" style="margin:8px 0 0">${intro}</p></div>
+    <div class="stf" id="stf"></div>
     <div class="list" id="lst"></div>`;
   $('#q').value = q0;
+  const st = viewMulti.st || '';
+  const drawStf = () => {
+    const n = (k) => items.filter((i) => statutOf(i.fiche) === k).length;
+    $('#stf').innerHTML = [['', `Toutes (${items.length})`], ...STATUTS.map(([k, l]) => [k, `${l} (${n(k)})`])]
+      .map(([k, l]) => `<button class="chip ${(viewMulti.st || '') === k ? 'princ' : ''}" data-st="${k}">${l}</button>`).join('');
+    $('#stf').querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { viewMulti.st = b.dataset.st; drawStf(); draw(); }));
+  };
   const draw = () => {
     const q = $('#q').value.trim().toLowerCase();
-    const f = items.filter((i) => !q || i.name.toLowerCase().includes(q) || JSON.stringify(i.fiche).toLowerCase().includes(q));
-    $('#lst').innerHTML = f.map((i) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span><span class="art">${esc(i.fiche.article || '')}</span>${i.fiche.commentaires || i.fiche.tarif ? '<span class="tag">● renseigné</span>' : ''}</button>`).join('') || '<p class="muted">Aucun résultat.</p>';
+    const f = items.filter((i) => (!viewMulti.st || statutOf(i.fiche) === viewMulti.st) && (!q || i.name.toLowerCase().includes(q) || JSON.stringify(i.fiche).toLowerCase().includes(q)));
+    $('#lst').innerHTML = f.map((i) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span><span class="art">${esc(i.fiche.article || '')}</span>${statutBadge(i.fiche)}</button>`).join('') || '<p class="muted">Aucun résultat.</p>';
     $('#lst').querySelectorAll('.item').forEach((b) => (b.onclick = () => { const i = items[+b.dataset.k]; viewFolder(i.handle, { title: i.name, sec, back: () => viewMulti(sec, dir) }); }));
   };
-  $('#q').oninput = draw; draw();
+  $('#q').oninput = draw; drawStf(); draw();
   $('#imp').onchange = (e) => importPdfs(sec, dir, [...e.target.files]);
   $('#newf').onclick = async () => {
     const n = prompt('Nom du nouveau dossier :'); if (!n) return;
@@ -288,13 +306,20 @@ async function viewFolder(dir, opts) {
   let modeles = [];
   try { modeles = (await entries(await sub(dir, MODELES, false))).filter((h) => h.kind === 'file'); } catch { /* none yet */ }
   const taxe = !flat && sec.cat;
+  const tabRef = fiche.tableau || (fiche.numero && sec.cat ? `Tableau 5, n° ${fiche.numero}` : '');
   const fileRow = (h, i, attr, icon) => `<div class="file"><a data-${attr}="${i}">${icon} ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted" title="Sera téléchargé à la prochaine synchro">☁</span>' : ''}<button class="ghost del" data-d${attr}="${i}" title="Supprimer">🗑</button></div>`;
-  $('#main').innerHTML = `${back ? '<div class="row"><button class="sec" id="back">← Retour</button><span class="grow"></span><button class="sec" id="ren">✎ Renommer</button><button class="sec" id="delf">🗑 Supprimer</button></div>' : ''}
-    <h2>${esc(title)}</h2>${fiche.numero ? `<p class="muted">Tableau 5, n° ${esc(fiche.numero)}</p>` : ''}
+  $('#main').innerHTML = `${back ? '<div class="row"><button class="sec" id="back">← Retour</button><span class="grow"></span><button class="sec" id="pdf">🖨 Exporter en PDF</button><button class="sec" id="ren">✎ Renommer</button><button class="sec" id="delf">🗑 Supprimer</button></div>' : ''}
+    <h2>${esc(title)}</h2>${tabRef ? `<p class="muted">${esc(tabRef)}${Taxe.tableauUrl(tabRef) ? ` · <a class="lf" href="${Taxe.tableauUrl(tabRef)}" target="_blank" rel="noopener">article correspondant sur Légifrance ↗</a>` : ''}</p>` : ''}
+    ${back ? `<div class="strow"><label for="f_statut">Statut de la fiche</label><select id="f_statut">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      ${fiche.statut ? '' : '<span class="muted sm">(proposé automatiquement)</span>'}${taxe ? '<span class="grow"></span><button class="sec small" id="ctl">🔍 Contrôler un projet de taxe</button>' : ''}</div>` : ''}
     <div class="card"><h3>Documents PDF</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
       <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
-    ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}</p>` : ''}
+    ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}</p>` : ''}
     ${taxe ? `<div class="card"><h3>Fiche de taxation</h3>
+      <div class="tabrow"><label for="f_tab">Correspondance au tarif ${fiche.tableauAuto && fiche.tableau ? '<span class="muted">(lue dans le PDF, modifiable)</span>' : ''}</label>
+        <div class="artrow"><input type="text" id="f_tab" value="${esc(tabRef)}" placeholder="ex. Tableau 5, n° 98">
+        ${Taxe.tableauUrl(tabRef) ? `<a class="lf" id="f_tabL" href="${Taxe.tableauUrl(tabRef)}" target="_blank" rel="noopener" title="Article correspondant sur Légifrance">↗</a>` : '<span class="lf"></span>'}</div>
+        ${fiche.tableauxAutres?.length ? `<p class="muted sm" style="margin:4px 0 0">Autres références citées : ${fiche.tableauxAutres.map(esc).join(' · ')}</p>` : ''}</div>
       <div><label>Articles de loi ${fiche.articleAuto && fiche.article ? '<span class="muted">(lus automatiquement dans le PDF, modifiables)</span>' : ''}</label>
         <div id="artList" class="artlist"></div>
         <p style="margin:6px 0 0"><button class="sec small" id="artAdd" type="button">+ Ajouter un article</button>
@@ -313,9 +338,37 @@ async function viewFolder(dir, opts) {
       }).join('') || '<p class="muted">Aucun modèle pour l’instant. Ajoute un « Projet de taxe » en PDF : il sera lu automatiquement.</p>'}</div>
       <p><label class="btn sec">Ajouter un modèle<input type="file" id="addm" multiple hidden></label></p></div>` : ''}
     <div class="card"><h3>Commentaires / observations</h3><textarea id="notes" placeholder="Résumé du PDF, tes notes, cas particuliers…">${esc(fiche.commentaires)}</textarea>
-      <p><button id="save">Enregistrer</button> <span class="muted" id="saved"></span></p></div>`;
+      <p><button id="save">Enregistrer</button> <span class="muted" id="saved"></span></p></div>
+    ${back ? `<div class="card"><h3>Journal des cas particuliers</h3>
+      <div class="jadd"><textarea id="jnew" rows="2" placeholder="Nouveau cas : situation rencontrée, décision prise, référence du dossier…"></textarea><button id="jbtn">Ajouter au journal</button></div>
+      <div id="jlist" class="jlist">${(fiche.journal || []).map((e) => `<div class="jent" data-j="${esc(e.id)}"><div class="jd">${new Date(e.d).toLocaleDateString('fr-FR')}${e.m ? ' <span class="muted">(modifié)</span>' : ''}
+        <span class="grow"></span><button class="ghost jed" title="Modifier">✎</button><button class="ghost jdel" title="Supprimer">🗑</button></div><div class="jt">${esc(e.t)}</div></div>`).join('') || '<p class="muted">Aucun cas noté pour l’instant.</p>'}</div></div>` : ''}`;
   if (back) $('#back').onclick = () => { if (leave()) back(); };
   if (back) {
+    $('#pdf').onclick = () => exportFolderPdf(dir, sec, title);
+    if ($('#ctl')) $('#ctl').onclick = () => { if (leave()) viewControle({ card: dir, sec, back: () => viewFolder(dir, opts) }); };
+    $('#f_statut').onchange = async (e) => {
+      const f = (await readJSON(dir, FICHE_FILE)) || {}; f.statut = e.target.value;
+      await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); toast('Statut : ' + statutLabel(f.statut) + ' ✓');
+    };
+    const saveJournal = async (fn) => {
+      const f = (await readJSON(dir, FICHE_FILE)) || {}; f.journal = f.journal || []; fn(f.journal);
+      await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); await writeFile(dir, NOTES_FILE, notesMd(title, f));
+      const keep = $('#notes').value, dirty = formDirty; await viewFolder(dir, opts); if (dirty) { $('#notes').value = keep; formDirty = true; $('#saved').textContent = 'Non enregistré'; }
+    };
+    $('#jbtn').onclick = () => { const t = $('#jnew').value.trim(); if (!t) return $('#jnew').focus();
+      saveJournal((j) => j.unshift({ id: uid(), d: new Date().toISOString(), t })); };
+    $('#jlist').querySelectorAll('.jent').forEach((el) => {
+      const id = el.dataset.j;
+      el.querySelector('.jdel').onclick = () => { if (confirm('Supprimer ce cas du journal ?')) saveJournal((j) => { const i = j.findIndex((e) => e.id === id); if (i >= 0) j.splice(i, 1); }); };
+      el.querySelector('.jed').onclick = () => {
+        const tEl = el.querySelector('.jt'); const old = tEl.textContent;
+        tEl.innerHTML = `<textarea rows="3">${esc(old)}</textarea><p><button class="small jok">Enregistrer</button> <button class="sec small jko">Annuler</button></p>`;
+        tEl.querySelector('.jko').onclick = () => { tEl.textContent = old; };
+        tEl.querySelector('.jok').onclick = () => { const t = tEl.querySelector('textarea').value.trim(); if (!t) return;
+          saveJournal((j) => { const e = j.find((x) => x.id === id); if (e) { e.t = t; e.m = new Date().toISOString(); } }); };
+      };
+    });
     $('#ren').onclick = async () => {
       const nn = prompt('Nouveau nom du dossier :', dir.name); if (!nn) return;
       const name = safeName(nn); if (name === dir.name) return;
@@ -400,6 +453,8 @@ async function viewFolder(dir, opts) {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) {
       Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, formalites: $('#f_form').value, droits: $('#f_droits').value });
+      const tab = $('#f_tab').value.trim();
+      if (tab !== (data.tableau || (data.numero ? `Tableau 5, n° ${data.numero}` : ''))) { data.tableau = tab; data.tableauAuto = false; }
       const { list, princ } = readArts();
       const main = list[princ] || '', others = [...new Set(list.filter((a, i) => a && i !== princ && a !== main))];
       const final = main ? { article: main, autres: others } : { article: others[0] || '', autres: others.slice(1) };
@@ -408,7 +463,7 @@ async function viewFolder(dir, opts) {
       }
     }
     await writeFile(dir, FICHE_FILE, JSON.stringify(data, null, 2));
-    await writeFile(dir, NOTES_FILE, `# ${title}\n\n${data.commentaires}\n`);
+    await writeFile(dir, NOTES_FILE, notesMd(title, data));
     formDirty = false; $('#saved').textContent = 'Enregistré ✓';
     if (taxe) drawArts([data.article, ...(data.articlesAutres || [])].filter(Boolean), 0);
   }
@@ -427,21 +482,123 @@ async function fillArticles() {
         const pdfs = (await entries(d)).filter((x) => x.kind === 'file' && /\.pdf$/i.test(x.name));
         if (!pdfs.length) continue;
         const stampA = pdfs.map((p) => p.id + ':' + (p.md5 || p.rev || 0)).join('|');
-        if ((await kvGet('art:' + d.id)) === stampA) continue;
+        if ((await kvGet('ref2:' + d.id)) === stampA) continue;
         const f = (await readJSON(d, FICHE_FILE)) || {};
-        if (f.article && f.articleAuto === false) { await kvSet('art:' + d.id, stampA); continue; } // typed by hand: keep
         let text = '', missing = false;
         for (const p of pdfs) { const t = await Search.textOf(p); if (t == null) missing = true; else text += ' ' + t; }
         if (missing) continue; // not indexed yet
-        const a = Taxe.articles(text);
-        if (a.principal && (a.principal !== f.article || JSON.stringify(a.autres) !== JSON.stringify(f.articlesAutres || []))) {
-          await writeFile(d, FICHE_FILE, JSON.stringify({ ...f, article: a.principal, articleAuto: true, articlesAutres: a.autres }, null, 2)); n++;
+        const upd = {};
+        if (!(f.article && f.articleAuto === false)) { // typed by hand: keep
+          const a = Taxe.articles(text);
+          if (a.principal && (a.principal !== f.article || JSON.stringify(a.autres) !== JSON.stringify(f.articlesAutres || [])))
+            Object.assign(upd, { article: a.principal, articleAuto: true, articlesAutres: a.autres });
         }
-        await kvSet('art:' + d.id, stampA);
+        if (!(f.tableau && f.tableauAuto === false)) {
+          const tb = Taxe.tableaux(text);
+          if (tb.principal && (tb.principal !== f.tableau || JSON.stringify(tb.autres) !== JSON.stringify(f.tableauxAutres || [])))
+            Object.assign(upd, { tableau: tb.principal, tableauAuto: true, tableauxAutres: tb.autres });
+        }
+        if (Object.keys(upd).length) { await writeFile(d, FICHE_FILE, JSON.stringify({ ...f, ...upd }, null, 2)); n++; }
+        await kvSet('ref2:' + d.id, stampA);
       }
     }
   } finally { fillArticles.running = false; }
-  if (n) { toast(`Article de loi trouvé pour ${n} dossier(s) ✓`, 3500); if (rerender && !formDirty && current !== 'paie') rerender(); }
+  if (n) { toast(`Références (articles, tableau) trouvées pour ${n} dossier(s) ✓`, 3500); if (rerender && !formDirty && current !== 'paie') rerender(); }
+}
+
+/* ---------- PDF export: a clean printable page, saved as PDF with the browser's print dialog ---------- */
+const PRINT_CSS = `body{font:12px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2433;margin:24px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:18px 0 6px;padding-bottom:3px;border-bottom:2px solid #FEA31C}h3{font-size:13px;margin:12px 0 4px}
+.muted{color:#667085}.meta{color:#667085;margin:0 0 10px}table{width:100%;border-collapse:collapse;margin:6px 0}td,th{border-bottom:1px solid #e3e6eb;padding:3px 5px;text-align:left;vertical-align:top}
+.r{text-align:right;white-space:nowrap}tr.blk td{background:#fff6e8;font-weight:600;color:#9A5800}tr.tot td{font-weight:600}tr.big td{border-top:2px solid #FEA31C}
+.kv td:first-child{width:32%;color:#667085}.j{border-left:3px solid #FEA31C;padding:2px 0 2px 8px;margin:6px 0;white-space:pre-wrap}.chips span{display:inline-block;border:1px solid #d0d5dd;border-radius:999px;padding:0 7px;margin:2px}
+.foot{margin-top:24px;color:#98a2b3;font-size:10px}@page{margin:14mm}.warn{color:#b54708}`;
+function printPage(title, body) {
+  const w = window.open('', '_blank');
+  if (!w) { toast('Autorise les fenêtres pop-up pour exporter en PDF.', 5000); return null; }
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${PRINT_CSS}</style></head><body><p class="muted">Préparation…</p></body></html>`);
+  w.document.close();
+  return (html) => {
+    w.document.body.innerHTML = html + `<p class="foot">Not'axe · ${esc(versionText())} · exporté le ${new Date().toLocaleString('fr-FR')}</p>`;
+    setTimeout(() => { w.focus(); w.print(); }, 300);
+  };
+}
+async function exportFolderPdf(dir, sec, title) {
+  const fill = printPage(title); if (!fill) return;
+  const f = (await readJSON(dir, FICHE_FILE)) || {};
+  const files = (await entries(dir)).filter((h) => h.kind === 'file' && h.name !== FICHE_FILE && h.name !== NOTES_FILE).map((h) => h.name);
+  const arts = [f.article, ...(f.articlesAutres || [])].filter(Boolean);
+  const kv = (k, v) => (v ? `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>` : '');
+  const mods = Object.entries(f.modeles || {});
+  fill(`<h1>${esc(title)}</h1><p class="meta">${esc(sec.nom)}${f.numero ? ` · Tableau 5, n° ${esc(f.numero)}` : ''} · Statut : ${statutLabel(statutOf(f))}</p>
+    ${f.tableau || f.numero ? `<p class="meta">Correspondance au tarif : ${esc(f.tableau || `Tableau 5, n° ${f.numero}`)}</p>` : ''}
+    ${arts.length ? `<h2>Articles de loi</h2><table class="kv">${arts.map((a, i) => `<tr><td>${i ? 'Cité' : 'Principal'}</td><td>${esc(a)}</td></tr>`).join('')}</table>` : ''}
+    ${sec.cat ? `<h2>Fiche de taxation</h2><table class="kv">${kv('Tarif à utiliser', f.tarif)}${kv('Base des émoluments', f.base)}${kv('Émoluments de formalités possibles', f.formalites)}${kv('Droits de mutation', f.droits)}</table>` : ''}
+    ${f.commentaires ? `<h2>Commentaires / observations</h2><div style="white-space:pre-wrap">${esc(f.commentaires)}</div>` : ''}
+    ${(f.journal || []).length ? `<h2>Journal des cas particuliers</h2>${f.journal.map((e) => `<div class="j"><b>${new Date(e.d).toLocaleDateString('fr-FR')}</b> — ${esc(e.t)}</div>`).join('')}` : ''}
+    ${mods.map(([n, m]) => `<h2>Modèle de taxe : ${esc(m.libelle || n)}</h2>${Taxe.html(m, esc)}`).join('')}
+    ${files.length ? `<h2>Documents</h2><div class="chips">${files.map((n) => `<span>${esc(n)}</span>`).join('')}</div>` : ''}`);
+}
+
+/* ---------- control of a tax project ---------- */
+async function viewControle(opts = {}) {
+  current = 'controle'; renderNav(); rerender = null; formDirty = false;
+  $('#main').innerHTML = `${opts.back ? '<button class="sec" id="back">← Retour</button>' : ''}<h2>Contrôler un projet de taxe</h2>
+    <div class="card"><p class="muted" style="margin-top:0">Dépose un projet de taxe en PDF (export du logiciel de l’étude). Not’axe vérifie les totaux, la TVA, les taux de publicité foncière et de CSI,
+      puis le compare aux modèles et à la fiche de l’acte : formalités habituelles manquantes, lignes inhabituelles, quantités différentes.</p>
+      <label class="btn">Choisir le projet de taxe (PDF)<input type="file" id="ctlf" accept="application/pdf" hidden></label></div>
+    <div id="cres"></div>`;
+  if (opts.back) $('#back').onclick = opts.back;
+  $('#ctlf').onchange = async (e) => {
+    const f0 = e.target.files[0]; if (!f0) return;
+    toast('Lecture du projet de taxe…', 0);
+    let file, m = null;
+    try { file = await memCopy(f0); m = await Taxe.parse(file); } catch (err) { console.warn(err); }
+    if (!m) { toast('Ce PDF n’a pas été reconnu comme un projet de taxe.', 5000); return; }
+    // candidate acts and formalities with their sheets
+    const cards = [];
+    for (const sec of SECTIONS.filter((s) => s.cat)) {
+      const sd = await sub(compta, sec.nom);
+      for (const d of (await entries(sd)).filter((x) => x.kind === 'directory')) cards.push({ d, sec, name: d.name, fiche: (await readJSON(d, FICHE_FILE)) || {} });
+    }
+    $('#toast').hidden = true;
+    const ranked = Controle.suggest(m, cards);
+    let chosen = opts.card ? ranked.find((c) => c.d.id === opts.card.id) : (ranked[0] && ranked[0].s >= 1 ? ranked[0] : null);
+    const draw = () => {
+      const models = chosen ? Object.values(chosen.fiche.modeles || {}) : [];
+      const res = Controle.check(m, models, chosen?.fiche);
+      const n = (lv) => res.filter((r) => r.level === lv).length;
+      const ico = { ok: '✓', warn: '⚠', err: '⛔', info: 'ℹ' };
+      const top = ranked.filter((c) => c.s >= 1).slice(0, 6), rest = [...cards].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      $('#cres').innerHTML = `<div class="card"><h3>${esc(m.libelle || f0.name)}${m.totaux.total != null ? ` — total ${Taxe.eur(m.totaux.total)}` : ''}</h3>
+        <div class="row"><label for="cact" style="margin:0">Acte de référence</label><select id="cact" class="grow">
+          <option value="">— aucun (vérification interne seulement)</option>
+          ${top.length ? `<optgroup label="Suggestions">${top.map((c) => `<option value="${c.d.id}" ${chosen && chosen.d.id === c.d.id ? 'selected' : ''}>${esc(c.name)}${Object.keys(c.fiche.modeles || {}).length ? ` (${Object.keys(c.fiche.modeles).length} modèle(s))` : ''}</option>`).join('')}</optgroup>` : ''}
+          <optgroup label="Tous les actes et formalités">${rest.map((c) => `<option value="${c.d.id}" ${chosen && chosen.d.id === c.d.id && !top.includes(c) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup></select></div>
+        <div class="cnt"><span class="c-err">⛔ ${n('err')} erreur(s)</span><span class="c-warn">⚠ ${n('warn')} point(s) à vérifier</span><span class="c-info">ℹ ${n('info')} remarque(s)</span><span class="c-ok">✓ ${n('ok')} contrôle(s) OK</span></div>
+        <ul class="ctl">${['err', 'warn', 'info', 'ok'].flatMap((lv) => res.filter((r) => r.level === lv).map((r) => `<li class="l-${lv}"><span>${ico[lv]}</span>${esc(r.text)}</li>`)).join('')}</ul>
+        <div class="row"><button class="sec" id="cpdf">🖨 Exporter le rapport en PDF</button>${chosen ? `<button class="sec" id="csave">＋ Enregistrer comme modèle de « ${esc(chosen.name)} »</button><button class="sec" id="copen">Ouvrir l’acte</button>` : ''}</div></div>
+        <div class="card"><details><summary>Détail du projet lu</summary>${Taxe.html(m, esc)}</details></div>`;
+      $('#cact').onchange = (ev) => { chosen = cards.find((c) => c.d.id === ev.target.value) || null; draw(); };
+      $('#cpdf').onclick = () => {
+        const fill = printPage('Contrôle de taxe'); if (!fill) return;
+        fill(`<h1>Contrôle d’un projet de taxe</h1><p class="meta">${esc(m.libelle || f0.name)}${m.numero ? ` · projet n° ${esc(m.numero)}` : ''} · acte de référence : ${chosen ? esc(chosen.name) : 'aucun'}</p>
+          <p>⛔ ${n('err')} erreur(s) · ⚠ ${n('warn')} à vérifier · ℹ ${n('info')} remarque(s) · ✓ ${n('ok')} OK</p>
+          <table>${['err', 'warn', 'info', 'ok'].flatMap((lv) => res.filter((r) => r.level === lv).map((r) => `<tr><td style="width:24px">${ico[lv]}</td><td>${esc(r.text)}</td></tr>`)).join('')}</table>
+          <h2>Projet lu</h2>${Taxe.html(m, esc)}`);
+      };
+      if (chosen) {
+        $('#copen').onclick = () => viewFolder(chosen.d, { title: chosen.d.name, sec: chosen.sec, back: () => viewControle(opts) });
+        $('#csave').onclick = async () => {
+          const md = await sub(chosen.d, MODELES), name = await copyInto(md, file);
+          const f = (await readJSON(chosen.d, FICHE_FILE)) || {}; (f.modeles ||= {})[name] = m;
+          await writeFile(chosen.d, FICHE_FILE, JSON.stringify(f, null, 2)); chosen.fiche = f;
+          toast(`Projet enregistré comme modèle de « ${chosen.name} » ✓`, 4000); draw();
+        };
+      }
+    };
+    draw();
+  };
 }
 
 /* ---------- home page ---------- */
@@ -499,6 +656,14 @@ async function viewHome() {
       seenA.add(a); arts.push({ ref: a, ...c, t: n.mtime, main: a === f.article });
     }
   }
+  // tax sheet status (all act/formality folders)
+  const stc = { a_completer: 0, a_verifier: 0, valide: 0 };
+  for (const c of last.values()) {
+    if (!c.sec.cat) continue;
+    const fn = all.find((n) => n.parent === c.card.id && n.name === FICHE_FILE);
+    let f = {}; if (fn) { try { f = JSON.parse(await (await FS.blob(fn)).text()); } catch { /* ignore */ } }
+    stc[statutOf(f)]++;
+  }
   // figures
   const count = (s) => all.filter((n) => n.kind === 'directory' && secDirs.get(n.parent) === s).length;
   const files = all.filter((n) => n.kind === 'file' && n.name !== FICHE_FILE && n.name !== NOTES_FILE && cardOf(n));
@@ -516,12 +681,15 @@ async function viewHome() {
           <button class="chip ${a.main ? 'princ' : ''}" data-c="${a.card.id}" data-s="${a.sec.id}">${esc(a.card.name)}</button></span><span class="muted sm">${when(a.t)}</span></div>`;
       }).join('') || '<p class="muted">Aucun article répertorié pour l’instant.</p>'}</div>
         <p><button class="sec small" id="toGlos">Voir tout le glossaire</button></p></div>
+      <div class="card"><h3>Avancement des fiches (actes et formalités)</h3><div class="stbar">${STATUTS.map(([k, l]) => `<button class="stb st-${k}" data-stgo="${k}"><b>${stc[k]}</b><span>${l}</span></button>`).join('')}</div>
+        <p class="muted sm">Clique sur un statut pour voir les actes concernés.</p></div>
       <div class="card"><h3>En chiffres</h3><table class="stats">${stats.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r"><b>${v}</b></td></tr>`).join('')}
         <tr><td>Documents (PDF, Word, Excel…)</td><td class="r"><b>${files.length}</b></td></tr>
         <tr><td>Google Drive</td><td class="r">${ds.connected ? (ds.last ? 'synchro ' + when(ds.last) : 'connecté') : 'non connecté'}${ds.pending ? ` · ${ds.pending} en attente` : ''}</td></tr></table></div>
     </div>`;
   $('#homeN').onchange = (e) => { localStorage.setItem('jcp.homeN', e.target.value); viewHome(); };
   $('#toGlos').onclick = () => viewGlossaire();
+  $('#main').querySelectorAll('[data-stgo]').forEach((b) => (b.onclick = () => { viewMulti.st = b.dataset.stgo; show(SECTIONS[0]); }));
   $('#main').querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => {
     const card = byId.get(b.dataset.c), sec = SECTIONS.find((s) => s.id === b.dataset.s);
     viewFolder(card, { title: card.name, sec, back: () => viewHome() });
@@ -554,6 +722,7 @@ async function viewGlossaire() {
       };
       if (f.article || f.articlesAutres?.length) folders++;
       add(f.article, 'principal'); (f.articlesAutres || []).forEach((r) => add(r, 'cite'));
+      if (f.article && (f.tableau || f.numero)) { const e = arts.get(f.article); (e.tab ||= new Set()).add(f.tableau || `Tableau 5, n° ${f.numero}`); }
     }
   }
   const coll = new Intl.Collator('fr', { numeric: true });
@@ -561,7 +730,7 @@ async function viewGlossaire() {
   const groups = [...new Set([...arts.values()].map((e) => e.code))].sort((a, b) => ((order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)) || coll.compare(a, b));
   const list = [...arts.values()];
   $('#main').innerHTML = `<h2>Glossaire des articles <span class="muted">(${arts.size})</span></h2>
-    <div class="card"><input type="search" id="gq" placeholder="Filtrer : numéro d’article, code, nom d’acte…">
+    <div class="card"><div class="row"><input type="search" id="gq" class="grow" placeholder="Filtrer : numéro d’article, code, nom d’acte…"><button class="sec" id="gpdf">🖨 Exporter en PDF</button></div>
       <p class="muted" style="margin:8px 0 0">Articles de loi lus dans les PDF (ou saisis dans les fiches) de ${folders} dossier(s). Pour chaque article : les actes et formalités qui le citent, et un lien vers Légifrance.</p>
       <p class="muted" style="margin:6px 0 0"><span class="chip princ legend">article principal</span> <span class="chip legend">article simplement cité</span></p></div>
     <div id="glist"></div>`;
@@ -576,7 +745,7 @@ async function viewGlossaire() {
       if (!items.length) return '';
       return `<h3 class="grp">${esc(CODE_NAMES[g] || g || 'Sans code précisé')} <span class="muted">(${items.length})</span></h3><div class="list">${items.map((e) => {
         const url = legifranceUrl(e.ref), n = e.principal.length + e.cite.length;
-        return `<div class="item gl"><div class="gh"><b>${esc(e.ref)}</b>${url ? `<a class="lf" href="${url}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}<span class="muted">${n} dossier${n > 1 ? 's' : ''}</span></div>
+        return `<div class="item gl"><div class="gh"><b>${esc(e.ref)}</b>${e.tab ? `<span class="tabref">${[...e.tab].map(esc).join(' · ')}</span>` : ''}${url ? `<a class="lf" href="${url}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}<span class="muted">${n} dossier${n > 1 ? 's' : ''}</span></div>
           <div class="chips">${e.principal.map((x) => chip(x, true)).join('')}${e.cite.map((x) => chip(x, false)).join('')}</div></div>`;
       }).join('')}</div>`;
     }).join('') || `<div class="card"><p>${arts.size ? 'Aucun article ne correspond.' : 'Aucun article répertorié pour l’instant.'}</p>${arts.size ? '' : '<p class="muted">Les articles sont lus automatiquement dans les PDF des actes et formalités, après leur indexation (quelques minutes après l’import).</p>'}</div>`;
@@ -586,6 +755,16 @@ async function viewGlossaire() {
     }));
   };
   $('#gq').oninput = draw; draw();
+  $('#gpdf').onclick = () => {
+    const fill = printPage('Glossaire des articles'); if (!fill) return;
+    const q = Search.fold($('#gq').value.trim());
+    const ok = (e) => !q || Search.fold(e.ref + ' ' + (CODE_NAMES[e.code] || '') + ' ' + [...e.principal, ...e.cite].map((x) => x.d.name).join(' ')).includes(q);
+    fill(`<h1>Glossaire des articles</h1><p class="meta">${q ? `Filtre : « ${esc($('#gq').value)} » · ` : ''}${list.filter(ok).length} article(s)</p>` + groups.map((g) => {
+      const items = list.filter((e) => e.code === g && ok(e)).sort((a, b) => coll.compare(a.ref, b.ref));
+      return items.length ? `<h2>${esc(CODE_NAMES[g] || g || 'Sans code précisé')}</h2><table>${items.map((e) => `<tr><td style="width:34%"><b>${esc(e.ref)}</b></td>
+        <td>${e.principal.map((x) => `<b>${esc(x.d.name)}</b>`).concat(e.cite.map((x) => esc(x.d.name))).join(' · ')}</td></tr>`).join('')}</table>` : '';
+    }).join('') + '<p class="muted">En gras : actes dont c’est l’article principal.</p>');
+  };
 }
 
 /* ---------- global search ---------- */

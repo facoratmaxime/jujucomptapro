@@ -153,5 +153,19 @@ const Taxe = (() => {
     return { principal, autres: ranked.map((e) => e.ref).filter((r) => r !== principal).slice(0, 5) };
   }
 
-  return { parse, toFiche, html, eur, articles };
+  /* "Tableau 5, n° 98" (or "n° 98 du tableau 5"): entry of the tariff tables annexed to the Code de commerce */
+  function tableaux(text) {
+    const t = String(text || '').replace(/\s+/g, ' ');
+    const found = [];
+    const push = (tb, n, i) => { const ref = `Tableau ${tb}, n° ${n}`; const e = found.find((x) => x.ref === ref); if (e) e.n++; else found.push({ ref, n: 1, first: i }); };
+    for (const m of t.matchAll(/Tableau\s*(\d+)\s*,\s*n\s*[°ºo]\s*(\d+)/gi)) push(m[1], m[2], m.index);
+    for (const m of t.matchAll(/\bn\s*[°ºo]\s*(\d+)\s+du\s+tableau\s*(\d+)/gi)) push(m[2], m[1], m.index);
+    if (!found.length) return { principal: '', autres: [] };
+    found.sort((a, b) => a.first - b.first);
+    return { principal: found[0].ref, autres: found.slice(1).sort((a, b) => b.n - a.n).map((e) => e.ref).slice(0, 5) };
+  }
+  // Légifrance full-text search of "98 du tableau 5" finds the matching article (e.g. A444-118)
+  const tableauUrl = (ref) => { const m = String(ref).match(/Tableau\s*(\d+)\s*,\s*n\s*°?\s*(\d+)/i); return m ? 'https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=ALL&query=' + encodeURIComponent(`"${m[2]} du tableau ${m[1]}"`) + '&searchType=ALL&typePagination=DEFAULT&pageSize=10&page=1' : null; };
+
+  return { parse, toFiche, html, eur, articles, tableaux, tableauUrl };
 })();
