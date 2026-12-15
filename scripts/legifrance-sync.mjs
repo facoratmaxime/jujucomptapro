@@ -37,6 +37,7 @@ async function call(path, body, attempt = 0) {
   const r = await fetch(API + path, { method: 'POST', headers: { Authorization: 'Bearer ' + (await getToken()), 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
   if (r.status === 401 && attempt < 1) { token = null; return call(path, body, attempt + 1); }
   if ((r.status === 429 || r.status >= 500) && attempt < 4) { await sleep(2000 * 2 ** attempt); return call(path, body, attempt + 1); }
+  if (r.status === 403) throw Object.assign(new Error(`Accès refusé (403) à l’API Légifrance sur ${SANDBOX ? 'le bac à sable (Sandbox)' : 'la production'} : l’application PISTE n’est pas abonnée à l’API « Légifrance » ou ses conditions d’utilisation (CGU) ne sont pas acceptées. Le jeton, lui, a bien été obtenu.`), { status: 403 });
   if (r.status === 404 || r.status === 400) return null;
   if (!r.ok) throw new Error(`${path} → ${r.status} : ${(await r.text()).slice(0, 300)}`);
   return r.json();
@@ -53,7 +54,7 @@ async function article(num) {
       const j = await call('/consult/getArticleWithIdandNum', { id: CODE_COMMERCE, num });
       if (j && (j.article || j.id)) return j.article || j;
       if (j === null) { /* not found or endpoint missing: try the search below */ }
-    } catch (e) { console.warn('getArticleWithIdandNum indisponible, passage par la recherche :', e.message); direct = false; }
+    } catch (e) { if (e.status === 403) throw e; console.warn('getArticleWithIdandNum indisponible, passage par la recherche :', e.message); direct = false; }
   }
   const s = await call('/search', { fond: 'CODE_ETAT', recherche: {
     champs: [{ typeChamp: 'NUM_ARTICLE', operateur: 'ET', criteres: [{ typeRecherche: 'EXACTE', valeur: num, operateur: 'ET' }] }],
