@@ -59,11 +59,18 @@ async function getToken() {
   token = j.access_token; tokenExp = Date.now() + ((j.expires_in || 3600) - 120) * 1000;
   return token;
 }
-async function call(path, body, attempt = 0) {
+async function call(path, body, attempt = 0, soft403 = false) {
   const r = await fetch(API + path, { method: 'POST', headers: { Authorization: 'Bearer ' + (await getToken()), 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': UA }, body: JSON.stringify(body) });
-  if (r.status === 403 && !diagDone) { diagDone = true; await diagnose(); }
-  if (r.status === 401 && attempt < 1) { token = null; return call(path, body, attempt + 1); }
-  if ((r.status === 429 || r.status >= 500) && attempt < 4) { await sleep(2000 * 2 ** attempt); return call(path, body, attempt + 1); }
+  if (r.status === 403 && process.env.LF_DIAG === '1' && !diagDone) { diagDone = true; await diagnose(); }
+  if (r.status === 401 && attempt < 1) { token = null; return call(path, body, attempt + 1, soft403); }
+  if ((r.status === 429 || r.status >= 500) && attempt < 7) {
+    // quota per second/minute: wait what PISTE asks (Retry-After), else 2, 4, 8… up to 60 s
+    const ra = +r.headers.get('retry-after');
+    const wait = ra > 0 ? ra * 1000 + 250 : Math.min(60000, 2000 * 2 ** attempt);
+    if (attempt === 0 || attempt >= 3) console.log(`\n${path} : trop de requêtes (${r.status}), nouvel essai dans ${Math.round(wait / 1000)} s`);
+    await sleep(wait); return call(path, body, attempt + 1, soft403);
+  }
+  if (r.status === 403 && soft403) return { forbidden: true };
   if (r.status === 403) throw Object.assign(new Error(`Accès refusé (403) à l’API Légifrance sur ${SANDBOX ? 'le bac à sable (Sandbox)' : 'la production'} : l’application PISTE n’est pas abonnée à l’API « Légifrance » ou ses conditions d’utilisation (CGU) ne sont pas acceptées. Le jeton, lui, a bien été obtenu.`), { status: 403 });
   if (r.status === 404 || r.status === 400) return null;
   if (!r.ok) throw new Error(`${path} → ${r.status} : ${(await r.text()).slice(0, 300)}`);
@@ -78,8 +85,9 @@ let direct = true;
 async function article(num) {
   if (direct) {
     try {
-      const j = await call('/consult/getArticleWithIdandNum', { id: CODE_COMMERCE, num });
-      if (j && (j.article || j.id)) return j.article || j;
+      const j = await call('/consult/getArticleWithIdandNum', { id: CODE_COMMERCE, num }, 0, true);
+      if (j?.forbidden) { direct = false; console.log('Fonction directe « article par numéro » non autorisée pour cette application : passage par la recherche.'); }
+      else if (j && (j.article || j.id)) return j.article || j;
       if (j === null) { /* not found or endpoint missing: try the search below */ }
     } catch (e) { if (e.status === 403) throw e; console.warn('getArticleWithIdandNum indisponible, passage par la recherche :', e.message); direct = false; }
   }
@@ -104,7 +112,7 @@ async function main() {
     const num = `A444-${k}`;
     let a = null;
     try { a = await article(num); } catch (e) { console.error(num, e.message); throw e; }
-    await sleep(150);
+    await sleep(+(process.env.LF_PAUSE || 600));
     if (!a || !(a.texte || a.texteHtml)) { missing++; continue; }
     const text = a.texte ? strip(a.texte) : strip(a.texteHtml);
     const hash = createHash('sha1').update(text).digest('hex').slice(0, 12);

@@ -6,7 +6,7 @@
 
 const SECTIONS = [
   { id: 'actes', nom: 'Actes', type: 'multi', cat: 'Actes' },
-  { id: 'formalites', nom: 'Formalités', type: 'multi', cat: 'Formalités', droits: false, listeFormalites: false },
+  { id: 'formalites', nom: 'Formalités', type: 'multi', cat: 'Formalités', droits: false, listeFormalites: false, tarif: false, modeles: false },
   { id: 'dg', nom: 'Dispositions générales', type: 'flat' },
   { id: 'reglements', nom: 'Règlements', type: 'flat' },
   { id: 'modif2018', nom: 'Modifications règlements 2018', type: 'flat' },
@@ -309,12 +309,15 @@ async function viewFolder(dir, opts) {
   const taxe = !flat && sec.cat;
   // tariff articles changed on Légifrance since they were last checked for this sheet
   const lexAlerts = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean).map((a) => Lex.changeOf(a)).filter((c) => c && (fiche.lexVu || {})[c.num] !== c.date);
+  // formality: the emolument base comes from the table of the cited article
+  const artNum = Lex.numOf(fiche.article);
+  const baseArt = taxe && sec.tarif === false ? Bareme.baseText((fiche.bareme?.situations || []).length ? fiche.bareme.situations : Lex.get(fiche.article) ? Bareme.parse(Lex.get(fiche.article).text) : []) : '';
   const tabRef = fiche.tableau || (fiche.numero && sec.cat ? `Tableau 5, n° ${fiche.numero}` : '');
   const fileRow = (h, i, attr, icon) => `<div class="file"><a data-${attr}="${i}">${icon} ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted" title="Sera téléchargé à la prochaine synchro">☁</span>' : ''}<button class="ghost del" data-d${attr}="${i}" title="Supprimer">🗑</button></div>`;
   $('#main').innerHTML = `${back ? '<div class="row"><button class="sec" id="back">← Retour</button><span class="grow"></span><button class="sec" id="pdf">🖨 Exporter en PDF</button><button class="sec" id="ren">✎ Renommer</button><button class="sec" id="delf">🗑 Supprimer</button></div>' : ''}
     <h2>${esc(title)}</h2>${tabRef ? `<p class="muted">${esc(tabRef)}${Taxe.tableauUrl(tabRef) ? ` · <a class="lf" href="${Taxe.tableauUrl(tabRef)}" target="_blank" rel="noopener">article correspondant sur Légifrance ↗</a>` : ''}</p>` : ''}
     ${back ? `<div class="strow"><label for="f_statut">Statut de la fiche</label><select id="f_statut">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      ${fiche.statut ? '' : '<span class="muted sm">(proposé automatiquement)</span>'}${taxe ? '<span class="grow"></span><button class="sec small" id="ctl">🔍 Contrôler un projet de taxe</button>' : ''}</div>` : ''}
+      ${fiche.statut ? '' : '<span class="muted sm">(proposé automatiquement)</span>'}${taxe && sec.modeles !== false ? '<span class="grow"></span><button class="sec small" id="ctl">🔍 Contrôler un projet de taxe</button>' : ''}</div>` : ''}
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
     <div class="card"><h3>Documents PDF</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
@@ -331,22 +334,23 @@ async function viewFolder(dir, opts) {
         <span class="muted" style="font-size:12px">● = article principal (affiché dans la liste des actes)</span></p>
         ${(() => { const known = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean).map((a) => Lex.get(a)).filter(Boolean);
           return known.length ? `<details class="lextxt"><summary>📖 Texte des articles (Légifrance, mis à jour le ${Lex.fr(Lex.data.maj)})</summary>${known.map((a) => `<div class="lexa"><b>${esc(a.num)}</b>${a.debut ? ` <span class="muted sm">en vigueur depuis le ${Lex.fr(a.debut)}</span>` : ''}<div class="lext">${esc(a.text)}</div></div>`).join('')}</details>` : ''; })()}</div>
-      <div class="bareme"><label>Tarif à utiliser selon la situation ${fiche.article ? `<span class="muted">(${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` · <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">texte sur Légifrance ↗</a>` : ''})</span>` : ''}</label>
-        <div id="bm"></div></div>
+      ${sec.tarif === false ? '' : `<div class="bareme"><label>Tarif à utiliser selon la situation ${fiche.article ? `<span class="muted">(${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` · <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">texte sur Légifrance ↗</a>` : ''})</span>` : ''}</label>
+        <div id="bm"></div></div>`}
       <div class="grid2">
-      <div><label>Tarif à utiliser (résumé)</label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>
-      <div><label>Base des émoluments</label><input type="text" id="f_base" value="${esc(fiche.base)}"></div>
+      ${sec.tarif === false ? '' : `<div><label>Tarif à utiliser (résumé)</label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>`}
+      <div class="${sec.tarif === false ? 'span2' : ''}"><label>Base des émoluments ${baseArt ? `<button type="button" class="linkbtn" id="baseArt" title="${esc(baseArt)}">↺ montant de l’article${artNum ? ' ' + esc(artNum) : ''}</button>` : ''}</label>
+        <input type="text" id="f_base" value="${esc(fiche.base || baseArt)}">${!fiche.base && baseArt ? `<p class="muted sm" style="margin:4px 0 0">Repris du tableau de l’article${artNum ? ' ' + esc(artNum) : ''}${Lex.get(fiche.article) && !(fiche.bareme?.situations || []).length ? ' (Légifrance)' : ''} : enregistre la fiche pour le garder.</p>` : ''}</div>
       ${sec.droits === false ? '' : `<div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div>`}</div>
       ${sec.listeFormalites === false ? `<div class="fblock"><label>Actes liés <span class="muted">(actes dont la liste de formalités contient celle-ci)</span></label><div id="actlies"><p class="muted">Recherche…</p></div></div>`
         : '<div class="fblock"><label>Émoluments de formalités possibles</label><div id="fm"></div></div>'}</div>
-      <div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => {
+      ${sec.modeles === false ? '' : `<div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => {
         const m = fiche.modeles?.[h.name];
         return fileRow(h, i, 'm', '📎') + (m
           ? `<details class="mod"><summary>Détail lu : ${esc(m.libelle || 'projet de taxe')}${m.total != null || m.totaux?.total != null ? ' — total ' + Taxe.eur(m.totaux.total) : ''}</summary>${Taxe.html(m, esc)}
              <p><button class="sec" data-use="${i}">Reprendre dans la fiche de taxation</button></p></details>`
           : /\.pdf$/i.test(h.name) ? `<p class="muted"><button class="sec" data-read="${i}">Lire ce projet de taxe</button></p>` : '');
       }).join('') || '<p class="muted">Aucun modèle pour l’instant. Ajoute un « Projet de taxe » en PDF : il sera lu automatiquement.</p>'}</div>
-      <p><label class="btn sec">Ajouter un modèle<input type="file" id="addm" multiple hidden></label></p></div>` : ''}
+      <p><label class="btn sec">Ajouter un modèle<input type="file" id="addm" multiple hidden></label></p></div>`}` : ''}
     <div class="card"><h3>Commentaires / observations</h3><textarea id="notes" placeholder="Résumé du PDF, tes notes, cas particuliers…">${esc(fiche.commentaires)}</textarea>
       <p><button id="save">Enregistrer</button> <span class="muted" id="saved"></span></p></div>
     ${back ? `<div class="card"><h3>Journal des cas particuliers</h3>
@@ -404,7 +408,7 @@ async function viewFolder(dir, opts) {
   }));
   /* tax projects: read, store the lines, fill the empty fields of the sheet */
   const updateFiche = async (fn) => { const f = (await readJSON(dir, FICHE_FILE)) || {}; fn(f); await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); return f; };
-  const FIELDS = [['tarif', 'f_tarif'], ['base', 'f_base'], ...(sec.droits === false ? [] : [['droits', 'f_droits']])];
+  const FIELDS = [...(sec.tarif === false ? [] : [['tarif', 'f_tarif']]), ['base', 'f_base'], ...(sec.droits === false ? [] : [['droits', 'f_droits']])];
   const readModels = async (list) => {
     if (formDirty) await saveForm();
     let read = 0, filled = false;
@@ -458,7 +462,8 @@ async function viewFolder(dir, opts) {
   };
   const readArts = () => ({ list: [...M.querySelectorAll('.artIn')].map((el) => el.value.trim()),
     princ: +(M.querySelector('input[name=artP]:checked')?.value || 0) });
-  const bm = taxe ? Bareme.mount($('#bm'), fiche.bareme, esc, markDirty, Lex.get(fiche.article)) : null;
+  if ($('#baseArt')) $('#baseArt').onclick = () => { $('#f_base').value = baseArt; markDirty(); };
+  const bm = taxe && sec.tarif !== false ? Bareme.mount($('#bm'), fiche.bareme, esc, markDirty, Lex.get(fiche.article)) : null;
   M.querySelectorAll('.lexalert .lexok').forEach((b) => (b.onclick = async () => {
     const el = b.closest('.lexalert'), f = (await readJSON(dir, FICHE_FILE)) || {};
     (f.lexVu ||= {})[el.dataset.ln] = el.dataset.ld; await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); el.remove();
@@ -495,14 +500,15 @@ async function viewFolder(dir, opts) {
     $('#artAdd').onclick = () => { const cur = readArts(); cur.list.push(''); drawArts(cur.list, cur.princ); M.querySelectorAll('.artIn')[cur.list.length - 1].focus(); markDirty(); };
   }
   $('#add').onchange = async (e) => { await addFiles(dir, [...e.target.files]); rerender(); };
-  if (taxe) $('#addm').onchange = async (e) => { const added = await addFiles(await sub(dir, MODELES), [...e.target.files]); readModels(added); };
+  if ($('#addm')) $('#addm').onchange = async (e) => { const added = await addFiles(await sub(dir, MODELES), [...e.target.files]); readModels(added); };
   async function saveForm() {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) {
-      Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value });
+      Object.assign(data, { base: $('#f_base').value });
+      if ($('#f_tarif')) data.tarif = $('#f_tarif').value;
       if ($('#f_droits')) data.droits = $('#f_droits').value;
       if (fm) { data.formalitesListe = fm.read(); data.formalites = Formalites.text(data.formalitesListe); }
-      data.bareme = bm.read();
+      if (bm) data.bareme = bm.read();
       const tab = $('#f_tab').value.trim();
       if (tab !== (data.tableau || (data.numero ? `Tableau 5, n° ${data.numero}` : ''))) { data.tableau = tab; data.tableauAuto = false; }
       const { list, princ } = readArts();
@@ -583,8 +589,8 @@ async function exportFolderPdf(dir, sec, title) {
   fill(`<h1>${esc(title)}</h1><p class="meta">${esc(sec.nom)}${f.numero ? ` · Tableau 5, n° ${esc(f.numero)}` : ''} · Statut : ${statutLabel(statutOf(f))}</p>
     ${f.tableau || f.numero ? `<p class="meta">Correspondance au tarif : ${esc(f.tableau || `Tableau 5, n° ${f.numero}`)}</p>` : ''}
     ${arts.length ? `<h2>Articles de loi</h2><table class="kv">${arts.map((a, i) => `<tr><td>${i ? 'Cité' : 'Principal'}</td><td>${esc(a)}</td></tr>`).join('')}</table>` : ''}
-    ${(f.bareme?.situations || []).length ? `<h2>Tarif selon la situation</h2><table>${f.bareme.situations.map((x) => `<tr><td>${esc(x.label)}</td><td>${esc(Bareme.summary({ situations: [x] }).replace(/^.*? : /, ''))}</td></tr>`).join('')}</table>` : ''}
-    ${sec.cat ? `<h2>Fiche de taxation</h2><table class="kv">${kv('Tarif à utiliser', f.tarif)}${kv('Base des émoluments', f.base)}${sec.listeFormalites === false || (f.formalitesListe || []).length ? '' : kv('Émoluments de formalités possibles', f.formalites)}${sec.droits === false ? '' : kv('Droits de mutation', f.droits)}</table>` : ''}
+    ${sec.tarif !== false && (f.bareme?.situations || []).length ? `<h2>Tarif selon la situation</h2><table>${f.bareme.situations.map((x) => `<tr><td>${esc(x.label)}</td><td>${esc(Bareme.summary({ situations: [x] }).replace(/^.*? : /, ''))}</td></tr>`).join('')}</table>` : ''}
+    ${sec.cat ? `<h2>Fiche de taxation</h2><table class="kv">${sec.tarif === false ? '' : kv('Tarif à utiliser', f.tarif)}${kv('Base des émoluments', f.base)}${sec.listeFormalites === false || (f.formalitesListe || []).length ? '' : kv('Émoluments de formalités possibles', f.formalites)}${sec.droits === false ? '' : kv('Droits de mutation', f.droits)}</table>` : ''}
     ${sec.listeFormalites !== false && (f.formalitesListe || []).length ? `<h2>Émoluments de formalités possibles (${f.formalitesListe.length})</h2><table><tr><th>Code</th><th>Formalité</th><th class="r">Qté</th><th class="r">Prix unit. HT</th><th>Quand</th></tr>
       ${f.formalitesListe.map((x) => `<tr><td>${esc(x.code)}</td><td>${esc(x.libelle)}</td><td class="r">${x.qte ?? ''}</td><td class="r">${x.pu != null ? Taxe.eur(x.pu) : ''}</td><td>${x.cas === 'selon' ? 'Selon le cas' : 'Toujours'}</td></tr>`).join('')}</table>
       ${Formalites.total(f.formalitesListe, 'toujours') ? `<p>Total habituel : <b>${Taxe.eur(Formalites.total(f.formalitesListe, 'toujours'))}</b> HT</p>` : ''}` : ''}
@@ -611,7 +617,7 @@ async function viewControle(opts = {}) {
     if (!m) { toast('Ce PDF n’a pas été reconnu comme un projet de taxe.', 5000); return; }
     // candidate acts and formalities with their sheets
     const cards = [];
-    for (const sec of SECTIONS.filter((s) => s.cat)) {
+    for (const sec of SECTIONS.filter((s) => s.cat && s.modeles !== false)) {
       const sd = await sub(compta, sec.nom);
       for (const d of (await entries(sd)).filter((x) => x.kind === 'directory')) cards.push({ d, sec, name: d.name, fiche: (await readJSON(d, FICHE_FILE)) || {} });
     }
@@ -628,7 +634,7 @@ async function viewControle(opts = {}) {
         <div class="row"><label for="cact" style="margin:0">Acte de référence</label><select id="cact" class="grow">
           <option value="">— aucun (vérification interne seulement)</option>
           ${top.length ? `<optgroup label="Suggestions">${top.map((c) => `<option value="${c.d.id}" ${chosen && chosen.d.id === c.d.id ? 'selected' : ''}>${esc(c.name)}${Object.keys(c.fiche.modeles || {}).length ? ` (${Object.keys(c.fiche.modeles).length} modèle(s))` : ''}</option>`).join('')}</optgroup>` : ''}
-          <optgroup label="Tous les actes et formalités">${rest.map((c) => `<option value="${c.d.id}" ${chosen && chosen.d.id === c.d.id && !top.includes(c) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup></select></div>
+          <optgroup label="Tous les actes">${rest.map((c) => `<option value="${c.d.id}" ${chosen && chosen.d.id === c.d.id && !top.includes(c) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup></select></div>
         <div class="cnt"><span class="c-err">⛔ ${n('err')} erreur(s)</span><span class="c-warn">⚠ ${n('warn')} point(s) à vérifier</span><span class="c-info">ℹ ${n('info')} remarque(s)</span><span class="c-ok">✓ ${n('ok')} contrôle(s) OK</span></div>
         <ul class="ctl">${['err', 'warn', 'info', 'ok'].flatMap((lv) => res.filter((r) => r.level === lv).map((r) => `<li class="l-${lv}"><span>${ico[lv]}</span>${esc(r.text)}</li>`)).join('')}</ul>
         <div class="row"><button class="sec" id="cpdf">🖨 Exporter le rapport en PDF</button>${chosen ? `<button class="sec" id="csave">＋ Enregistrer comme modèle de « ${esc(chosen.name)} »</button><button class="sec" id="copen">Ouvrir l’acte</button>` : ''}</div></div>

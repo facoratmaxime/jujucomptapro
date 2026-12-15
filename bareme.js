@@ -133,5 +133,13 @@ const Bareme = (() => {
   /* one-line summary for lists, search and export */
   const summary = (b) => (b?.situations || []).map((s) => `${s.label} : ${s.mode === 'fraction' ? fracWords(s.valeur) + ' des émoluments de l’acte principal' : s.mode === 'fixe' ? s.valeur + ' € HT' : s.mode === 'pourcentage' ? s.valeur + ' %' : s.mode === 'tranches' ? 'barème ' + s.valeur : s.mode === 'libre' ? 'honoraires libres' : 'voir le texte'}`).join(' ; ');
 
-  return { parse, compute, mount, summary, MODES };
+  /* text for "Base des émoluments" of a formality: the amount(s) of the article's table */
+  function baseText(situations) {
+    const l = (situations || []).filter((s) => s.mode !== 'libre' && s.mode !== 'autre');
+    const one = (s) => (s.mode === 'fixe' ? `${String(s.valeur).replace('.', ',')} € HT` : summary({ situations: [s] }).replace(/^.*? : /, ''));
+    if (!l.length) return '';
+    if (l.length === 1) return one(l[0]);
+    return l.map((s) => `${s.label.replace(/\s+/g, ' ').slice(0, 60)} : ${one(s)}`).join(' ; ');
+  }
+  return { parse, compute, mount, summary, baseText, MODES };
 })();

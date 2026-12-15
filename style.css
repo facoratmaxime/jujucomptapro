@@ -133,3 +133,4 @@ ul.ctl li span{flex:none;width:18px;text-align:center}.l-err{background:#fef3f2;
 details.lextxt{margin-top:8px}details.lextxt summary{cursor:pointer;color:var(--brand-ink);font-size:13px}.lexa{margin:8px 0}.lext{white-space:pre-wrap;font-size:13px;background:var(--tint3);border-left:3px solid var(--brand);padding:8px 10px;margin-top:4px}
 .lexchg{color:#9A5800;font-size:12px;margin:6px 0 0}.lexc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .bprop{background:var(--tint);border:1px dashed var(--brand);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--brand-ink);margin:0 0 8px}
+.span2{grid-column:1/-1}button.linkbtn{background:none;border:0;padding:0 0 0 6px;color:var(--brand-ink);font-size:12px;text-decoration:underline;font-weight:400}button.linkbtn:hover{background:none;color:var(--ink)}
