@@ -36,7 +36,7 @@ const Drive = (() => {
     });
     return gis;
   }
-  async function signIn() {
+  async function signIn(prompt = '') {
     const id = clientId();
     if (!id) throw new Error('Identifiant client Google non configuré (voir README).');
     await loadGis();
@@ -51,7 +51,7 @@ const Drive = (() => {
         },
         error_callback: (e) => rej(new Error(e?.type === 'popup_closed' ? 'Fenêtre de connexion fermée.' : `Connexion Google impossible (${e?.type || 'erreur'}).`)),
       });
-      c.requestAccessToken({ prompt: '' });
+      c.requestAccessToken({ prompt });
     });
   }
 
@@ -339,8 +339,8 @@ const Drive = (() => {
     await refreshPending();
     if (state.connected) sync(); else emit({ status: 'idle' });
   }
-  async function connect() {
-    await signIn();
+  async function connect(chooseAccount = false) {
+    await signIn(chooseAccount ? 'select_account' : '');
     await kvSet('google', { since: Date.now() });
     state.connected = true;
     await sync();

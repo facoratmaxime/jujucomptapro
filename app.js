@@ -124,9 +124,9 @@ async function statusClick() {
   if (s.status === 'error') { toast(s.error, 6000); }
   Drive.sync();
 }
-async function connectGoogle() {
+async function connectGoogle(chooseAccount = false) {
   if (!Drive.clientId()) { viewData(); return toast('Renseigne d’abord l’identifiant client Google.', 4000); }
-  try { await Drive.connect(); toast('Google Drive connecté ✓'); if (rerender) rerender(); }
+  try { await Drive.connect(chooseAccount === true); toast('Google Drive connecté ✓'); if (rerender) rerender(); }
   catch (e) { toast(e.message, 6000); }
 }
 
@@ -343,8 +343,9 @@ async function viewData() {
       les modifications sont envoyées dans Google Drive et celles faites sur tes autres appareils (PC du cabinet, ordinateur, téléphone) sont récupérées.</p>
       <div id="syncInfo">${syncInfo(s)}</div>
       <div class="row">${s.connected
-        ? `<button id="syncNow">Synchroniser maintenant</button>${s.status === 'auth' ? '<button id="conn">Reconnecter Google</button>' : ''}<button class="sec" id="disc">Déconnecter</button>`
+        ? `<button id="syncNow">Synchroniser maintenant</button>${s.status === 'auth' ? '<button id="conn">Reconnecter Google</button>' : ''}<button class="sec" id="disc">Déconnecter / changer de compte</button>`
         : `<button id="conn">Se connecter à Google Drive</button>`}</div>
+      ${s.connected ? '' : '<p class="muted">Google te proposera de choisir le compte : tu peux en ajouter un autre que celui du navigateur (« Utiliser un autre compte »).</p>'}
       <details style="margin-top:12px"><summary class="muted">Réglage technique : identifiant client Google</summary>
         <p class="muted">À renseigner une seule fois si l’application ne le connaît pas déjà (voir README).</p>
         <div class="row"><input type="text" id="cid" class="grow" placeholder="xxxxxxxx.apps.googleusercontent.com" value="${esc(localStorage.getItem('jcp.clientId') || '')}"><button class="sec" id="cidSave">Enregistrer</button></div>
@@ -354,7 +355,7 @@ async function viewData() {
       <i>Comptabilité</i> (et <i>Ressources humaines</i>) : tout son contenu est copié dans l’application, puis envoyé dans Google Drive. Les fichiers déjà présents et identiques sont ignorés.</p>
       <label class="btn sec">Choisir le dossier à importer<input type="file" id="impDir" webkitdirectory multiple hidden></label></div>
     <p class="muted">${usage}</p>`;
-  if ($('#conn')) $('#conn').onclick = connectGoogle;
+  if ($('#conn')) $('#conn').onclick = () => connectGoogle(!Drive.state.connected);
   if ($('#syncNow')) $('#syncNow').onclick = () => Drive.sync();
   if ($('#disc')) $('#disc').onclick = async () => { if (confirm('Déconnecter Google Drive ? Tes données restent sur cet appareil.')) { await Drive.disconnect(); viewData(); } };
   $('#cidSave').onclick = () => { Drive.setClientId($('#cid').value); toast('Identifiant enregistré ✓'); };
