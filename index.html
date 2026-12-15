@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Juju Compta">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -24,10 +24,18 @@
 </div>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast" hidden></div>
-<script src="config.js"></script>
+<script>
+// Old versions cached the app files: force the new service worker and reload once.
+if ('serviceWorker' in navigator) {
+  let done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!done) { done = true; location.reload(); } });
+  navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.update().catch(() => {})));
+}
+</script>
+<script src="config.js?v=2"></script>
 <script src="lib/pdf.min.js"></script>
-<script src="store.js"></script>
-<script src="drive.js"></script>
-<script src="app.js"></script>
+<script src="store.js?v=2"></script>
+<script src="drive.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
