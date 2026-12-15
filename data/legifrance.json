@@ -1,0 +1,19 @@
+{
+ "source": "API Légifrance (DILA) via PISTE",
+ "code": "Code de commerce",
+ "texte": "LEGITEXT000005634379",
+ "maj": "2026-12-15",
+ "nb": 0,
+ "plage": "A444-1 à A444-200",
+ "etat": {
+  "ok": true,
+  "partiel": true,
+  "message": "Quota PISTE atteint après 0 vérification(s) : reprise au prochain lancement.",
+  "date": "2026-12-15T22:33:18.368Z",
+  "verifies": 0,
+  "total": 200
+ },
+ "changes": [],
+ "absents": {},
+ "articles": {}
+}
