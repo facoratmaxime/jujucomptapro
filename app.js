@@ -53,6 +53,30 @@ async function openFile(node) {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) { toast(e.message, 5000); }
 }
+/* Read a picked file fully into memory right away: files from synced folders
+ * (Google Drive for desktop, OneDrive…) can become unreadable a few seconds later. */
+async function memCopy(file) {
+  for (let k = 0; ; k++) {
+    try {
+      const buf = await file.arrayBuffer();
+      return new File([buf], file.name, { type: file.type || guessMime(file.name), lastModified: file.lastModified });
+    } catch (e) { if (k >= 2) throw e; await new Promise((r) => setTimeout(r, 400 * (k + 1))); }
+  }
+}
+function reportFailures(fails, what) {
+  if (!fails.length) return;
+  alert(`${fails.length} ${what} n’ont pas pu être importés :\n\n` + fails.slice(0, 30).join('\n') + (fails.length > 30 ? `\n… et ${fails.length - 30} autres` : '') +
+    '\n\nRéessaie avec ces fichiers seuls. S’ils sont dans un dossier Google Drive ou OneDrive, copie-les d’abord sur le bureau.');
+}
+async function addFiles(dir, files) {
+  const fails = []; let ok = 0;
+  for (let i = 0; i < files.length; i++) {
+    toast(`Ajout… ${i + 1}/${files.length}`, 0);
+    try { await copyInto(dir, await memCopy(files[i])); ok++; } catch (e) { console.warn(e); fails.push(files[i].name); }
+  }
+  toast(`${ok} fichier(s) ajouté(s) ✓`); reportFailures(fails, 'fichier(s)');
+}
+addEventListener('unhandledrejection', (e) => { console.error(e.reason); toast('Erreur : ' + (e.reason?.message || e.reason), 6000); });
 const fmtTime = (t) => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const fmtSize = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' ko');
 
@@ -190,16 +214,18 @@ async function importPdfs(sec, dir, files) {
   const rows = [];
   for (let i = 0; i < files.length; i++) {
     toast(`Lecture des PDF… ${i + 1}/${files.length}`, 0);
-    const f = files[i]; let r = null;
-    if (sec.cat) { try { r = extract(await pdfText(f), sec.cat); } catch (e) { console.warn(e); } }
-    rows.push({ file: f, nom: safeName(r ? r.titre : f.name.replace(/\.pdf$/i, '')), titre: r?.titre || '', numero: r?.numero || '', ok: !!r || !sec.cat, use: true });
+    const f0 = files[i]; let f = null, r = null;
+    try { f = await memCopy(f0); } catch (e) { console.warn(e); }
+    if (f && sec.cat) { try { r = extract(await pdfText(f), sec.cat); } catch (e) { console.warn(e); } }
+    rows.push({ file: f || f0, nom: safeName(r ? r.titre : f0.name.replace(/\.pdf$/i, '')), titre: r?.titre || '', numero: r?.numero || '', ok: !!r || !sec.cat, err: !f, use: !!f });
   }
   $('#toast').hidden = true;
   const dlg = $('#dlg');
-  const bad = rows.filter((r) => !r.ok).length;
+  const bad = rows.filter((r) => !r.ok && !r.err).length;
+  const unread = rows.filter((r) => r.err).length;
   dlg.innerHTML = `<h3>Vérifier les dossiers à créer (${rows.length})</h3>
-    <p class="muted">${bad ? `⚠ ${bad} titre(s) non reconnu(s) (en orange) : le nom du fichier est proposé, corrige-le si besoin. ` : '✓ Tous les titres ont été reconnus. '}Tu peux modifier chaque nom ou décocher un fichier.</p>
-    <div class="scroll">${rows.map((r, i) => `<div class="prop ${r.ok ? '' : 'bad'}"><span class="f"><input type="checkbox" data-c="${i}" checked> ${esc(r.file.name)}</span><input type="text" data-n="${i}" value="${esc(r.nom)}"><span>${r.ok ? '✓' : '⚠'}</span></div>`).join('')}</div>
+    <p class="muted">${bad ? `⚠ ${bad} titre(s) non reconnu(s) (en orange) : le nom du fichier est proposé, corrige-le si besoin. ` : '✓ Tous les titres ont été reconnus. '}${unread ? `<b>⛔ ${unread} fichier(s) illisible(s)</b> (non cochés) : copie-les sur le bureau puis réimporte-les. ` : ''}Tu peux modifier chaque nom ou décocher un fichier.</p>
+    <div class="scroll">${rows.map((r, i) => `<div class="prop ${r.ok ? '' : 'bad'}"><span class="f"><input type="checkbox" data-c="${i}" ${r.use ? 'checked' : 'disabled'}> ${esc(r.file.name)}</span><input type="text" data-n="${i}" value="${esc(r.nom)}"><span>${r.err ? '⛔' : r.ok ? '✓' : '⚠'}</span></div>`).join('')}</div>
     <div class="row"><button id="go">Créer les dossiers et ranger les PDF</button><button class="sec" id="no">Annuler</button></div>`;
   dlg.showModal();
   $('#no').onclick = () => dlg.close();
@@ -207,13 +233,18 @@ async function importPdfs(sec, dir, files) {
     dlg.querySelectorAll('[data-n]').forEach((el) => (rows[+el.dataset.n].nom = safeName(el.value)));
     dlg.querySelectorAll('[data-c]').forEach((el) => (rows[+el.dataset.c].use = el.checked));
     const todo = rows.filter((r) => r.use); dlg.close();
+    const fails = rows.filter((r) => r.err).map((r) => r.file.name); let ok = 0;
     for (let i = 0; i < todo.length; i++) {
       toast(`Rangement… ${i + 1}/${todo.length}`, 0);
-      const r = todo[i], d = await sub(dir, r.nom);
-      await copyInto(d, r.file);
-      if (!(await readJSON(d, FICHE_FILE))) await writeFile(d, FICHE_FILE, JSON.stringify({ numero: r.numero, titre: r.titre || r.nom }, null, 2));
+      const r = todo[i];
+      try {
+        const d = await sub(dir, r.nom);
+        await copyInto(d, r.file);
+        if (!(await readJSON(d, FICHE_FILE))) await writeFile(d, FICHE_FILE, JSON.stringify({ numero: r.numero, titre: r.titre || r.nom }, null, 2));
+        ok++;
+      } catch (e) { console.warn(e); fails.push(r.file.name); }
     }
-    toast(`${todo.length} PDF rangé(s) ✓`); viewMulti(sec, dir);
+    toast(`${ok} PDF rangé(s) ✓`); viewMulti(sec, dir); reportFailures(fails, 'PDF');
   };
 }
 
@@ -230,7 +261,7 @@ async function viewFolder(dir, opts) {
   try { modeles = (await entries(await sub(dir, MODELES, false))).filter((h) => h.kind === 'file'); } catch { /* none yet */ }
   const taxe = !flat && sec.cat;
   const fileRow = (h, i, attr, icon) => `<div class="file"><a data-${attr}="${i}">${icon} ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted" title="Sera téléchargé à la prochaine synchro">☁</span>' : ''}<button class="ghost del" data-d${attr}="${i}" title="Supprimer">🗑</button></div>`;
-  $('#main').innerHTML = `${back ? '<button class="sec" id="back">← Retour</button>' : ''}
+  $('#main').innerHTML = `${back ? '<div class="row"><button class="sec" id="back">← Retour</button><span class="grow"></span><button class="sec" id="ren">✎ Renommer</button><button class="sec" id="delf">🗑 Supprimer</button></div>' : ''}
     <h2>${esc(title)}</h2>${fiche.numero ? `<p class="muted">Tableau 5, n° ${esc(fiche.numero)}</p>` : ''}
     <div class="card"><h3>Documents PDF</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
       <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
@@ -244,6 +275,20 @@ async function viewFolder(dir, opts) {
     <div class="card"><h3>Commentaires / observations</h3><textarea id="notes" placeholder="Résumé du PDF, tes notes, cas particuliers…">${esc(fiche.commentaires)}</textarea>
       <p><button id="save">Enregistrer</button> <span class="muted" id="saved"></span></p></div>`;
   if (back) $('#back').onclick = () => { if (leave()) back(); };
+  if (back) {
+    $('#ren').onclick = async () => {
+      const nn = prompt('Nouveau nom du dossier :', dir.name); if (!nn) return;
+      const name = safeName(nn); if (name === dir.name) return;
+      const other = await FS.find({ id: dir.parent }, name);
+      if (other) return toast(`Un dossier « ${name} » existe déjà.`, 4000);
+      await FS.rename(dir, name); dir.name = name; opts.title = name;
+      toast('Dossier renommé ✓'); viewFolder(dir, opts);
+    };
+    $('#delf').onclick = async () => {
+      if (!confirm(`Supprimer le dossier « ${dir.name} » et tout son contenu ?\n(Il ira dans la corbeille de Google Drive à la prochaine synchro.)`)) return;
+      formDirty = false; await FS.remove(dir); toast('Dossier supprimé'); back();
+    };
+  }
   const M = $('#main');
   M.querySelectorAll('[data-o]').forEach((a) => (a.onclick = () => openFile(files[+a.dataset.o])));
   M.querySelectorAll('[data-m]').forEach((a) => (a.onclick = () => openFile(modeles[+a.dataset.m])));
@@ -251,8 +296,8 @@ async function viewFolder(dir, opts) {
   M.querySelectorAll('[data-do]').forEach((b) => (b.onclick = () => del(files[+b.dataset.do])));
   M.querySelectorAll('[data-dm]').forEach((b) => (b.onclick = () => del(modeles[+b.dataset.dm])));
   M.querySelectorAll('input[type=text], textarea').forEach((el) => (el.oninput = () => { formDirty = true; $('#saved').textContent = 'Non enregistré'; }));
-  $('#add').onchange = async (e) => { for (const f of e.target.files) await copyInto(dir, f); toast('Document(s) ajouté(s) ✓'); rerender(); };
-  if (taxe) $('#addm').onchange = async (e) => { const d = await sub(dir, MODELES); for (const f of e.target.files) await copyInto(d, f); toast('Modèle(s) ajouté(s) ✓'); rerender(); };
+  $('#add').onchange = async (e) => { await addFiles(dir, [...e.target.files]); rerender(); };
+  if (taxe) $('#addm').onchange = async (e) => { await addFiles(await sub(dir, MODELES), [...e.target.files]); rerender(); };
   $('#save').onclick = async () => {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, formalites: $('#f_form').value, droits: $('#f_droits').value });
@@ -274,7 +319,7 @@ async function viewFiles(sec, dir) {
     const h = files[+b.dataset.d];
     if (confirm(`Supprimer « ${h.name} » ?`)) { await FS.remove(h); viewFiles(sec, dir); }
   }));
-  $('#add').onchange = async (e) => { for (const f of e.target.files) await copyInto(dir, f); toast('Fichier(s) ajouté(s) ✓'); viewFiles(sec, dir); };
+  $('#add').onchange = async (e) => { await addFiles(dir, [...e.target.files]); viewFiles(sec, dir); };
 }
 
 /* ---------- data: Google Drive connection and import of an existing folder ---------- */
@@ -320,10 +365,11 @@ async function importTree(files) {
   if (!list.length) return toast('Aucun fichier trouvé dans ce dossier.');
   const keepTop = (p) => /^(Comptabilité|Ressources humaines)$/i.test(p.normalize('NFC'));
   if (!confirm(`Importer ${list.length} fichier(s) dans l’application ?`)) return;
-  let added = 0, skipped = 0;
+  let added = 0, skipped = 0; const fails = [];
   for (let i = 0; i < list.length; i++) {
     toast(`Import… ${i + 1}/${list.length}`, 0);
     const f = list[i];
+    try {
     const parts = f.webkitRelativePath.split('/');
     if (!keepTop(parts[0])) parts.shift();
     const name = parts.pop();
@@ -331,11 +377,12 @@ async function importTree(files) {
     for (const p of parts) dir = await sub(dir, p);
     const ex = await FS.find(dir, name);
     if (ex && ex.kind === 'file' && ex.size === f.size) { skipped++; continue; }
-    await FS.write(dir, name, f, f.type); added++;
+    await FS.write(dir, name, await memCopy(f), f.type); added++;
+    } catch (e) { console.warn(e); fails.push(f.webkitRelativePath); }
   }
   await kvDel('root');
   toast(`${added} fichier(s) importé(s)${skipped ? `, ${skipped} déjà présent(s)` : ''} ✓`, 5000);
-  show(SECTIONS[0]);
+  show(SECTIONS[0]); reportFailures(fails, 'fichier(s)');
 }
 
 boot().catch((e) => { console.error(e); $('#main').innerHTML = `<div class="card"><h3>Erreur au démarrage</h3><p>${esc(e.message)}</p></div>`; });
