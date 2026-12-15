@@ -126,6 +126,8 @@ async function main() {
     await save({ ok: false, message: 'Identifiants PISTE manquants dans les secrets GitHub.' });
     process.exitCode = 1; return;
   }
+  // first fetch finished and today's check already done: nothing to do until tomorrow (saves the PISTE quota)
+  if (prev.etat?.ok && !prev.etat.partiel && prev.maj === today && process.env.LF_FORCE !== '1') { console.log('Déjà vérifié aujourd’hui.'); return; }
   // batch: never-seen numbers, then the oldest-checked articles, then old absences
   const unseen = nums.filter((n) => !articles[n] && !absents[n]);
   const known = nums.filter((n) => articles[n]).sort((a, b) => (articles[a].verifie || '').localeCompare(articles[b].verifie || ''));
