@@ -122,3 +122,10 @@ ul.ctl li span{flex:none;width:18px;text-align:center}.l-err{background:#fef3f2;
 .main{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.brow>*,.artrow>input,.row>*{min-width:0}
 .calc .row{flex-wrap:wrap}
 @media(max-width:700px){.calc select{flex-basis:100%}}
+.fblock{margin-top:12px}.frows{display:flex;flex-direction:column;gap:6px}
+.frow{display:grid;grid-template-columns:64px minmax(0,3fr) 70px 110px 130px 18px 28px;gap:6px;align-items:center}.frow>*{min-width:0}
+.frow.fhead{font-size:12px;color:var(--mute)}.frow .f-freq{grid-column:2/-1;margin-top:-4px}.frow .del{font-size:15px;opacity:.55;color:var(--ink)}.frow .del:hover{opacity:1;background:none}
+.f-go{cursor:pointer;text-align:center}.ftot{margin:8px 0 0;font-size:13px;color:var(--mute)}.ftot b{color:var(--ink)}
+@media(max-width:700px){.frow{grid-template-columns:60px 1fr 28px;padding-bottom:8px;border-bottom:1px solid var(--line)}.frow.fhead{display:none}
+.frow .f-code{grid-column:1;grid-row:1}.frow .f-lib{grid-column:2;grid-row:1}.frow .f-del{grid-column:3;grid-row:1}
+.frow .f-qte{grid-column:1;grid-row:2}.frow .f-pu{grid-column:2;grid-row:2}.frow .f-go,.frow>span.lf{grid-column:3;grid-row:2}.frow .f-cas{grid-column:1/-1;grid-row:3}.frow .f-freq{grid-column:1/-1;grid-row:4;margin:0}}

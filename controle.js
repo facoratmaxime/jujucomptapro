@@ -84,7 +84,9 @@ const Controle = (() => {
     }
 
     /* 4. formalities listed in the tax sheet */
-    const codes = [...new Set(String(fiche?.formalites || '').match(/\b\d{3}\b/g) || [])];
+    const codes = (fiche?.formalitesListe || []).length
+      ? [...new Set(fiche.formalitesListe.filter((x) => x.cas !== 'selon' && x.code).map((x) => x.code))]
+      : [...new Set(String(fiche?.formalites || '').match(/\b\d{3}\b/g) || [])];
     if (codes.length) {
       const here = new Set(m.lignes.filter((l) => l.cat === 'formalites').map((l) => codeOf(l.descriptif)).filter(Boolean));
       const missing = codes.filter((c) => !here.has(c));

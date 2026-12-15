@@ -329,8 +329,8 @@ async function viewFolder(dir, opts) {
       <div class="grid2">
       <div><label>Tarif à utiliser (résumé)</label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>
       <div><label>Base des émoluments</label><input type="text" id="f_base" value="${esc(fiche.base)}"></div>
-      <div><label>Émoluments de formalités possibles</label><input type="text" id="f_form" value="${esc(fiche.formalites)}"></div>
-      <div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div></div></div>
+      <div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div></div>
+      <div class="fblock"><label>Émoluments de formalités possibles</label><div id="fm"></div></div></div>
       <div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => {
         const m = fiche.modeles?.[h.name];
         return fileRow(h, i, 'm', '📎') + (m
@@ -396,7 +396,7 @@ async function viewFolder(dir, opts) {
   }));
   /* tax projects: read, store the lines, fill the empty fields of the sheet */
   const updateFiche = async (fn) => { const f = (await readJSON(dir, FICHE_FILE)) || {}; fn(f); await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); return f; };
-  const FIELDS = [['tarif', 'f_tarif'], ['base', 'f_base'], ['formalites', 'f_form'], ['droits', 'f_droits']];
+  const FIELDS = [['tarif', 'f_tarif'], ['base', 'f_base'], ['droits', 'f_droits']];
   const readModels = async (list) => {
     if (formDirty) await saveForm();
     let read = 0, filled = false;
@@ -410,6 +410,10 @@ async function viewFolder(dir, opts) {
         (f.modeles ||= {})[name] = m;
         const v = Taxe.toFiche(m);
         for (const [k] of FIELDS) if (!String(f[k] || '').trim() && v[k]) { f[k] = v[k]; filled = true; }
+        if (!(f.formalitesListe || []).length && !String(f.formalites || '').trim()) {
+          f.formalitesListe = Formalites.fromModels([m]).map(({ freq, ...x }) => x); f.formalites = Formalites.text(f.formalitesListe);
+          if (f.formalitesListe.length) filled = true;
+        }
       });
     }
     if (read) toast(`${read} projet(s) de taxe lu(s) ✓${filled ? ' — fiche de taxation complétée' : ''}`, 4000);
@@ -419,8 +423,9 @@ async function viewFolder(dir, opts) {
   M.querySelectorAll('[data-use]').forEach((b) => (b.onclick = () => {
     const v = Taxe.toFiche(fiche.modeles[modeles[+b.dataset.use].name]);
     const filled = FIELDS.filter(([k, id]) => $('#' + id).value.trim());
-    if (filled.length && !confirm('Remplacer le contenu actuel de la fiche de taxation par les valeurs de ce modèle ?')) return;
+    if ((filled.length || fm.read().length) && !confirm('Remplacer le contenu actuel de la fiche de taxation (y compris la liste des formalités) par les valeurs de ce modèle ?')) return;
     for (const [k, id] of FIELDS) $('#' + id).value = v[k] || '';
+    fm.set(Formalites.fromModels([fiche.modeles[modeles[+b.dataset.use].name]]).map(({ freq, ...x }) => x));
     formDirty = true; $('#saved').textContent = 'Non enregistré'; $('#f_tarif').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }));
   const markDirty = () => { formDirty = true; $('#saved').textContent = 'Non enregistré'; };
@@ -446,6 +451,18 @@ async function viewFolder(dir, opts) {
   const readArts = () => ({ list: [...M.querySelectorAll('.artIn')].map((el) => el.value.trim()),
     princ: +(M.querySelector('input[name=artP]:checked')?.value || 0) });
   const bm = taxe ? Bareme.mount($('#bm'), fiche.bareme, esc, markDirty) : null;
+  let fm = null;
+  if (taxe) {
+    // code -> folder of the formality (by its n° in table 5, or a name starting with the code)
+    const links = new Map(), fsec = SECTIONS.find((s) => s.id === 'formalites');
+    for (const d of (await entries(await sub(compta, fsec.nom))).filter((x) => x.kind === 'directory')) {
+      const ff = (await readJSON(d, FICHE_FILE)) || {};
+      const code = (d.name.match(/^(\d{3})\b/) || [])[1] || (ff.numero && /^\d{3}$/.test(ff.numero) ? ff.numero : null);
+      if (code && !links.has(code)) links.set(code, { d, sec: fsec });
+    }
+    fm = Formalites.mount($('#fm'), fiche, esc, markDirty, { models: Object.values(fiche.modeles || {}), links,
+      open: (x) => { if (leave()) viewFolder(x.d, { title: x.d.name, sec: x.sec, back: () => viewFolder(dir, opts) }); } });
+  }
   if (taxe) {
     drawArts(artsInit, 0);
     $('#artAdd').onclick = () => { const cur = readArts(); cur.list.push(''); drawArts(cur.list, cur.princ); M.querySelectorAll('.artIn')[cur.list.length - 1].focus(); markDirty(); };
@@ -455,7 +472,8 @@ async function viewFolder(dir, opts) {
   async function saveForm() {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) {
-      Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, formalites: $('#f_form').value, droits: $('#f_droits').value });
+      Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, droits: $('#f_droits').value });
+      data.formalitesListe = fm.read(); data.formalites = Formalites.text(data.formalitesListe);
       data.bareme = bm.read();
       const tab = $('#f_tab').value.trim();
       if (tab !== (data.tableau || (data.numero ? `Tableau 5, n° ${data.numero}` : ''))) { data.tableau = tab; data.tableauAuto = false; }
@@ -538,7 +556,10 @@ async function exportFolderPdf(dir, sec, title) {
     ${f.tableau || f.numero ? `<p class="meta">Correspondance au tarif : ${esc(f.tableau || `Tableau 5, n° ${f.numero}`)}</p>` : ''}
     ${arts.length ? `<h2>Articles de loi</h2><table class="kv">${arts.map((a, i) => `<tr><td>${i ? 'Cité' : 'Principal'}</td><td>${esc(a)}</td></tr>`).join('')}</table>` : ''}
     ${(f.bareme?.situations || []).length ? `<h2>Tarif selon la situation</h2><table>${f.bareme.situations.map((x) => `<tr><td>${esc(x.label)}</td><td>${esc(Bareme.summary({ situations: [x] }).replace(/^.*? : /, ''))}</td></tr>`).join('')}</table>` : ''}
-    ${sec.cat ? `<h2>Fiche de taxation</h2><table class="kv">${kv('Tarif à utiliser', f.tarif)}${kv('Base des émoluments', f.base)}${kv('Émoluments de formalités possibles', f.formalites)}${kv('Droits de mutation', f.droits)}</table>` : ''}
+    ${sec.cat ? `<h2>Fiche de taxation</h2><table class="kv">${kv('Tarif à utiliser', f.tarif)}${kv('Base des émoluments', f.base)}${(f.formalitesListe || []).length ? '' : kv('Émoluments de formalités possibles', f.formalites)}${kv('Droits de mutation', f.droits)}</table>` : ''}
+    ${(f.formalitesListe || []).length ? `<h2>Émoluments de formalités possibles (${f.formalitesListe.length})</h2><table><tr><th>Code</th><th>Formalité</th><th class="r">Qté</th><th class="r">Prix unit. HT</th><th>Quand</th></tr>
+      ${f.formalitesListe.map((x) => `<tr><td>${esc(x.code)}</td><td>${esc(x.libelle)}</td><td class="r">${x.qte ?? ''}</td><td class="r">${x.pu != null ? Taxe.eur(x.pu) : ''}</td><td>${x.cas === 'selon' ? 'Selon le cas' : 'Toujours'}</td></tr>`).join('')}</table>
+      ${Formalites.total(f.formalitesListe, 'toujours') ? `<p>Total habituel : <b>${Taxe.eur(Formalites.total(f.formalitesListe, 'toujours'))}</b> HT</p>` : ''}` : ''}
     ${f.commentaires ? `<h2>Commentaires / observations</h2><div style="white-space:pre-wrap">${esc(f.commentaires)}</div>` : ''}
     ${(f.journal || []).length ? `<h2>Journal des cas particuliers</h2>${f.journal.map((e) => `<div class="j"><b>${new Date(e.d).toLocaleDateString('fr-FR')}</b> — ${esc(e.t)}</div>`).join('')}` : ''}
     ${mods.map(([n, m]) => `<h2>Modèle de taxe : ${esc(m.libelle || n)}</h2>${Taxe.html(m, esc)}`).join('')}
