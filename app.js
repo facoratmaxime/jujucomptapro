@@ -69,12 +69,13 @@ function reportFailures(fails, what) {
     '\n\nRéessaie avec ces fichiers seuls. S’ils sont dans un dossier Google Drive ou OneDrive, copie-les d’abord sur le bureau.');
 }
 async function addFiles(dir, files) {
-  const fails = []; let ok = 0;
+  const fails = [], added = [];
   for (let i = 0; i < files.length; i++) {
     toast(`Ajout… ${i + 1}/${files.length}`, 0);
-    try { await copyInto(dir, await memCopy(files[i])); ok++; } catch (e) { console.warn(e); fails.push(files[i].name); }
+    try { const f = await memCopy(files[i]); added.push({ name: await copyInto(dir, f), file: f }); } catch (e) { console.warn(e); fails.push(files[i].name); }
   }
-  toast(`${ok} fichier(s) ajouté(s) ✓`); reportFailures(fails, 'fichier(s)');
+  toast(`${added.length} fichier(s) ajouté(s) ✓`); reportFailures(fails, 'fichier(s)'); setTimeout(Search.indexPdfs, 2000);
+  return added;
 }
 addEventListener('unhandledrejection', (e) => { console.error(e.reason); toast('Erreur : ' + (e.reason?.message || e.reason), 6000); });
 const fmtTime = (t) => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -92,12 +93,14 @@ function versionText() {
 async function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+  const setHH = () => document.documentElement.style.setProperty('--hh', $('.top').offsetHeight + 'px');
+  addEventListener('resize', setHH); setHH();
   root = await FS.root();
   compta = await sub(root, 'Comptabilité');
   await sub(root, 'Ressources humaines');
   for (const s of SECTIONS) await sub(compta, s.nom);
   Drive.on(renderStatus);
-  Drive.onRemoteChange(() => {
+  Drive.onRemoteChange(() => { setTimeout(Search.indexPdfs, 1500);
     if (rerender && !formDirty) rerender();
     else toast('Nouvelles données reçues de Google Drive (enregistre pour les voir).', 4000);
   });
@@ -105,6 +108,11 @@ async function boot() {
   await Drive.init();
   renderNav();
   toast('Juju Compta · ' + versionText(), 3500);
+  setTimeout(Search.indexPdfs, 4000);
+  let gsT = null;
+  $('#gs').oninput = () => { clearTimeout(gsT); gsT = setTimeout(() => { const q = $('#gs').value.trim(); if (q.length > 1) { if (leave()) viewSearch(q); } }, 350); };
+  $('#gsForm').onsubmit = (e) => { e.preventDefault(); clearTimeout(gsT); const q = $('#gs').value.trim(); if (q && leave()) viewSearch(q); $('#gs').blur(); };
+  Search.onIndex((i) => { const el = $('#idxInfo'); if (el) el.textContent = i.total ? `Indexation du texte des PDF : ${i.done}/${i.total}…` : ''; });
   if (!Drive.state.connected && !(await kvGet('welcomeDone'))) viewData();
   else show(SECTIONS[0]);
 }
@@ -254,7 +262,7 @@ async function importPdfs(sec, dir, files) {
         ok++;
       } catch (e) { console.warn(e); fails.push(r.file.name); }
     }
-    toast(`${ok} PDF rangé(s) ✓`); viewMulti(sec, dir); reportFailures(fails, 'PDF');
+    toast(`${ok} PDF rangé(s) ✓`); viewMulti(sec, dir); reportFailures(fails, 'PDF'); setTimeout(Search.indexPdfs, 2000);
   };
 }
 
@@ -280,7 +288,13 @@ async function viewFolder(dir, opts) {
       <div><label>Base des émoluments</label><input type="text" id="f_base" value="${esc(fiche.base)}"></div>
       <div><label>Émoluments de formalités possibles</label><input type="text" id="f_form" value="${esc(fiche.formalites)}"></div>
       <div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div></div></div>
-      <div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => fileRow(h, i, 'm', '📎')).join('') || '<p class="muted">Aucun modèle pour l’instant.</p>'}</div>
+      <div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => {
+        const m = fiche.modeles?.[h.name];
+        return fileRow(h, i, 'm', '📎') + (m
+          ? `<details class="mod"><summary>Détail lu : ${esc(m.libelle || 'projet de taxe')}${m.total != null || m.totaux?.total != null ? ' — total ' + Taxe.eur(m.totaux.total) : ''}</summary>${Taxe.html(m, esc)}
+             <p><button class="sec" data-use="${i}">Reprendre dans la fiche de taxation</button></p></details>`
+          : /\.pdf$/i.test(h.name) ? `<p class="muted"><button class="sec" data-read="${i}">Lire ce projet de taxe</button></p>` : '');
+      }).join('') || '<p class="muted">Aucun modèle pour l’instant. Ajoute un « Projet de taxe » en PDF : il sera lu automatiquement.</p>'}</div>
       <p><label class="btn sec">Ajouter un modèle<input type="file" id="addm" multiple hidden></label></p></div>` : ''}
     <div class="card"><h3>Commentaires / observations</h3><textarea id="notes" placeholder="Résumé du PDF, tes notes, cas particuliers…">${esc(fiche.commentaires)}</textarea>
       <p><button id="save">Enregistrer</button> <span class="muted" id="saved"></span></p></div>`;
@@ -304,17 +318,77 @@ async function viewFolder(dir, opts) {
   M.querySelectorAll('[data-m]').forEach((a) => (a.onclick = () => openFile(modeles[+a.dataset.m])));
   const del = async (h) => { if (confirm(`Supprimer « ${h.name} » ?\n(Il ira dans la corbeille de Google Drive à la prochaine synchro.)`)) { await FS.remove(h); toast('Supprimé'); rerender(); } };
   M.querySelectorAll('[data-do]').forEach((b) => (b.onclick = () => del(files[+b.dataset.do])));
-  M.querySelectorAll('[data-dm]').forEach((b) => (b.onclick = () => del(modeles[+b.dataset.dm])));
+  M.querySelectorAll('[data-dm]').forEach((b) => (b.onclick = async () => {
+    const h = modeles[+b.dataset.dm];
+    if (!confirm(`Supprimer « ${h.name} » ?\n(Il ira dans la corbeille de Google Drive à la prochaine synchro.)`)) return;
+    await FS.remove(h); await updateFiche((f) => { if (f.modeles) delete f.modeles[h.name]; }); toast('Supprimé'); rerender();
+  }));
+  /* tax projects: read, store the lines, fill the empty fields of the sheet */
+  const updateFiche = async (fn) => { const f = (await readJSON(dir, FICHE_FILE)) || {}; fn(f); await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); return f; };
+  const FIELDS = [['tarif', 'f_tarif'], ['base', 'f_base'], ['formalites', 'f_form'], ['droits', 'f_droits']];
+  const readModels = async (list) => {
+    if (formDirty) await saveForm();
+    let read = 0, filled = false;
+    for (const { name, file } of list) {
+      if (!/\.pdf$/i.test(name)) continue;
+      toast(`Lecture du projet de taxe ${name}…`, 0);
+      let m = null; try { m = await Taxe.parse(file); } catch (e) { console.warn(e); }
+      if (!m) { toast(`« ${name} » n’a pas été reconnu comme un projet de taxe (rangé tel quel).`, 5000); continue; }
+      read++;
+      await updateFiche((f) => {
+        (f.modeles ||= {})[name] = m;
+        const v = Taxe.toFiche(m);
+        for (const [k] of FIELDS) if (!String(f[k] || '').trim() && v[k]) { f[k] = v[k]; filled = true; }
+      });
+    }
+    if (read) toast(`${read} projet(s) de taxe lu(s) ✓${filled ? ' — fiche de taxation complétée' : ''}`, 4000);
+    rerender();
+  };
+  M.querySelectorAll('[data-read]').forEach((b) => (b.onclick = async () => { const h = modeles[+b.dataset.read]; readModels([{ name: h.name, file: await FS.blob(h) }]); }));
+  M.querySelectorAll('[data-use]').forEach((b) => (b.onclick = () => {
+    const v = Taxe.toFiche(fiche.modeles[modeles[+b.dataset.use].name]);
+    const filled = FIELDS.filter(([k, id]) => $('#' + id).value.trim());
+    if (filled.length && !confirm('Remplacer le contenu actuel de la fiche de taxation par les valeurs de ce modèle ?')) return;
+    for (const [k, id] of FIELDS) $('#' + id).value = v[k] || '';
+    formDirty = true; $('#saved').textContent = 'Non enregistré'; $('#f_tarif').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
   M.querySelectorAll('input[type=text], textarea').forEach((el) => (el.oninput = () => { formDirty = true; $('#saved').textContent = 'Non enregistré'; }));
   $('#add').onchange = async (e) => { await addFiles(dir, [...e.target.files]); rerender(); };
-  if (taxe) $('#addm').onchange = async (e) => { await addFiles(await sub(dir, MODELES), [...e.target.files]); rerender(); };
-  $('#save').onclick = async () => {
+  if (taxe) $('#addm').onchange = async (e) => { const added = await addFiles(await sub(dir, MODELES), [...e.target.files]); readModels(added); };
+  async function saveForm() {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, formalites: $('#f_form').value, droits: $('#f_droits').value });
     await writeFile(dir, FICHE_FILE, JSON.stringify(data, null, 2));
     await writeFile(dir, NOTES_FILE, `# ${title}\n\n${data.commentaires}\n`);
     formDirty = false; $('#saved').textContent = 'Enregistré ✓';
-  };
+  }
+  $('#save').onclick = saveForm;
+}
+
+/* ---------- global search ---------- */
+async function viewSearch(q) {
+  current = 'search'; renderNav(); formDirty = false;
+  rerender = () => viewSearch(q);
+  $('#nav').classList.remove('open');
+  if ($('#gs').value.trim() !== q) $('#gs').value = q;
+  const hits = await Search.run(q, { sections: SECTIONS, comptaId: compta.id, ficheFile: FICHE_FILE, notesFile: NOTES_FILE, modelesDir: MODELES });
+  if ($('#gs').value.trim() !== q) return; // a newer search is on its way
+  const icon = { dossier: '📁', rubrique: '🗂', fichier: '📄' };
+  const groups = SECTIONS.map((s) => [s, hits.filter((h) => h.sec === s)]).filter(([, l]) => l.length);
+  $('#main').innerHTML = `<h2>Recherche : « ${esc(q)} » <span class="muted">(${hits.length} résultat${hits.length > 1 ? 's' : ''})</span></h2>
+    <p class="muted" id="idxInfo">${Search.idx.total ? `Indexation du texte des PDF : ${Search.idx.done}/${Search.idx.total}…` : ''}</p>
+    ${groups.map(([s, l]) => `<h3 class="grp">${esc(s.nom)} <span class="muted">(${l.length})</span></h3><div class="list">${l.slice(0, 60).map((h) => `
+      <button class="item res" data-h="${hits.indexOf(h)}"><span class="n">${icon[h.type]}</span><span class="t"><b>${Search.highlight(h.node.name, q, esc)}</b>
+      ${h.type === 'fichier' && h.card ? `<span class="muted"> · ${esc(h.card.name)}</span>` : ''}${h.snip ? `<br><span class="snip">${Search.snippet(h.snip, esc)}</span>` : ''}</span></button>`).join('')}
+      ${l.length > 60 ? `<p class="muted">… et ${l.length - 60} autres : précise ta recherche.</p>` : ''}</div>`).join('')
+    || '<div class="card"><p>Aucun résultat.</p><p class="muted">La recherche porte sur les noms des dossiers et fichiers, les fiches de taxation, les commentaires, les modèles de taxe et le texte des PDF.</p></div>'}`;
+  $('#main').querySelectorAll('[data-h]').forEach((b) => (b.onclick = async () => {
+    const h = hits[+b.dataset.h], back = () => viewSearch(q);
+    if (h.type === 'rubrique') return show(h.sec);
+    if (h.type === 'dossier') return viewFolder(h.node, { title: h.node.name, sec: h.sec, back });
+    if (h.card) { viewFolder(h.card, { title: h.card.name, sec: h.sec, back }); }
+    openFile(h.node);
+  }));
 }
 
 /* ---------- free-file sections ---------- */
@@ -397,7 +471,7 @@ async function importTree(files) {
   }
   await kvDel('root');
   toast(`${added} fichier(s) importé(s)${skipped ? `, ${skipped} déjà présent(s)` : ''} ✓`, 5000);
-  show(SECTIONS[0]); reportFailures(fails, 'fichier(s)');
+  show(SECTIONS[0]); reportFailures(fails, 'fichier(s)'); setTimeout(Search.indexPdfs, 2000);
 }
 
 boot().catch((e) => { console.error(e); $('#main').innerHTML = `<div class="card"><h3>Erreur au démarrage</h3><p>${esc(e.message)}</p></div>`; });

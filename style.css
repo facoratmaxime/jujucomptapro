@@ -45,7 +45,7 @@ dialog::backdrop{background:rgba(20,30,50,.45)}
 .only-mobile{display:none}
 @media(max-width:800px){
  .only-mobile{display:inline-block}
- .nav{position:fixed;top:48px;bottom:0;left:0;z-index:4;transform:translateX(-100%);transition:.2s}
+ .nav{position:fixed;top:var(--hh,48px);bottom:0;left:0;z-index:4;transform:translateX(-100%);transition:.2s}
  .nav.open{transform:none;box-shadow:4px 0 20px rgba(0,0,0,.2)}
  .grid2{grid-template-columns:1fr}.main{padding:14px}
  .prop{grid-template-columns:1fr 24px}.prop .f{grid-column:1/-1}
@@ -53,3 +53,16 @@ dialog::backdrop{background:rgba(20,30,50,.45)}
 details summary{cursor:pointer}
 @media(max-width:800px){.top h1{font-size:16px;white-space:nowrap}.status{max-width:45vw}}
 .nav .version{font-size:11px;color:var(--mute);margin:18px 10px 4px}
+details.mod{margin:4px 0 10px 26px}details.mod summary{cursor:pointer;color:var(--brand2);font-size:13px}
+table.taxe{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+table.taxe th,table.taxe td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.taxe .r{text-align:right;white-space:nowrap}table.taxe tr.blk td{background:#eef2f8;font-weight:600;color:var(--brand)}
+table.taxe tr.tot td{font-weight:600}table.taxe tr.big td{font-size:14px;border-top:2px solid var(--brand)}
+p.warn{color:var(--warn);font-size:13px}
+@media(max-width:600px){table.taxe th:nth-child(3),table.taxe td:nth-child(3){display:none}}
+.gs{flex:1;max-width:420px;margin-left:12px}
+.gs input{color:var(--ink);background:rgba(255,255,255,.95);border:0;border-radius:999px;padding:6px 14px;font-size:14px}
+h3.grp{font-size:14px;margin:18px 0 8px;color:var(--brand)}
+.item.res{align-items:flex-start}.item .snip{font-size:13px;color:var(--mute)}.item .snip .lab{color:var(--brand2)}
+mark{background:#ffe58a;color:inherit;border-radius:2px;padding:0 1px}
+@media(max-width:800px){.top{flex-wrap:wrap}.gs{order:5;flex-basis:100%;max-width:none;margin:6px 0 2px}.top h1{font-size:16px}}
