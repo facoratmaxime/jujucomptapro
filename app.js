@@ -779,10 +779,10 @@ async function viewHome() {
           <button class="chip ${a.main ? 'princ' : ''}" data-c="${a.card.id}" data-s="${a.sec.id}">${esc(a.card.name)}</button></span><span class="muted sm">${when(a.t)}</span></div>`;
       }).join('') || '<p class="muted">Aucun article répertorié pour l’instant.</p>'}</div>
         <p><button class="sec small" id="toGlos">Voir tout le glossaire</button></p></div>
-      <div class="card"><h3>Veille Légifrance</h3>${Lex.data ? `<p class="muted sm">${Lex.data.nb} articles du tarif (A444) · vérifiés le ${Lex.fr(Lex.data.maj)}</p>
+      <div class="card"><h3>Veille Légifrance</h3>${Lex.data?.nb ? `<p class="muted sm">${Lex.data.nb} articles du tarif (A444) · vérifiés le ${Lex.fr(Lex.data.maj)}</p>
         ${(Lex.data.changes || []).slice(0, N).map((c) => { const acts = [...last.values()].filter((x) => x.card && artIndex.get(c.num)?.has(x.card.id));
           return `<div class="lexc"><b>${esc(c.num)}</b> ${esc(c.type)} <span class="muted sm">le ${Lex.fr(c.date)}</span>${acts.map((x) => `<button class="chip" data-c="${x.card.id}" data-s="${x.sec.id}">${esc(x.card.name)}</button>`).join('')}</div>`; }).join('') || '<p class="muted">Aucun changement détecté depuis la mise en place.</p>'}`
-        : '<p class="muted">Pas encore de données : la tâche hebdomadaire de récupération sur Légifrance n’a pas encore tourné (voir Google Drive et import › Légifrance).</p>'}</div>
+        : `<p class="muted">${Lex.data?.etat ? esc(Lex.data.etat.message || 'Récupération en cours.') + ` (${Lex.data.etat.verifies || 0}/${Lex.data.etat.total || '?'} numéros vérifiés)` : 'Pas encore de données : la tâche de récupération sur Légifrance n’a pas encore tourné.'}</p>`}</div>
       <div class="card"><h3>Avancement des fiches (actes et formalités)</h3><div class="stbar">${STATUTS.map(([k, l]) => `<button class="stb st-${k}" data-stgo="${k}"><b>${stc[k]}</b><span>${l}</span></button>`).join('')}</div>
         <p class="muted sm">Clique sur un statut pour voir les actes concernés.</p></div>
       <div class="card"><h3>En chiffres</h3><table class="stats">${stats.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r"><b>${v}</b></td></tr>`).join('')}
@@ -940,7 +940,7 @@ async function viewData() {
         <p class="muted">Inutile en temps normal : l’application le connaît déjà. Laisse vide pour utiliser celui par défaut.</p>
         <div class="row"><input type="text" id="cid" class="grow" placeholder="xxxxxxxx.apps.googleusercontent.com" value="${esc(localStorage.getItem('jcp.clientId') || '')}"><button class="sec" id="cidSave">Enregistrer</button></div>
       </details></div>
-    <div class="card"><h3>Légifrance</h3>${Lex.data
+    <div class="card"><h3>Légifrance</h3>${Lex.data?.nb
       ? `<p>✓ ${Lex.data.nb} articles du tarif des notaires (Code de commerce, A444) téléchargés depuis l’API officielle. Dernière vérification : <b>${Lex.fr(Lex.data.maj)}</b>.</p>
          <p class="muted">Une tâche GitHub les vérifie chaque lundi. Quand un article change, la fiche des actes concernés affiche une alerte, et l’accueil le signale.</p>`
       : `<p>Les textes des articles ne sont pas encore disponibles.</p><p class="muted">Ils sont récupérés chaque semaine sur l’API officielle de Légifrance par une tâche GitHub, une fois les identifiants PISTE enregistrés dans les secrets du dépôt (voir README).</p>`}</div>
