@@ -157,6 +157,7 @@ const Drive = (() => {
     } else if (!root.driveId) {
       await Nodes.update(ROOT_ID, (x) => { x.driveId = rootF.id; x.driveMtime = rootF.modifiedTime; x.dirty = false; });
     }
+    if (rootF && rootF.name !== ROOT_NAME) await patchMeta(rootF.id, { name: ROOT_NAME }); // app renamed: rename the Drive folder too
 
     /* 2. pull: walk the Drive tree and update the device */
     local = await Nodes.all();

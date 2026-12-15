@@ -1,4 +1,6 @@
-# Juju Compta
+# Not'ax
+
+Outil de taxation pour les notaires taxateurs (actuellement utilisé par une étude).
 
 Application web (PWA) : partie **Comptabilité** prête, partie **Ressources humaines** à venir.
 
@@ -6,7 +8,7 @@ Application web (PWA) : partie **Comptabilité** prête, partie **Ressources hum
 - **Le code** de l'application est hébergé sur GitHub Pages (public, sans aucune donnée) :
   `https://facoratmaxime.github.io/jujucomptapro/`
 - **Les données** (PDF, notes, fiches de taxation) sont enregistrées **sur chaque appareil** (stockage du navigateur)
-  et **synchronisées avec Google Drive**, dans le dossier *Mon Drive › Juju Compta*. Elles ne passent jamais par GitHub.
+  et **synchronisées avec Google Drive**, dans le dossier *Mon Drive › Not'ax*. Elles ne passent jamais par GitHub.
 - **Hors ligne** : l'application s'ouvre et fonctionne sans connexion (service worker + données locales).
   Les modifications partent dans Drive dès que le réseau revient ; celles faites sur les autres appareils sont récupérées.
 - Fonctionne sur le PC du cabinet, un ordinateur perso et un téléphone, sans rien installer
@@ -27,9 +29,9 @@ Application web (PWA) : partie **Comptabilité** prête, partie **Ressources hum
   l'appli (limite du droit `drive.file`). Toujours ajouter les documents depuis l'application.
 
 ## Configuration Google Cloud (une seule fois)
-1. https://console.cloud.google.com/ › créer un projet (ex. `Juju Compta`).
+1. https://console.cloud.google.com/ › créer un projet (ex. `Notax`).
 2. *API et services › Bibliothèque* › activer **Google Drive API**.
-3. *API et services › Écran de consentement OAuth* (Google Auth Platform) : type **Externe**, nom « Juju Compta »,
+3. *API et services › Écran de consentement OAuth* (Google Auth Platform) : type **Externe**, nom « Not'ax »,
    e-mail d'assistance. Champ d'application : `.../auth/drive.file` (non sensible, pas de validation Google nécessaire).
    Dans *Audience*, ajouter le compte Gmail de Justine comme **utilisateur test** (ou publier l'application).
 4. *Identifiants › Créer des identifiants › ID client OAuth* : type **Application Web**,
@@ -41,7 +43,7 @@ Application web (PWA) : partie **Comptabilité** prête, partie **Ressources hum
 ## Reprise des données de l'ancienne version
 L'ancienne version écrivait dans un dossier de Google Drive pour ordinateur. Pour reprendre son contenu :
 *Données › Google Drive et import › Choisir le dossier à importer*, sélectionner le dossier qui contient
-`Comptabilité`. Tout est copié dans l'appli puis envoyé dans *Mon Drive › Juju Compta*.
+`Comptabilité`. Tout est copié dans l'appli puis envoyé dans *Mon Drive › Not'ax*.
 
 ## Import des PDF
 - *Actes* / *Formalités* : « Importer des PDF » lit le titre entre `Tableau 5, Actes. – …` (ou `Formalités`) et `. – Tableau 5, n° …`,
@@ -49,7 +51,7 @@ L'ancienne version écrivait dans un dossier de Google Drive pour ordinateur. Po
 - Chaque dossier contient : PDF, fiche de taxation (tarif, base des émoluments, émoluments de formalités, droits de mutation),
   dossier « Modèles de taxe », et « Commentaires / observations » (enregistré aussi en `Commentaires-Observations.md`).
 
-## Structure (dans l'appli et dans *Mon Drive › Juju Compta*)
+## Structure (dans l'appli et dans *Mon Drive › Not'ax*)
 ```
 Comptabilité/ Actes · Formalités · Dispositions générales · Règlements · Modifications règlements 2018
               Code de déontologie · Circulaires · Documents créés · Clôture annuelle et DAP

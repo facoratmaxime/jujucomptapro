@@ -6,7 +6,7 @@
 const DB_NAME = 'fortier-appli';
 const DB_VER = 2;
 const ROOT_ID = 'root';
-const ROOT_NAME = 'Juju Compta';
+const ROOT_NAME = "Not'ax";
 
 let _db = null;
 function db() {
@@ -78,6 +78,7 @@ const FS = {
   async root() {
     let r = await Nodes.get(ROOT_ID);
     if (!r) { r = { id: ROOT_ID, parent: null, name: ROOT_NAME, kind: 'directory', dirty: true, rev: 1, mtime: Date.now() }; await Nodes.put(r); }
+    else if (r.name !== ROOT_NAME) { r.name = ROOT_NAME; await Nodes.put(r); }
     return r;
   },
   async list(dir) {

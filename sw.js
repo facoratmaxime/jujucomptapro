@@ -1,7 +1,7 @@
 // Service worker: keeps the app shell in cache so it opens without a connection.
 // Google APIs (other origins) are never intercepted.
 importScripts('version.js');
-const CACHE = 'juju-compta-' + self.APP_VERSION;
+const CACHE = 'notax-' + self.APP_VERSION;
 const SHELL = ['./', 'index.html', 'style.css', 'version.js', 'config.js', 'store.js', 'drive.js', 'taxe.js', 'search.js', 'app.js', 'manifest.webmanifest',
   'favicon.png', 'logo-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'lib/pdf.min.js', 'lib/pdf.worker.min.js'];
