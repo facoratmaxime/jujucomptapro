@@ -113,9 +113,10 @@ async function boot() {
   $('#gs').oninput = () => { clearTimeout(gsT); gsT = setTimeout(() => { const q = $('#gs').value.trim(); if (q.length > 1) { if (leave()) viewSearch(q); } }, 350); };
   $('#gsForm').onsubmit = (e) => { e.preventDefault(); clearTimeout(gsT); const q = $('#gs').value.trim(); if (q && leave()) viewSearch(q); $('#gs').blur(); };
   Search.onIndex((i) => { if (!i.total && !i.running) { clearTimeout(fillArticles.t); fillArticles.t = setTimeout(fillArticles, 800); } });
-  Search.onIndex((i) => { const el = $('#idxInfo'); if (el) el.textContent = i.total ? `Indexation du texte des PDF : ${i.done}/${i.total}…` : ''; });
+  Search.onIndex((i) => { const el = $('#idxInfo'); if (el) el.textContent = i.total ? `Indexation du contenu des fichiers : ${i.done}/${i.total}…` : ''; });
+  $('.logo').onclick = $('.top h1').onclick = () => { if (leave()) viewHome(); };
   if (!Drive.state.connected && !(await kvGet('welcomeDone'))) viewData();
-  else show(SECTIONS[0]);
+  else viewHome();
 }
 
 /* ---------- sync status in the header ---------- */
@@ -150,13 +151,14 @@ async function connectGoogle(chooseAccount = false) {
 
 /* ---------- navigation ---------- */
 function renderNav() {
-  $('#nav').innerHTML = `<h2>Comptabilité</h2>` +
+  $('#nav').innerHTML = `<button id="home" class="${current === 'home' ? 'on' : ''}">🏠 Accueil</button><h2>Comptabilité</h2>` +
     SECTIONS.map((s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`).join('') +
     `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>` +
     `<h2>Ressources humaines</h2><button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>
      <h2>Données</h2><button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>
      <p class="version">${esc(versionText())}</p>`;
   $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
+  $('#home').onclick = () => { if (leave()) { viewHome(); $('#nav').classList.remove('open'); } };
   $('#glos').onclick = () => { if (leave()) { viewGlossaire(); $('#nav').classList.remove('open'); } };
   $('#data').onclick = () => { if (leave()) { viewData(); $('#nav').classList.remove('open'); } };
   $('#paie').onclick = () => { if (leave()) { current = 'paie'; renderNav(); rerender = null; Paie.view($('#main'), esc); $('#nav').classList.remove('open'); } };
@@ -276,6 +278,7 @@ async function importPdfs(sec, dir, files) {
 /* ---------- one folder (act, formality, reference document) ---------- */
 async function viewFolder(dir, opts) {
   const { title, sec, back, flat } = opts;
+  if (back) trackRecent(dir, sec);
   formDirty = false;
   rerender = () => viewFolder(dir, opts);
   if (!(await Nodes.get(dir.id)) || (await Nodes.get(dir.id)).deleted) { toast('Ce dossier a été supprimé sur un autre appareil.'); return back ? back() : show(sec); }
@@ -441,6 +444,90 @@ async function fillArticles() {
   if (n) { toast(`Article de loi trouvé pour ${n} dossier(s) ✓`, 3500); if (rerender && !formDirty && current !== 'paie') rerender(); }
 }
 
+/* ---------- home page ---------- */
+function trackRecent(dir, sec) {
+  try {
+    const r = JSON.parse(localStorage.getItem('jcp.recent') || '[]').filter((x) => x.id !== dir.id);
+    r.unshift({ id: dir.id, sec: sec.id, t: Date.now() });
+    localStorage.setItem('jcp.recent', JSON.stringify(r.slice(0, 40)));
+  } catch { /* ignore */ }
+}
+function when(t) {
+  if (!t) return '';
+  const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86400000);
+  return diff === 0 ? `aujourd’hui ${hm}` : diff === 1 ? `hier ${hm}` : diff < 7 ? `il y a ${diff} jours` : d.toLocaleDateString('fr-FR');
+}
+async function viewHome() {
+  current = 'home'; renderNav(); formDirty = false;
+  rerender = () => viewHome();
+  const N = +(localStorage.getItem('jcp.homeN') || 10);
+  const all = (await Nodes.all()).filter((n) => !n.deleted);
+  const byId = new Map(all.map((n) => [n.id, n]));
+  const secDirs = new Map(all.filter((n) => n.parent === compta.id && n.kind === 'directory').map((n) => [n.id, SECTIONS.find((s) => s.nom === n.name)]));
+  // the "card" folder (act, formality…) a node belongs to, and its section
+  const memo = new Map();
+  const cardOf = (n) => {
+    if (memo.has(n.id)) return memo.get(n.id);
+    let x = n, res = null;
+    while (x && x.parent) { if (secDirs.has(x.parent) && x.kind === 'directory') { res = { card: x, sec: secDirs.get(x.parent) }; break; } x = byId.get(x.parent); }
+    memo.set(n.id, res); return res;
+  };
+  const isCardSec = (s) => s && s.type === 'multi';
+  // last added / modified folders
+  const last = new Map();
+  for (const n of all) {
+    const c = cardOf(n); if (!c || !isCardSec(c.sec)) continue;
+    const t = n.mtime || 0, e = last.get(c.card.id);
+    if (!e || t > e.t) last.set(c.card.id, { ...c, t });
+  }
+  const modified = [...last.values()].sort((a, b) => b.t - a.t).slice(0, N);
+  // recently opened on this device
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem('jcp.recent') || '[]'); } catch { /* ignore */ }
+  recent = recent.map((r) => ({ card: byId.get(r.id), sec: SECTIONS.find((s) => s.id === r.sec), t: r.t })).filter((r) => r.card && r.sec).slice(0, N);
+  // latest legal articles (from the most recently changed tax sheets)
+  const fiches = all.filter((n) => n.name === FICHE_FILE && n.kind === 'file').map((n) => ({ n, c: cardOf(n) })).filter((x) => x.c && x.c.card.id === x.n.parent)
+    .sort((a, b) => (b.n.mtime || 0) - (a.n.mtime || 0));
+  const arts = [], seenA = new Set();
+  for (const { n, c } of fiches) {
+    if (arts.length >= N) break;
+    let f = null; try { f = JSON.parse(await (await FS.blob(n)).text()); } catch { continue; }
+    for (const a of [f.article, ...(f.articlesAutres || [])].filter(Boolean)) {
+      if (seenA.has(a) || arts.length >= N) continue;
+      seenA.add(a); arts.push({ ref: a, ...c, t: n.mtime, main: a === f.article });
+    }
+  }
+  // figures
+  const count = (s) => all.filter((n) => n.kind === 'directory' && secDirs.get(n.parent) === s).length;
+  const files = all.filter((n) => n.kind === 'file' && n.name !== FICHE_FILE && n.name !== NOTES_FILE && cardOf(n));
+  const stats = SECTIONS.filter((s) => s.type === 'multi').map((s) => [s.nom, count(s)]);
+  const row = (x, extra = '') => `<button class="item hm" data-c="${x.card.id}" data-s="${x.sec.id}"><span class="t">${esc(x.card.name)}<br><span class="muted sm">${esc(x.sec.nom)}${extra}</span></span><span class="muted sm">${when(x.t)}</span></button>`;
+  const ds = Drive.state;
+  $('#main').innerHTML = `<div class="hhead"><h2>Accueil</h2>
+      <label class="muted sm">Afficher <select id="homeN">${[5, 10, 20].map((v) => `<option ${v === N ? 'selected' : ''}>${v}</option>`).join('')}</select> éléments</label></div>
+    <div class="hgrid">
+      <div class="card"><h3>Derniers dossiers consultés</h3><div class="list">${recent.map((x) => row(x)).join('') || '<p class="muted">Aucun pour l’instant sur cet appareil.</p>'}</div></div>
+      <div class="card"><h3>Derniers ajouts et modifications</h3><div class="list">${modified.map((x) => row(x)).join('') || '<p class="muted">Aucun dossier pour l’instant.</p>'}</div></div>
+      <div class="card"><h3>Derniers articles de loi répertoriés</h3><div class="list">${arts.map((a) => {
+        const url = legifranceUrl(a.ref);
+        return `<div class="item hm art"><span class="t"><b>${esc(a.ref)}</b> ${url ? `<a class="lf" href="${url}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}<br>
+          <button class="chip ${a.main ? 'princ' : ''}" data-c="${a.card.id}" data-s="${a.sec.id}">${esc(a.card.name)}</button></span><span class="muted sm">${when(a.t)}</span></div>`;
+      }).join('') || '<p class="muted">Aucun article répertorié pour l’instant.</p>'}</div>
+        <p><button class="sec small" id="toGlos">Voir tout le glossaire</button></p></div>
+      <div class="card"><h3>En chiffres</h3><table class="stats">${stats.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r"><b>${v}</b></td></tr>`).join('')}
+        <tr><td>Documents (PDF, Word, Excel…)</td><td class="r"><b>${files.length}</b></td></tr>
+        <tr><td>Google Drive</td><td class="r">${ds.connected ? (ds.last ? 'synchro ' + when(ds.last) : 'connecté') : 'non connecté'}${ds.pending ? ` · ${ds.pending} en attente` : ''}</td></tr></table></div>
+    </div>`;
+  $('#homeN').onchange = (e) => { localStorage.setItem('jcp.homeN', e.target.value); viewHome(); };
+  $('#toGlos').onclick = () => viewGlossaire();
+  $('#main').querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => {
+    const card = byId.get(b.dataset.c), sec = SECTIONS.find((s) => s.id === b.dataset.s);
+    viewFolder(card, { title: card.name, sec, back: () => viewHome() });
+  }));
+}
+
 /* ---------- glossary of legal articles ---------- */
 function legifranceUrl(ref) {
   // "C. com., art. A. 444-118" -> A444-118 ; "CGI, art. 683" -> 683
@@ -512,12 +599,12 @@ async function viewSearch(q) {
   const icon = { dossier: '📁', rubrique: '🗂', fichier: '📄' };
   const groups = SECTIONS.map((s) => [s, hits.filter((h) => h.sec === s)]).filter(([, l]) => l.length);
   $('#main').innerHTML = `<h2>Recherche : « ${esc(q)} » <span class="muted">(${hits.length} résultat${hits.length > 1 ? 's' : ''})</span></h2>
-    <p class="muted" id="idxInfo">${Search.idx.total ? `Indexation du texte des PDF : ${Search.idx.done}/${Search.idx.total}…` : ''}</p>
+    <p class="muted" id="idxInfo">${Search.idx.total ? `Indexation du contenu des fichiers : ${Search.idx.done}/${Search.idx.total}…` : ''}</p>
     ${groups.map(([s, l]) => `<h3 class="grp">${esc(s.nom)} <span class="muted">(${l.length})</span></h3><div class="list">${l.slice(0, 60).map((h) => `
       <button class="item res" data-h="${hits.indexOf(h)}"><span class="n">${icon[h.type]}</span><span class="t"><b>${Search.highlight(h.node.name, q, esc)}</b>
       ${h.type === 'fichier' && h.card ? `<span class="muted"> · ${esc(h.card.name)}</span>` : ''}${h.snip ? `<br><span class="snip">${Search.snippet(h.snip, esc)}</span>` : ''}</span></button>`).join('')}
       ${l.length > 60 ? `<p class="muted">… et ${l.length - 60} autres : précise ta recherche.</p>` : ''}</div>`).join('')
-    || '<div class="card"><p>Aucun résultat.</p><p class="muted">La recherche porte sur les noms des dossiers et fichiers, les fiches de taxation, les commentaires, les modèles de taxe et le texte des PDF.</p></div>'}`;
+    || '<div class="card"><p>Aucun résultat.</p><p class="muted">La recherche porte sur les noms des dossiers et fichiers, les fiches de taxation, les commentaires, les modèles de taxe et le contenu des fichiers (PDF, Word, Excel).</p></div>'}`;
   $('#main').querySelectorAll('[data-h]').forEach((b) => (b.onclick = async () => {
     const h = hits[+b.dataset.h], back = () => viewSearch(q);
     if (h.type === 'rubrique') return show(h.sec);

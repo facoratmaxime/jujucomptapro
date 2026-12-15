@@ -21,19 +21,79 @@ const Search = (() => {
     pdf.destroy();
     return t.normalize('NFC').replace(/\s+/g, ' ').trim();
   }
+  /* ---------- Word / Excel / LibreOffice: zip archives of XML, read with the browser's own DecompressionStream ---------- */
+  const INDEXABLE = /\.(pdf|docx|docm|dotx|xlsx|xlsm|odt|ods)$/i;
+  async function unzip(blob, wanted) {
+    const buf = new Uint8Array(await blob.arrayBuffer()), dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    let e = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('Archive illisible');
+    const count = dv.getUint16(e + 10, true), out = {}, dec = new TextDecoder();
+    let p = dv.getUint32(e + 16, true);
+    for (let k = 0; k < count && dv.getUint32(p, true) === 0x02014b50; k++) {
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true);
+      const xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+      const name = dec.decode(buf.subarray(p + 46, p + 46 + nlen));
+      p += 46 + nlen + xlen + clen;
+      if (!wanted(name)) continue;
+      const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+      const data = buf.subarray(start, start + csize);
+      let bytes = null;
+      if (method === 0) bytes = data;
+      else if (method === 8 && typeof DecompressionStream !== 'undefined')
+        bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      if (bytes) out[name] = dec.decode(bytes);
+    }
+    return out;
+  }
+  const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  const unxml = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1)) : (ENT[e] ?? m));
+  const strip = (x, paraEnd) => unxml(x.replace(paraEnd, '\n').replace(/<[^>]+>/g, ' '));
+  async function officeText(name, blob) {
+    const ext = name.split('.').pop().toLowerCase();
+    if (ext.startsWith('doc') || ext === 'dotx') {
+      const z = await unzip(blob, (n) => /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(n));
+      return Object.keys(z).sort().map((k) => strip(z[k].replace(/<w:instrText[^>]*>.*?<\/w:instrText>/g, ''), /<\/w:p>/g)).join('\n');
+    }
+    if (ext.startsWith('xls')) {
+      const z = await unzip(blob, (n) => n === 'xl/sharedStrings.xml' || n === 'xl/workbook.xml' || /^xl\/worksheets\/sheet\d+\.xml$/.test(n));
+      const parts = [];
+      if (z['xl/workbook.xml']) parts.push([...z['xl/workbook.xml'].matchAll(/<sheet\b[^>]*\bname="([^"]*)"/g)].map((m) => unxml(m[1])).join(' · '));
+      if (z['xl/sharedStrings.xml']) parts.push(strip(z['xl/sharedStrings.xml'], /<\/si>/g));
+      for (const k of Object.keys(z).filter((k) => k.includes('worksheets/'))) {
+        for (const m of z[k].matchAll(/<c\b([^>]*)>(.*?)<\/c>/gs)) {
+          if (/\bt="s"/.test(m[1])) continue; // shared strings already taken
+          const v = m[2].match(/<v>([^<]*)<\/v>/) || m[2].match(/<t[^>]*>([^<]*)<\/t>/);
+          if (v) parts.push(unxml(v[1]));
+        }
+      }
+      return parts.join(' ');
+    }
+    if (ext === 'odt' || ext === 'ods') {
+      const z = await unzip(blob, (n) => n === 'content.xml');
+      return z['content.xml'] ? strip(z['content.xml'], /<\/text:p>|<\/table:table-cell>/g) : '';
+    }
+    return '';
+  }
+  async function fileText(n) {
+    const blob = await FS.blob(n);
+    const t = /\.pdf$/i.test(n.name) ? await pdfFullText(blob) : await officeText(n.name, blob);
+    return t.normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, 2000000);
+  }
+
   const key = (n) => 't:' + n.id;
   const stamp = (n) => `${n.rev || 0}|${n.md5 || ''}|${n.size || 0}`;
   async function indexPdfs() {
     if (idx.running) return;
     idx.running = true;
     try {
-      const files = (await Nodes.all()).filter((n) => n.kind === 'file' && !n.deleted && n.hasBlob !== false && /\.pdf$/i.test(n.name));
+      const files = (await Nodes.all()).filter((n) => n.kind === 'file' && !n.deleted && n.hasBlob !== false && INDEXABLE.test(n.name));
       const todo = [];
       for (const n of files) { const c = await kvGet(key(n)); if (!c || c.stamp !== stamp(n)) todo.push(n); }
       idx.total = todo.length; idx.done = 0; emit();
       for (const n of todo) {
         let text = '';
-        try { text = await pdfFullText(await FS.blob(n)); } catch (e) { console.warn('index', n.name, e); }
+        try { text = await fileText(n); } catch (e) { console.warn('index', n.name, e); }
         await kvSet(key(n), { stamp: stamp(n), text });
         idx.done++; emit();
         await new Promise((r) => setTimeout(r, 30)); // keep the app responsive
@@ -90,8 +150,8 @@ const Search = (() => {
         if (r) hits.push({ type: isSection ? 'rubrique' : 'dossier', node: n, ...loc, ...r });
       } else {
         if (n.name === ficheFile || n.name === notesFile) continue;
-        const c = /\.pdf$/i.test(n.name) ? await kvGet(key(n)) : null;
-        const r = score([['titre', n.name, 4], ['Texte du PDF', c?.text || '', 1]]);
+        const c = INDEXABLE.test(n.name) ? await kvGet(key(n)) : null;
+        const r = score([['titre', n.name, 4], [/\.pdf$/i.test(n.name) ? 'Texte du PDF' : 'Contenu du fichier', c?.text || '', 1]]);
         if (r) hits.push({ type: 'fichier', node: n, ...loc, ...r });
       }
     }

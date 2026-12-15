@@ -86,3 +86,12 @@ button.chip:hover{background:var(--tint);border-color:var(--brand)}button.chip.p
 .artlist{display:flex;flex-direction:column;gap:6px}.artrow{display:flex;align-items:center;gap:8px}.artrow input[type=radio]{accent-color:var(--brand);width:18px;height:18px;flex:none}
 .artrow .lf{width:18px;text-align:center;color:var(--brand-ink);text-decoration:none}.artrow .del{font-size:15px;opacity:.55;color:var(--ink)}.artrow .del:hover{opacity:1;background:none}
 button.small{padding:4px 10px;font-size:13px}
+.hhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}.hgrid .card{margin:0}
+.item.hm{padding:8px 12px}.item.hm .t{flex:1}.sm{font-size:12px}.item.hm.art{cursor:default}.item.hm.art:hover{background:var(--card);border-color:var(--line)}
+.item.hm .chip{margin-top:4px}
+table.stats{width:100%;border-collapse:collapse;font-size:14px}table.stats td{padding:6px 4px;border-bottom:1px solid var(--line)}table.stats .r{text-align:right}
+.logo,.top h1{cursor:pointer}
+@media(max-width:600px){.hgrid{grid-template-columns:1fr}}
+#homeN{width:auto;display:inline-block;padding:3px 8px;margin:0 4px}.hhead label{display:flex;align-items:center;white-space:nowrap}
+a.lf{color:var(--brand-ink);font-size:13px;white-space:nowrap}
