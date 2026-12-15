@@ -152,10 +152,12 @@ async function connectGoogle(chooseAccount = false) {
 function renderNav() {
   $('#nav').innerHTML = `<h2>Comptabilité</h2>` +
     SECTIONS.map((s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`).join('') +
+    `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>` +
     `<h2>Ressources humaines</h2><button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>
      <h2>Données</h2><button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>
      <p class="version">${esc(versionText())}</p>`;
   $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
+  $('#glos').onclick = () => { if (leave()) { viewGlossaire(); $('#nav').classList.remove('open'); } };
   $('#data').onclick = () => { if (leave()) { viewData(); $('#nav').classList.remove('open'); } };
   $('#paie').onclick = () => { if (leave()) { current = 'paie'; renderNav(); rerender = null; Paie.view($('#main'), esc); $('#nav').classList.remove('open'); } };
 }
@@ -290,9 +292,10 @@ async function viewFolder(dir, opts) {
       <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
     ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}</p>` : ''}
     ${taxe ? `<div class="card"><h3>Fiche de taxation</h3>
-      <div><label>Article de loi ${fiche.articleAuto && fiche.article ? '<span class="muted">(lu automatiquement dans le PDF, modifiable)</span>' : ''}</label>
-        <input type="text" id="f_art" value="${esc(fiche.article)}" placeholder="ex. C. com., art. A. 444-118">
-        ${fiche.articlesAutres?.length ? `<p class="muted" style="margin:4px 0 0">Autres articles cités : ${fiche.articlesAutres.map(esc).join(' · ')}</p>` : ''}</div>
+      <div><label>Articles de loi ${fiche.articleAuto && fiche.article ? '<span class="muted">(lus automatiquement dans le PDF, modifiables)</span>' : ''}</label>
+        <div id="artList" class="artlist"></div>
+        <p style="margin:6px 0 0"><button class="sec small" id="artAdd" type="button">+ Ajouter un article</button>
+        <span class="muted" style="font-size:12px">● = article principal (affiché dans la liste des actes)</span></p></div>
       <div class="grid2">
       <div><label>Tarif à utiliser</label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>
       <div><label>Base des émoluments</label><input type="text" id="f_base" value="${esc(fiche.base)}"></div>
@@ -362,19 +365,49 @@ async function viewFolder(dir, opts) {
     for (const [k, id] of FIELDS) $('#' + id).value = v[k] || '';
     formDirty = true; $('#saved').textContent = 'Non enregistré'; $('#f_tarif').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }));
-  M.querySelectorAll('input[type=text], textarea').forEach((el) => (el.oninput = () => { formDirty = true; $('#saved').textContent = 'Non enregistré'; }));
+  const markDirty = () => { formDirty = true; $('#saved').textContent = 'Non enregistré'; };
+  M.querySelectorAll('input[type=text], textarea').forEach((el) => (el.oninput = markDirty));
+  /* editable list of legal articles: the first checked one is the main article */
+  const artsInit = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean);
+  const drawArts = (arts, princ) => {
+    const box = $('#artList'); if (!box) return;
+    box.innerHTML = arts.map((a, i) => {
+      const url = a ? legifranceUrl(a) : null;
+      return `<div class="artrow"><input type="radio" name="artP" value="${i}" ${i === princ ? 'checked' : ''} title="Article principal">
+        <input type="text" class="artIn" value="${esc(a)}" placeholder="ex. C. com., art. A. 444-118">
+        ${url ? `<a class="lf" href="${url}" target="_blank" rel="noopener" title="Ouvrir sur Légifrance">↗</a>` : '<span class="lf"></span>'}
+        <button type="button" class="ghost del" data-ai="${i}" title="Retirer cet article">🗑</button></div>`;
+    }).join('') || '<p class="muted" style="margin:0">Aucun article pour l’instant.</p>';
+    box.querySelectorAll('.artIn').forEach((el) => (el.oninput = markDirty));
+    box.querySelectorAll('input[name=artP]').forEach((el) => (el.onchange = markDirty));
+    box.querySelectorAll('[data-ai]').forEach((b) => (b.onclick = () => {
+      const cur = readArts(), i = +b.dataset.ai; cur.list.splice(i, 1);
+      drawArts(cur.list, cur.princ === i ? 0 : cur.princ > i ? cur.princ - 1 : cur.princ); markDirty();
+    }));
+  };
+  const readArts = () => ({ list: [...M.querySelectorAll('.artIn')].map((el) => el.value.trim()),
+    princ: +(M.querySelector('input[name=artP]:checked')?.value || 0) });
+  if (taxe) {
+    drawArts(artsInit, 0);
+    $('#artAdd').onclick = () => { const cur = readArts(); cur.list.push(''); drawArts(cur.list, cur.princ); M.querySelectorAll('.artIn')[cur.list.length - 1].focus(); markDirty(); };
+  }
   $('#add').onchange = async (e) => { await addFiles(dir, [...e.target.files]); rerender(); };
   if (taxe) $('#addm').onchange = async (e) => { const added = await addFiles(await sub(dir, MODELES), [...e.target.files]); readModels(added); };
   async function saveForm() {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) {
       Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, formalites: $('#f_form').value, droits: $('#f_droits').value });
-      const art = $('#f_art').value.trim();
-      if (art !== (data.article || '')) { data.article = art; data.articleAuto = false; }
+      const { list, princ } = readArts();
+      const main = list[princ] || '', others = [...new Set(list.filter((a, i) => a && i !== princ && a !== main))];
+      const final = main ? { article: main, autres: others } : { article: others[0] || '', autres: others.slice(1) };
+      if (final.article !== (data.article || '') || JSON.stringify(final.autres) !== JSON.stringify(data.articlesAutres || [])) {
+        data.article = final.article; data.articlesAutres = final.autres; data.articleAuto = false;
+      }
     }
     await writeFile(dir, FICHE_FILE, JSON.stringify(data, null, 2));
     await writeFile(dir, NOTES_FILE, `# ${title}\n\n${data.commentaires}\n`);
     formDirty = false; $('#saved').textContent = 'Enregistré ✓';
+    if (taxe) drawArts([data.article, ...(data.articlesAutres || [])].filter(Boolean), 0);
   }
   $('#save').onclick = saveForm;
 }
@@ -406,6 +439,66 @@ async function fillArticles() {
     }
   } finally { fillArticles.running = false; }
   if (n) { toast(`Article de loi trouvé pour ${n} dossier(s) ✓`, 3500); if (rerender && !formDirty && current !== 'paie') rerender(); }
+}
+
+/* ---------- glossary of legal articles ---------- */
+function legifranceUrl(ref) {
+  // "C. com., art. A. 444-118" -> A444-118 ; "CGI, art. 683" -> 683
+  const m = ref.match(/art\.\s*(.+)$/); if (!m) return null;
+  const num = m[1].replace(/^([ALRD])\.\s*/, '$1').replace(/\s*-\s*/g, '-').trim();
+  return 'https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=' + encodeURIComponent(num) + '&typePagination=DEFAULT&pageSize=10&page=1';
+}
+const CODE_NAMES = { 'C. com.': 'Code de commerce', 'CGI': 'Code général des impôts', 'C. civ.': 'Code civil', 'C. trav.': 'Code du travail', 'CSS': 'Code de la sécurité sociale' };
+async function viewGlossaire() {
+  current = 'glossaire'; renderNav(); formDirty = false;
+  rerender = () => viewGlossaire();
+  const q0 = viewGlossaire.q || '';
+  if (!$('#glist')) $('#main').innerHTML = '<p class="muted">Chargement…</p>';
+  const arts = new Map(); // ref -> { ref, code, principal: [], cite: [] }
+  let folders = 0;
+  for (const sec of SECTIONS.filter((s) => s.type === 'multi')) {
+    const sd = await sub(compta, sec.nom);
+    for (const d of (await entries(sd)).filter((x) => x.kind === 'directory')) {
+      const f = await readJSON(d, FICHE_FILE); if (!f) continue;
+      const add = (ref, kind) => {
+        if (!ref) return;
+        const e = arts.get(ref) || { ref, code: (ref.match(/^(.+?),\s*art\./) || [])[1] || '', principal: [], cite: [] };
+        e[kind].push({ d, sec }); arts.set(ref, e);
+      };
+      if (f.article || f.articlesAutres?.length) folders++;
+      add(f.article, 'principal'); (f.articlesAutres || []).forEach((r) => add(r, 'cite'));
+    }
+  }
+  const coll = new Intl.Collator('fr', { numeric: true });
+  const order = ['C. com.', 'CGI', 'C. civ.'];
+  const groups = [...new Set([...arts.values()].map((e) => e.code))].sort((a, b) => ((order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)) || coll.compare(a, b));
+  const list = [...arts.values()];
+  $('#main').innerHTML = `<h2>Glossaire des articles <span class="muted">(${arts.size})</span></h2>
+    <div class="card"><input type="search" id="gq" placeholder="Filtrer : numéro d’article, code, nom d’acte…">
+      <p class="muted" style="margin:8px 0 0">Articles de loi lus dans les PDF (ou saisis dans les fiches) de ${folders} dossier(s). Pour chaque article : les actes et formalités qui le citent, et un lien vers Légifrance.</p>
+      <p class="muted" style="margin:6px 0 0"><span class="chip princ legend">article principal</span> <span class="chip legend">article simplement cité</span></p></div>
+    <div id="glist"></div>`;
+  $('#gq').value = q0;
+  const chip = (x, main) => `<button class="chip ${main ? 'princ' : ''}" data-d="${x.d.id}" title="${esc(x.sec.nom)}${main ? ' — article principal' : ' — article cité'}">${esc(x.d.name)}</button>`;
+  const draw = () => {
+    viewGlossaire.q = $('#gq').value;
+    const q = Search.fold($('#gq').value.trim());
+    const ok = (e) => !q || Search.fold(e.ref + ' ' + (CODE_NAMES[e.code] || '') + ' ' + [...e.principal, ...e.cite].map((x) => x.d.name).join(' ')).includes(q);
+    $('#glist').innerHTML = groups.map((g) => {
+      const items = list.filter((e) => e.code === g && ok(e)).sort((a, b) => coll.compare(a.ref, b.ref));
+      if (!items.length) return '';
+      return `<h3 class="grp">${esc(CODE_NAMES[g] || g || 'Sans code précisé')} <span class="muted">(${items.length})</span></h3><div class="list">${items.map((e) => {
+        const url = legifranceUrl(e.ref), n = e.principal.length + e.cite.length;
+        return `<div class="item gl"><div class="gh"><b>${esc(e.ref)}</b>${url ? `<a class="lf" href="${url}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}<span class="muted">${n} dossier${n > 1 ? 's' : ''}</span></div>
+          <div class="chips">${e.principal.map((x) => chip(x, true)).join('')}${e.cite.map((x) => chip(x, false)).join('')}</div></div>`;
+      }).join('')}</div>`;
+    }).join('') || `<div class="card"><p>${arts.size ? 'Aucun article ne correspond.' : 'Aucun article répertorié pour l’instant.'}</p>${arts.size ? '' : '<p class="muted">Les articles sont lus automatiquement dans les PDF des actes et formalités, après leur indexation (quelques minutes après l’import).</p>'}</div>`;
+    $('#glist').querySelectorAll('.chip').forEach((b) => (b.onclick = () => {
+      const x = list.flatMap((e) => [...e.principal, ...e.cite]).find((y) => y.d.id === b.dataset.d);
+      viewFolder(x.d, { title: x.d.name, sec: x.sec, back: () => viewGlossaire() });
+    }));
+  };
+  $('#gq').oninput = draw; draw();
 }
 
 /* ---------- global search ---------- */

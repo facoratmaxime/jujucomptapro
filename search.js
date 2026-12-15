@@ -85,7 +85,7 @@ const Search = (() => {
         if (!isSection && !isCard) continue;
         const f = await readFiche(n);
         const lignes = Object.values(f.modeles || {}).flatMap((m) => [m.libelle, ...(m.lignes || []).map((l) => l.descriptif)]).join(' · ');
-        const r = score([['titre', n.name, 5], ['Article', f.article, 3], ['Tarif', f.tarif, 3], ['Base', f.base, 2], ['Formalités', f.formalites, 2],
+        const r = score([['titre', n.name, 5], ['Article', [f.article, ...(f.articlesAutres || [])].join(' · '), 3], ['Tarif', f.tarif, 3], ['Base', f.base, 2], ['Formalités', f.formalites, 2],
           ['Droits', f.droits, 2], ['Commentaires', f.commentaires, 2], ['Modèle de taxe', lignes, 2], ['Titre', f.titre, 1]]);
         if (r) hits.push({ type: isSection ? 'rubrique' : 'dossier', node: n, ...loc, ...r });
       } else {
