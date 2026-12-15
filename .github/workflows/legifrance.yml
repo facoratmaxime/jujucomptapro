@@ -1,0 +1,42 @@
+name: Mise à jour Légifrance
+
+# Downloads the notary tariff articles (Code de commerce, A444-…) from the official
+# Légifrance API every week, and commits data/legifrance.json when something changed.
+on:
+  schedule:
+    - cron: '17 4 * * 1'   # every Monday, 04:17 UTC
+  workflow_dispatch: {}      # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: legifrance
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Récupérer les articles A444
+        env:
+          PISTE_CLIENT_ID: ${{ secrets.PISTE_CLIENT_ID }}
+          PISTE_CLIENT_SECRET: ${{ secrets.PISTE_CLIENT_SECRET }}
+          PISTE_SANDBOX: ${{ vars.PISTE_SANDBOX }}
+        run: node scripts/legifrance-sync.mjs
+      - name: Enregistrer si changement
+        run: |
+          if [ -n "$(git status --porcelain data/legifrance.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/legifrance.json
+            git commit -m "Légifrance : mise à jour des articles du tarif ($(date -u +%Y-%m-%d))"
+            git push
+          else
+            echo "Pas de changement."
+          fi

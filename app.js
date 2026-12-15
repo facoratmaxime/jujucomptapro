@@ -113,6 +113,7 @@ async function boot() {
     else toast('Nouvelles données reçues de Google Drive (enregistre pour les voir).', 4000);
   });
   $('#status').onclick = statusClick;
+  await Promise.race([Lex.load(), new Promise((r) => setTimeout(r, 1500))]);
   await Drive.init();
   renderNav();
   toast("Not'axe · " + versionText(), 3500);
@@ -306,12 +307,16 @@ async function viewFolder(dir, opts) {
   let modeles = [];
   try { modeles = (await entries(await sub(dir, MODELES, false))).filter((h) => h.kind === 'file'); } catch { /* none yet */ }
   const taxe = !flat && sec.cat;
+  // tariff articles changed on Légifrance since they were last checked for this sheet
+  const lexAlerts = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean).map((a) => Lex.changeOf(a)).filter((c) => c && (fiche.lexVu || {})[c.num] !== c.date);
   const tabRef = fiche.tableau || (fiche.numero && sec.cat ? `Tableau 5, n° ${fiche.numero}` : '');
   const fileRow = (h, i, attr, icon) => `<div class="file"><a data-${attr}="${i}">${icon} ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted" title="Sera téléchargé à la prochaine synchro">☁</span>' : ''}<button class="ghost del" data-d${attr}="${i}" title="Supprimer">🗑</button></div>`;
   $('#main').innerHTML = `${back ? '<div class="row"><button class="sec" id="back">← Retour</button><span class="grow"></span><button class="sec" id="pdf">🖨 Exporter en PDF</button><button class="sec" id="ren">✎ Renommer</button><button class="sec" id="delf">🗑 Supprimer</button></div>' : ''}
     <h2>${esc(title)}</h2>${tabRef ? `<p class="muted">${esc(tabRef)}${Taxe.tableauUrl(tabRef) ? ` · <a class="lf" href="${Taxe.tableauUrl(tabRef)}" target="_blank" rel="noopener">article correspondant sur Légifrance ↗</a>` : ''}</p>` : ''}
     ${back ? `<div class="strow"><label for="f_statut">Statut de la fiche</label><select id="f_statut">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       ${fiche.statut ? '' : '<span class="muted sm">(proposé automatiquement)</span>'}${taxe ? '<span class="grow"></span><button class="sec small" id="ctl">🔍 Contrôler un projet de taxe</button>' : ''}</div>` : ''}
+    ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
+      <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
     <div class="card"><h3>Documents PDF</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
       <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
     ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}</p>` : ''}
@@ -323,7 +328,9 @@ async function viewFolder(dir, opts) {
       <div><label>Articles de loi ${fiche.articleAuto && fiche.article ? '<span class="muted">(lus automatiquement dans le PDF, modifiables)</span>' : ''}</label>
         <div id="artList" class="artlist"></div>
         <p style="margin:6px 0 0"><button class="sec small" id="artAdd" type="button">+ Ajouter un article</button>
-        <span class="muted" style="font-size:12px">● = article principal (affiché dans la liste des actes)</span></p></div>
+        <span class="muted" style="font-size:12px">● = article principal (affiché dans la liste des actes)</span></p>
+        ${(() => { const known = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean).map((a) => Lex.get(a)).filter(Boolean);
+          return known.length ? `<details class="lextxt"><summary>📖 Texte des articles (Légifrance, mis à jour le ${Lex.fr(Lex.data.maj)})</summary>${known.map((a) => `<div class="lexa"><b>${esc(a.num)}</b>${a.debut ? ` <span class="muted sm">en vigueur depuis le ${Lex.fr(a.debut)}</span>` : ''}<div class="lext">${esc(a.text)}</div></div>`).join('')}</details>` : ''; })()}</div>
       <div class="bareme"><label>Tarif à utiliser selon la situation ${fiche.article ? `<span class="muted">(${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` · <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">texte sur Légifrance ↗</a>` : ''})</span>` : ''}</label>
         <div id="bm"></div></div>
       <div class="grid2">
@@ -450,7 +457,11 @@ async function viewFolder(dir, opts) {
   };
   const readArts = () => ({ list: [...M.querySelectorAll('.artIn')].map((el) => el.value.trim()),
     princ: +(M.querySelector('input[name=artP]:checked')?.value || 0) });
-  const bm = taxe ? Bareme.mount($('#bm'), fiche.bareme, esc, markDirty) : null;
+  const bm = taxe ? Bareme.mount($('#bm'), fiche.bareme, esc, markDirty, Lex.get(fiche.article)) : null;
+  M.querySelectorAll('.lexalert .lexok').forEach((b) => (b.onclick = async () => {
+    const el = b.closest('.lexalert'), f = (await readJSON(dir, FICHE_FILE)) || {};
+    (f.lexVu ||= {})[el.dataset.ln] = el.dataset.ld; await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); el.remove();
+  }));
   let fm = null;
   if (taxe) {
     // code -> folder of the formality (by its n° in table 5, or a name starting with the code)
@@ -682,13 +693,13 @@ async function viewHome() {
       seenA.add(a); arts.push({ ref: a, ...c, t: n.mtime, main: a === f.article });
     }
   }
-  // tax sheet status (all act/formality folders)
-  const stc = { a_completer: 0, a_verifier: 0, valide: 0 };
+  // tax sheet status (all act/formality folders) and article -> folders index for the Légifrance watch
+  const stc = { a_completer: 0, a_verifier: 0, valide: 0 }, artIndex = new Map();
   for (const c of last.values()) {
-    if (!c.sec.cat) continue;
     const fn = all.find((n) => n.parent === c.card.id && n.name === FICHE_FILE);
     let f = {}; if (fn) { try { f = JSON.parse(await (await FS.blob(fn)).text()); } catch { /* ignore */ } }
-    stc[statutOf(f)]++;
+    if (c.sec.cat) stc[statutOf(f)]++;
+    for (const a of [f.article, ...(f.articlesAutres || [])].filter(Boolean)) { const n = Lex.numOf(a); if (n) { if (!artIndex.has(n)) artIndex.set(n, new Set()); artIndex.get(n).add(c.card.id); } }
   }
   // figures
   const count = (s) => all.filter((n) => n.kind === 'directory' && secDirs.get(n.parent) === s).length;
@@ -707,6 +718,10 @@ async function viewHome() {
           <button class="chip ${a.main ? 'princ' : ''}" data-c="${a.card.id}" data-s="${a.sec.id}">${esc(a.card.name)}</button></span><span class="muted sm">${when(a.t)}</span></div>`;
       }).join('') || '<p class="muted">Aucun article répertorié pour l’instant.</p>'}</div>
         <p><button class="sec small" id="toGlos">Voir tout le glossaire</button></p></div>
+      <div class="card"><h3>Veille Légifrance</h3>${Lex.data ? `<p class="muted sm">${Lex.data.nb} articles du tarif (A444) · vérifiés le ${Lex.fr(Lex.data.maj)}</p>
+        ${(Lex.data.changes || []).slice(0, N).map((c) => { const acts = [...last.values()].filter((x) => x.card && artIndex.get(c.num)?.has(x.card.id));
+          return `<div class="lexc"><b>${esc(c.num)}</b> ${esc(c.type)} <span class="muted sm">le ${Lex.fr(c.date)}</span>${acts.map((x) => `<button class="chip" data-c="${x.card.id}" data-s="${x.sec.id}">${esc(x.card.name)}</button>`).join('')}</div>`; }).join('') || '<p class="muted">Aucun changement détecté depuis la mise en place.</p>'}`
+        : '<p class="muted">Pas encore de données : la tâche hebdomadaire de récupération sur Légifrance n’a pas encore tourné (voir Google Drive et import › Légifrance).</p>'}</div>
       <div class="card"><h3>Avancement des fiches (actes et formalités)</h3><div class="stbar">${STATUTS.map(([k, l]) => `<button class="stb st-${k}" data-stgo="${k}"><b>${stc[k]}</b><span>${l}</span></button>`).join('')}</div>
         <p class="muted sm">Clique sur un statut pour voir les actes concernés.</p></div>
       <div class="card"><h3>En chiffres</h3><table class="stats">${stats.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r"><b>${v}</b></td></tr>`).join('')}
@@ -772,7 +787,8 @@ async function viewGlossaire() {
       return `<h3 class="grp">${esc(CODE_NAMES[g] || g || 'Sans code précisé')} <span class="muted">(${items.length})</span></h3><div class="list">${items.map((e) => {
         const url = legifranceUrl(e.ref), n = e.principal.length + e.cite.length;
         return `<div class="item gl"><div class="gh"><b>${esc(e.ref)}</b>${e.tab ? `<span class="tabref">${[...e.tab].map(esc).join(' · ')}</span>` : ''}${url ? `<a class="lf" href="${url}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}<span class="muted">${n} dossier${n > 1 ? 's' : ''}</span></div>
-          <div class="chips">${e.principal.map((x) => chip(x, true)).join('')}${e.cite.map((x) => chip(x, false)).join('')}</div></div>`;
+          <div class="chips">${e.principal.map((x) => chip(x, true)).join('')}${e.cite.map((x) => chip(x, false)).join('')}</div>
+          ${(() => { const a = Lex.get(e.ref), c = Lex.changeOf(e.ref); return (c ? `<p class="lexchg">⚠ ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)})</p>` : '') + (a ? `<details class="lextxt"><summary>📖 Texte${a.debut ? ` (en vigueur depuis le ${Lex.fr(a.debut)})` : ''}</summary><div class="lext">${esc(a.text)}</div></details>` : ''); })()}</div>`;
       }).join('')}</div>`;
     }).join('') || `<div class="card"><p>${arts.size ? 'Aucun article ne correspond.' : 'Aucun article répertorié pour l’instant.'}</p>${arts.size ? '' : '<p class="muted">Les articles sont lus automatiquement dans les PDF des actes et formalités, après leur indexation (quelques minutes après l’import).</p>'}</div>`;
     $('#glist').querySelectorAll('.chip').forEach((b) => (b.onclick = () => {
@@ -862,6 +878,10 @@ async function viewData() {
         <p class="muted">Inutile en temps normal : l’application le connaît déjà. Laisse vide pour utiliser celui par défaut.</p>
         <div class="row"><input type="text" id="cid" class="grow" placeholder="xxxxxxxx.apps.googleusercontent.com" value="${esc(localStorage.getItem('jcp.clientId') || '')}"><button class="sec" id="cidSave">Enregistrer</button></div>
       </details></div>
+    <div class="card"><h3>Légifrance</h3>${Lex.data
+      ? `<p>✓ ${Lex.data.nb} articles du tarif des notaires (Code de commerce, A444) téléchargés depuis l’API officielle. Dernière vérification : <b>${Lex.fr(Lex.data.maj)}</b>.</p>
+         <p class="muted">Une tâche GitHub les vérifie chaque lundi. Quand un article change, la fiche des actes concernés affiche une alerte, et l’accueil le signale.</p>`
+      : `<p>Les textes des articles ne sont pas encore disponibles.</p><p class="muted">Ils sont récupérés chaque semaine sur l’API officielle de Légifrance par une tâche GitHub, une fois les identifiants PISTE enregistrés dans les secrets du dépôt (voir README).</p>`}</div>
     <div class="card"><h3>Importer un dossier existant</h3>
       <p class="muted">${oldFolder ? '<b>Tu utilisais un dossier sur l’ordinateur avec l’ancienne version.</b> ' : ''}Sélectionne le dossier qui contient
       <i>Comptabilité</i> (et <i>Ressources humaines</i>) : tout son contenu est copié dans l’application, puis envoyé dans Google Drive. Les fichiers déjà présents et identiques sont ignorés.</p>

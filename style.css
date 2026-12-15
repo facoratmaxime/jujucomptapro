@@ -129,3 +129,6 @@ ul.ctl li span{flex:none;width:18px;text-align:center}.l-err{background:#fef3f2;
 @media(max-width:700px){.frow{grid-template-columns:60px 1fr 28px;padding-bottom:8px;border-bottom:1px solid var(--line)}.frow.fhead{display:none}
 .frow .f-code{grid-column:1;grid-row:1}.frow .f-lib{grid-column:2;grid-row:1}.frow .f-del{grid-column:3;grid-row:1}
 .frow .f-qte{grid-column:1;grid-row:2}.frow .f-pu{grid-column:2;grid-row:2}.frow .f-go,.frow>span.lf{grid-column:3;grid-row:2}.frow .f-cas{grid-column:1/-1;grid-row:3}.frow .f-freq{grid-column:1/-1;grid-row:4;margin:0}}
+.lexalert{background:#fff6e8;border:1px solid #f5c58a;color:#7a4500;border-radius:10px;padding:10px 12px;margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lexalert .lexok{margin-left:auto}
+details.lextxt{margin-top:8px}details.lextxt summary{cursor:pointer;color:var(--brand-ink);font-size:13px}.lexa{margin:8px 0}.lext{white-space:pre-wrap;font-size:13px;background:var(--tint3);border-left:3px solid var(--brand);padding:8px 10px;margin-top:4px}
+.lexchg{color:#9A5800;font-size:12px;margin:6px 0 0}.lexc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}

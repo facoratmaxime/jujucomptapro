@@ -77,7 +77,7 @@ const Bareme = (() => {
   const hint = { fraction: 'ex. 1/4, 1/2, 1', fixe: 'ex. 26,41', pourcentage: 'ex. 0,5', tranches: 'ex. 0-6500:3.870;6500-17000:1.596;17000-60000:1.064;60000-:0.799', libre: '', autre: '' };
 
   /* editable block inside the tax sheet */
-  function mount(box, data, esc, onDirty) {
+  function mount(box, data, esc, onDirty, lex) {
     let rows = (data?.situations || []).map((x) => ({ ...x }));
     const draw = () => {
       box.innerHTML = `<div class="brows">${rows.map((r, i) => `<div class="brow" data-i="${i}">
@@ -86,7 +86,8 @@ const Bareme = (() => {
           <input type="text" class="b-val" value="${esc(r.valeur)}" placeholder="${hint[r.mode] || ''}" ${r.mode === 'libre' || r.mode === 'autre' ? 'disabled' : ''}>
           <button type="button" class="ghost del b-del" title="Retirer">🗑</button></div>`).join('') || '<p class="muted" style="margin:0">Aucune situation. Colle le texte de l’article ou ajoute une ligne.</p>'}</div>
         <p style="margin:6px 0"><button type="button" class="sec small b-add">+ Ajouter une situation</button>
-          <button type="button" class="sec small b-paste">📋 Remplir depuis le texte de l’article</button></p>
+          ${lex ? `<button type="button" class="sec small b-lex" title="Texte téléchargé depuis l’API Légifrance">⤓ Remplir depuis Légifrance (${esc(lex.num)})</button>` : ''}
+          <button type="button" class="sec small b-paste">📋 Remplir depuis un texte copié</button></p>
         <div class="b-pastebox" hidden><textarea rows="5" placeholder="Colle ici le texte de l’article copié sur Légifrance (ex. « L'antichrèse et le cautionnement par acte séparé … donnent lieu à la perception : 1° … 2° … 3° … »)"></textarea>
           <p><button type="button" class="small b-go">Analyser le texte</button> <span class="muted sm">Remplace les situations actuelles.</span></p></div>
         ${rows.length ? `<div class="calc"><b>Calculer</b><div class="row"><select class="c-sit">${rows.map((r, i) => `<option value="${i}">${esc(r.label || 'Situation ' + (i + 1))}</option>`).join('')}</select>
@@ -99,6 +100,11 @@ const Bareme = (() => {
         el.querySelector('.b-del').onclick = () => { rows.splice(i, 1); onDirty(); draw(); };
       });
       box.querySelector('.b-add').onclick = () => { rows.push({ label: '', mode: 'fraction', valeur: '' }); onDirty(); draw(); };
+      const bl = box.querySelector('.b-lex');
+      if (bl) bl.onclick = () => {
+        if (rows.length && !confirm(`Remplacer les situations actuelles par celles lues dans l’article ${lex.num} ?`)) return;
+        const res = parse(lex.text); if (!res.length) return; rows = res; onDirty(); draw();
+      };
       box.querySelector('.b-paste').onclick = () => { const pb = box.querySelector('.b-pastebox'); pb.hidden = !pb.hidden; if (!pb.hidden) pb.querySelector('textarea').focus(); };
       box.querySelector('.b-go').onclick = () => {
         const res = parse(box.querySelector('.b-pastebox textarea').value);

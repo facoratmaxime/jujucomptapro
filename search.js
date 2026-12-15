@@ -146,7 +146,7 @@ const Search = (() => {
         const f = await readFiche(n);
         const lignes = Object.values(f.modeles || {}).flatMap((m) => [m.libelle, ...(m.lignes || []).map((l) => l.descriptif)]).join(' · ');
         const r = score([['titre', n.name, 5], ['Article', [f.article, ...(f.articlesAutres || [])].join(' · '), 3], ['Tarif', f.tableau || (f.numero ? 'Tableau 5, n° ' + f.numero : ''), 3], ['Tarif', f.tarif, 3], ['Tarif selon la situation', Bareme.summary(f.bareme), 2], ['Base', f.base, 2], ['Formalités', f.formalites, 2],
-          ['Droits', f.droits, 2], ['Commentaires', f.commentaires, 2], ['Journal', (f.journal || []).map((e) => e.t).join(' · '), 2], ['Modèle de taxe', lignes, 2], ['Titre', f.titre, 1]]);
+          ['Droits', f.droits, 2], ['Commentaires', f.commentaires, 2], ['Journal', (f.journal || []).map((e) => e.t).join(' · '), 2], ['Texte de l’article (Légifrance)', (Lex.get(f.article) || {}).text || '', 1], ['Modèle de taxe', lignes, 2], ['Titre', f.titre, 1]]);
         if (r) hits.push({ type: isSection ? 'rubrique' : 'dossier', node: n, ...loc, ...r });
       } else {
         if (n.name === ficheFile || n.name === notesFile) continue;
