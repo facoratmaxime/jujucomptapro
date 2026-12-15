@@ -357,7 +357,7 @@ async function viewData() {
         : `<button id="conn">Se connecter à Google Drive</button>`}</div>
       ${s.connected ? '' : '<p class="muted">Google te proposera de choisir le compte : tu peux en ajouter un autre que celui du navigateur (« Utiliser un autre compte »).</p>'}
       <details style="margin-top:12px"><summary class="muted">Réglage technique : identifiant client Google</summary>
-        <p class="muted">À renseigner une seule fois si l’application ne le connaît pas déjà (voir README).</p>
+        <p class="muted">Inutile en temps normal : l’application le connaît déjà. Laisse vide pour utiliser celui par défaut.</p>
         <div class="row"><input type="text" id="cid" class="grow" placeholder="xxxxxxxx.apps.googleusercontent.com" value="${esc(localStorage.getItem('jcp.clientId') || '')}"><button class="sec" id="cidSave">Enregistrer</button></div>
       </details></div>
     <div class="card"><h3>Importer un dossier existant</h3>
@@ -368,7 +368,11 @@ async function viewData() {
   if ($('#conn')) $('#conn').onclick = () => connectGoogle(!Drive.state.connected);
   if ($('#syncNow')) $('#syncNow').onclick = () => Drive.sync();
   if ($('#disc')) $('#disc').onclick = async () => { if (confirm('Déconnecter Google Drive ? Tes données restent sur cet appareil.')) { await Drive.disconnect(); viewData(); } };
-  $('#cidSave').onclick = () => { Drive.setClientId($('#cid').value); toast('Identifiant enregistré ✓'); };
+  $('#cidSave').onclick = () => {
+    const raw = $('#cid').value.trim(), id = Drive.setClientId(raw);
+    $('#cid').value = localStorage.getItem('jcp.clientId') || '';
+    toast(raw && !id ? 'Identifiant non valide : il doit finir par .apps.googleusercontent.com' : id ? 'Identifiant enregistré ✓' : 'Identifiant par défaut de l’application ✓', 4000);
+  };
   $('#impDir').onchange = (e) => importTree([...e.target.files]);
 }
 async function importTree(files) {

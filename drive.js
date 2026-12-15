@@ -18,7 +18,9 @@ const Drive = (() => {
   class DriveError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
 
   /* ---------- sign-in ---------- */
-  const clientId = () => localStorage.getItem('jcp.clientId') || window.GOOGLE_CLIENT_ID || '';
+  // keep only the "xxxx.apps.googleusercontent.com" part of whatever was typed or pasted
+  const cleanId = (v) => (String(v || '').match(/[\w-]+\.apps\.googleusercontent\.com/) || [''])[0];
+  const clientId = () => cleanId(localStorage.getItem('jcp.clientId')) || cleanId(window.GOOGLE_CLIENT_ID);
   let token = null, exp = 0;
   try { const s = JSON.parse(sessionStorage.getItem('jcp.token') || 'null'); if (s && s.exp > Date.now()) ({ token, exp } = s); } catch { /* ignore */ }
   const hasToken = () => !!token && Date.now() < exp;
@@ -353,7 +355,11 @@ const Drive = (() => {
 
   return {
     init, connect, disconnect, sync, state, hasToken, clientId,
-    setClientId: (v) => (v ? localStorage.setItem('jcp.clientId', v.trim()) : localStorage.removeItem('jcp.clientId')),
+    setClientId: (v) => {
+      const id = cleanId(v);
+      if (id && id !== cleanId(window.GOOGLE_CLIENT_ID)) localStorage.setItem('jcp.clientId', id); else localStorage.removeItem('jcp.clientId');
+      return id;
+    },
     on: (f) => { listeners.add(f); f(state); },
     onRemoteChange: (f) => remoteListeners.add(f),
     _test: { syncOnce },
