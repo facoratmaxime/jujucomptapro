@@ -117,5 +117,41 @@ const Taxe = (() => {
       ${m.ecarts.length ? `<p class="warn">⚠ Écart entre les lignes lues et les totaux du PDF (${m.ecarts.map((c) => LABELS[c]).join(', ')}) : vérifie le détail.</p>` : '<p class="muted">✓ Totaux vérifiés avec ceux du PDF.</p>'}`;
   }
 
-  return { parse, toFiche, html, eur };
+  /* Legal article references in a text, e.g. "C. com., art. A. 444-118".
+   * Returns the main one (tariff article A. 444-… first seen, else the most cited) and a few others. */
+  const CODES = [[/^(C\.\s?com\.|Code de commerce)/i, 'C. com.'], [/^(C\.\s?G\.\s?I\.|CGI|Code g[ée]n[ée]ral des imp[ôo]ts)/i, 'CGI'],
+    [/^(C\.\s?civ\.|Code civil)/i, 'C. civ.'], [/^(C\.\s?trav\.|Code du travail)/i, 'C. trav.'], [/^(CSS|C\.\s?s[ée]c\.\s?soc\.|Code de la s[ée]curit[ée] sociale)/i, 'CSS']];
+  const codeOf = (s) => { for (const [re, c] of CODES) if (re.test(s.trim())) return c; return null; };
+  function articles(text) {
+    const t = String(text || '').replace(/\s+/g, ' ');
+    const re = /\b([ALRD])\s?\.?\s?(\d{1,4})\s?[-‑–]\s?(\d{1,4}(?:\s?[-‑–]\s?\d{1,3})?)\b/g;
+    const found = new Map(); let m;
+    while ((m = re.exec(t))) {
+      const before = t.slice(Math.max(0, m.index - 40), m.index), after = t.slice(re.lastIndex, re.lastIndex + 40);
+      if (!/art(icle)?s?\.?\s*$/i.test(before) && m[2] !== '444') continue; // without "art." keep only tariff articles
+      const cb = before.match(/(C\.\s?com\.|C\.\s?G\.\s?I\.|CGI|C\.\s?civ\.|C\.\s?trav\.|CSS|Code [^,.;]{3,30})\s*,?\s*art(icle)?s?\.?\s*$/i);
+      const ca = after.match(/^\s*(?:du|de la|,)?\s*(C\.\s?com\.|C\.\s?G\.\s?I\.|CGI|C\.\s?civ\.|C\.\s?trav\.|CSS|Code [a-zéèêûô ]{3,30})/i);
+      let code = (cb && codeOf(cb[1])) || (ca && codeOf(ca[1])) || (m[2] === '444' ? 'C. com.' : null);
+      const ref = `${code ? code + ', ' : ''}art. ${m[1]}. ${m[2]}-${m[3].replace(/\s/g, '').replace(/[‑–]/g, '-')}`;
+      const e = found.get(ref) || { ref, n: 0, first: m.index, tarif: m[2] === '444' ? (m[1] === 'A' ? 2 : 1) : 0 };
+      e.n++; found.set(ref, e);
+    }
+    // plain-number articles (art. 683 du CGI, art. 1394 du Code civil): only with a code next to them
+    const re2 = /(?:(C\.\s?com\.|C\.\s?G\.\s?I\.|CGI|C\.\s?civ\.|C\.\s?trav\.|Code [^,.;]{3,30})\s*,\s*)?\bart(?:icle)?s?\.?\s*(\d{1,4}(?:\s?(?:bis|ter|quater|quinquies|[A-Z]{1,2}))?)\b(?!\s?[-‑–]\s?\d)(?:\s*(?:du|de la|,)\s*(C\.\s?com\.|C\.\s?G\.\s?I\.|CGI|C\.\s?civ\.|C\.\s?trav\.|[Cc]ode [a-zéèêûô ]{3,30}))?/g;
+    while ((m = re2.exec(t))) {
+      const code = (m[1] && codeOf(m[1])) || (m[3] && codeOf(m[3]));
+      if (!code) continue;
+      const ref = `${code}, art. ${m[2].replace(/\s+/g, ' ')}`;
+      const e = found.get(ref) || { ref, n: 0, first: m.index, tarif: 0 };
+      e.n++; found.set(ref, e);
+    }
+    const list = [...found.values()];
+    if (!list.length) return { principal: '', autres: [] };
+    const early = list.filter((e) => e.tarif === 2 && e.first < 1500).sort((a, b) => a.first - b.first)[0];
+    const ranked = list.sort((a, b) => (b.tarif - a.tarif) || (b.n - a.n) || (a.first - b.first));
+    const principal = (early || ranked[0]).ref;
+    return { principal, autres: ranked.map((e) => e.ref).filter((r) => r !== principal).slice(0, 5) };
+  }
+
+  return { parse, toFiche, html, eur, articles };
 })();

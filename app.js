@@ -112,6 +112,7 @@ async function boot() {
   let gsT = null;
   $('#gs').oninput = () => { clearTimeout(gsT); gsT = setTimeout(() => { const q = $('#gs').value.trim(); if (q.length > 1) { if (leave()) viewSearch(q); } }, 350); };
   $('#gsForm').onsubmit = (e) => { e.preventDefault(); clearTimeout(gsT); const q = $('#gs').value.trim(); if (q && leave()) viewSearch(q); $('#gs').blur(); };
+  Search.onIndex((i) => { if (!i.total && !i.running) { clearTimeout(fillArticles.t); fillArticles.t = setTimeout(fillArticles, 800); } });
   Search.onIndex((i) => { const el = $('#idxInfo'); if (el) el.textContent = i.total ? `Indexation du texte des PDF : ${i.done}/${i.total}…` : ''; });
   if (!Drive.state.connected && !(await kvGet('welcomeDone'))) viewData();
   else show(SECTIONS[0]);
@@ -199,7 +200,7 @@ async function viewMulti(sec, dir) {
   const draw = () => {
     const q = $('#q').value.trim().toLowerCase();
     const f = items.filter((i) => !q || i.name.toLowerCase().includes(q) || JSON.stringify(i.fiche).toLowerCase().includes(q));
-    $('#lst').innerHTML = f.map((i) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span>${i.fiche.commentaires || i.fiche.tarif ? '<span class="tag">● renseigné</span>' : ''}</button>`).join('') || '<p class="muted">Aucun résultat.</p>';
+    $('#lst').innerHTML = f.map((i) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span><span class="art">${esc(i.fiche.article || '')}</span>${i.fiche.commentaires || i.fiche.tarif ? '<span class="tag">● renseigné</span>' : ''}</button>`).join('') || '<p class="muted">Aucun résultat.</p>';
     $('#lst').querySelectorAll('.item').forEach((b) => (b.onclick = () => { const i = items[+b.dataset.k]; viewFolder(i.handle, { title: i.name, sec, back: () => viewMulti(sec, dir) }); }));
   };
   $('#q').oninput = draw; draw();
@@ -235,8 +236,9 @@ async function importPdfs(sec, dir, files) {
     toast(`Lecture des PDF… ${i + 1}/${files.length}`, 0);
     const f0 = files[i]; let f = null, r = null;
     try { f = await memCopy(f0); } catch (e) { console.warn(e); }
-    if (f && sec.cat) { try { r = extract(await pdfText(f), sec.cat); } catch (e) { console.warn(e); } }
-    rows.push({ file: f || f0, nom: safeName(r ? r.titre : f0.name.replace(/\.pdf$/i, '')), titre: r?.titre || '', numero: r?.numero || '', ok: !!r || !sec.cat, err: !f, use: !!f });
+    let article = '';
+    if (f) { try { const tx = await pdfText(f); if (sec.cat) r = extract(tx, sec.cat); article = Taxe.articles(tx.join(' ')).principal; } catch (e) { console.warn(e); } }
+    rows.push({ file: f || f0, nom: safeName(r ? r.titre : f0.name.replace(/\.pdf$/i, '')), titre: r?.titre || '', numero: r?.numero || '', article, ok: !!r || !sec.cat, err: !f, use: !!f });
   }
   $('#toast').hidden = true;
   const dlg = $('#dlg');
@@ -259,7 +261,9 @@ async function importPdfs(sec, dir, files) {
       try {
         const d = await sub(dir, r.nom);
         await copyInto(d, r.file);
-        if (!(await readJSON(d, FICHE_FILE))) await writeFile(d, FICHE_FILE, JSON.stringify({ numero: r.numero, titre: r.titre || r.nom }, null, 2));
+        const old = await readJSON(d, FICHE_FILE);
+        if (!old) await writeFile(d, FICHE_FILE, JSON.stringify({ numero: r.numero, titre: r.titre || r.nom, ...(r.article ? { article: r.article, articleAuto: true } : {}) }, null, 2));
+        else if (!old.article && r.article) await writeFile(d, FICHE_FILE, JSON.stringify({ ...old, article: r.article, articleAuto: true }, null, 2));
         ok++;
       } catch (e) { console.warn(e); fails.push(r.file.name); }
     }
@@ -284,7 +288,12 @@ async function viewFolder(dir, opts) {
     <h2>${esc(title)}</h2>${fiche.numero ? `<p class="muted">Tableau 5, n° ${esc(fiche.numero)}</p>` : ''}
     <div class="card"><h3>Documents PDF</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
       <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
-    ${taxe ? `<div class="card"><h3>Fiche de taxation</h3><div class="grid2">
+    ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}</p>` : ''}
+    ${taxe ? `<div class="card"><h3>Fiche de taxation</h3>
+      <div><label>Article de loi ${fiche.articleAuto && fiche.article ? '<span class="muted">(lu automatiquement dans le PDF, modifiable)</span>' : ''}</label>
+        <input type="text" id="f_art" value="${esc(fiche.article)}" placeholder="ex. C. com., art. A. 444-118">
+        ${fiche.articlesAutres?.length ? `<p class="muted" style="margin:4px 0 0">Autres articles cités : ${fiche.articlesAutres.map(esc).join(' · ')}</p>` : ''}</div>
+      <div class="grid2">
       <div><label>Tarif à utiliser</label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>
       <div><label>Base des émoluments</label><input type="text" id="f_base" value="${esc(fiche.base)}"></div>
       <div><label>Émoluments de formalités possibles</label><input type="text" id="f_form" value="${esc(fiche.formalites)}"></div>
@@ -358,12 +367,45 @@ async function viewFolder(dir, opts) {
   if (taxe) $('#addm').onchange = async (e) => { const added = await addFiles(await sub(dir, MODELES), [...e.target.files]); readModels(added); };
   async function saveForm() {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
-    if (taxe) Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, formalites: $('#f_form').value, droits: $('#f_droits').value });
+    if (taxe) {
+      Object.assign(data, { tarif: $('#f_tarif').value, base: $('#f_base').value, formalites: $('#f_form').value, droits: $('#f_droits').value });
+      const art = $('#f_art').value.trim();
+      if (art !== (data.article || '')) { data.article = art; data.articleAuto = false; }
+    }
     await writeFile(dir, FICHE_FILE, JSON.stringify(data, null, 2));
     await writeFile(dir, NOTES_FILE, `# ${title}\n\n${data.commentaires}\n`);
     formDirty = false; $('#saved').textContent = 'Enregistré ✓';
   }
   $('#save').onclick = saveForm;
+}
+
+/* ---------- legal articles read from the PDFs of each folder (background) ---------- */
+async function fillArticles() {
+  if (fillArticles.running) return;
+  fillArticles.running = true;
+  let n = 0;
+  try {
+    for (const sec of SECTIONS.filter((s) => s.type === 'multi')) {
+      const sd = await sub(compta, sec.nom);
+      for (const d of (await entries(sd)).filter((x) => x.kind === 'directory')) {
+        const pdfs = (await entries(d)).filter((x) => x.kind === 'file' && /\.pdf$/i.test(x.name));
+        if (!pdfs.length) continue;
+        const stampA = pdfs.map((p) => p.id + ':' + (p.md5 || p.rev || 0)).join('|');
+        if ((await kvGet('art:' + d.id)) === stampA) continue;
+        const f = (await readJSON(d, FICHE_FILE)) || {};
+        if (f.article && f.articleAuto === false) { await kvSet('art:' + d.id, stampA); continue; } // typed by hand: keep
+        let text = '', missing = false;
+        for (const p of pdfs) { const t = await Search.textOf(p); if (t == null) missing = true; else text += ' ' + t; }
+        if (missing) continue; // not indexed yet
+        const a = Taxe.articles(text);
+        if (a.principal && (a.principal !== f.article || JSON.stringify(a.autres) !== JSON.stringify(f.articlesAutres || []))) {
+          await writeFile(d, FICHE_FILE, JSON.stringify({ ...f, article: a.principal, articleAuto: true, articlesAutres: a.autres }, null, 2)); n++;
+        }
+        await kvSet('art:' + d.id, stampA);
+      }
+    }
+  } finally { fillArticles.running = false; }
+  if (n) { toast(`Article de loi trouvé pour ${n} dossier(s) ✓`, 3500); if (rerender && !formDirty && current !== 'paie') rerender(); }
 }
 
 /* ---------- global search ---------- */
