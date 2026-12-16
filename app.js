@@ -774,7 +774,7 @@ function eventTime(e) {
 }
 async function agendaCard(box, N) {
   if (!Drive.agendaOn()) {
-    box.innerHTML = `<h3>Agenda</h3><p class="muted">Affiche ici tes prochains rendez-vous Google Agenda et permet d’en ajouter (même compte Google que Drive).</p>
+    box.innerHTML = `<h3>Agenda</h3><p class="muted">Affiche tes prochains rendez-vous Google Agenda. Ceux que tu ajoutes ici vont dans un agenda « Not’axe » créé pour l’occasion, à côté de ton agenda principal (même compte Google que Drive).</p>
       <p><button id="agOn" ${Drive.state.connected ? '' : 'disabled'}>Autoriser l’accès à l’agenda</button></p>${Drive.state.connected ? '' : '<p class="muted sm">Connecte d’abord Google Drive.</p>'}`;
     const b = box.querySelector('#agOn'); if (b) b.onclick = () => agendaAuth(box, N);
     return;
@@ -787,27 +787,47 @@ async function agendaCard(box, N) {
     ${r.error ? `<p class="warnbox">${esc(r.error)}</p>` : ''}
     ${r.needAuth ? `<p class="muted sm">${r.needAuth === 'session' ? 'Session Google expirée.' : 'L’accès à l’agenda doit être autorisé.'} <button class="sec small" id="agAuth">${r.needAuth === 'session' ? 'Se reconnecter' : 'Autoriser'}</button></p>` : ''}
     ${r.offline ? '<p class="muted sm">Hors ligne : derniers rendez-vous connus.</p>' : ''}
-    <div class="list">${items.map((e) => `<a class="item hm ev ${new Date(e.journee ? e.debut + 'T00:00:00' : e.debut).toDateString() === today ? 'evtoday' : ''}" ${e.lien ? `href="${esc(e.lien)}" target="_blank" rel="noopener"` : ''}>
-      <span class="t">${esc(e.titre)}${e.lieu ? `<br><span class="muted sm">📍 ${esc(e.lieu)}</span>` : ''}</span><span class="muted sm">${eventTime(e)}</span></a>`).join('')
+    <div class="list">${items.map((e) => `<div class="item hm ev ${new Date(e.journee ? e.debut + 'T00:00:00' : e.debut).toDateString() === today ? 'evtoday' : ''}" data-ev="${esc(e.id)}">
+      <span class="t">${e.lien ? `<a href="${esc(e.lien)}" target="_blank" rel="noopener" title="Ouvrir dans Google Agenda">${esc(e.titre)}</a>` : esc(e.titre)}${e.recurrent ? ' <span class="muted sm" title="Rendez-vous périodique">↻</span>' : ''}${e.cal === 'notaxe' ? ' <span class="evtag">Not’axe</span>' : ''}${e.lieu ? `<br><span class="muted sm">📍 ${esc(e.lieu)}</span>` : ''}</span>
+      <span class="muted sm">${eventTime(e)}</span>${r.needAuth || r.offline || e.cal !== 'notaxe' ? '' : `<span class="evact"><button class="ghost evEd" title="Modifier">✎</button><button class="ghost evDel" title="Supprimer">🗑</button></span>`}</div>`).join('')
       || (r.list ? '<p class="muted">Aucun rendez-vous dans les 14 prochains jours.</p>' : '')}</div>
     ${r.date ? `<p class="muted sm">Mis à jour ${when(r.date)} · <button class="linkbtn" id="agOff">ne plus afficher</button></p>` : ''}`;
   const a = box.querySelector('#agAuth'); if (a) a.onclick = () => agendaAuth(box, N);
   const o = box.querySelector('#agOff'); if (o) o.onclick = () => { Drive.disableAgenda(); agendaCard(box, N); };
   const add = box.querySelector('#agAdd');
   if (add) add.onclick = () => { add.hidden = true; eventForm(box.querySelector('#agForm'), {}, () => agendaCard(box, N)); };
+  box.querySelectorAll('[data-ev]').forEach((row) => {
+    const e = items.find((x) => x.id === row.dataset.ev); if (!e) return;
+    const ed = row.querySelector('.evEd'), del = row.querySelector('.evDel');
+    if (ed) ed.onclick = () => {
+      const t = (x) => new Date(x).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', hour12: false });
+      const lastDay = e.journee ? new Date(new Date(e.fin + 'T12:00:00Z').getTime() - 86400000).toISOString().slice(0, 10) : '';
+      const pre = e.journee ? { date: e.debut, dateFin: lastDay, journee: true }
+        : { date: new Date(e.debut).toLocaleDateString('sv-SE'), debut: t(e.debut), fin: t(e.fin) };
+      if (add) add.hidden = true;
+      const f = box.querySelector('#agForm'); f.scrollIntoView({ block: 'nearest' });
+      eventForm(f, { ...e, ...pre }, () => agendaCard(box, N));
+    };
+    if (del) del.onclick = async () => {
+      if (!confirm(`Supprimer « ${e.titre} » (${eventTime(e)}) de Google Agenda ?${e.recurrent ? '\nSeule cette occurrence sera supprimée.' : ''}\nLe rendez-vous ira dans la corbeille de Google Agenda (récupérable 30 jours).`)) return;
+      try { await Drive.deleteEvent(e.id); toast('Rendez-vous supprimé ✓'); } catch (err) { toast(err.message, 6000); }
+      agendaCard(box, N);
+    };
+  });
 }
 // form to add an appointment; prefill: { titre, description }; done(): called after a successful add
 function eventForm(box, prefill = {}, done) {
   const d = new Date(), pad = (n) => String(n).padStart(2, '0');
-  const h = Math.min(d.getHours() + 1, 22), today = Tasks.todayStr();
+  const h = Math.min(d.getHours() + 1, 22), today = Tasks.todayStr(), id = prefill.id;
   box.innerHTML = `<div class="evform">
     <input type="text" class="ev-t" placeholder="Objet du rendez-vous (ex. : signature vente Martin)" value="${esc(prefill.titre || '')}">
-    <div class="evrow"><label>Le <input type="date" class="ev-d" value="${today}"></label>
-      <label class="ev-hours">de <input type="time" class="ev-h1" value="${pad(h)}:00"> à <input type="time" class="ev-h2" value="${pad(h + 1)}:00"></label>
-      <label class="ev-allday"><input type="checkbox" class="ev-j"> Toute la journée</label></div>
+    <div class="evrow"><label>Le <input type="date" class="ev-d" value="${prefill.date || today}"></label>
+      <label class="ev-hours" ${prefill.journee ? 'style="display:none"' : ''}>de <input type="time" class="ev-h1" value="${prefill.debut || pad(h) + ':00'}"> à <input type="time" class="ev-h2" value="${prefill.fin || pad(h + 1) + ':00'}"></label>
+      <label class="ev-allday"><input type="checkbox" class="ev-j" ${prefill.journee ? 'checked' : ''}> Toute la journée</label></div>
+    ${prefill.recurrent ? '<p class="muted sm">Rendez-vous périodique : seule cette occurrence sera modifiée.</p>' : ''}
     <input type="text" class="ev-l" placeholder="Lieu (facultatif)" value="${esc(prefill.lieu || '')}">
     <textarea class="ev-n" rows="2" placeholder="Note (facultatif)">${esc(prefill.description || '')}</textarea>
-    <div class="evrow"><button class="ev-ok">Ajouter à Google Agenda</button><button class="sec ev-cancel">Annuler</button></div></div>`;
+    <div class="evrow"><button class="ev-ok">${id ? 'Enregistrer' : 'Ajouter à l’agenda Not’axe'}</button><button class="sec ev-cancel">Annuler</button></div></div>`;
   const q = (c) => box.querySelector(c);
   q('.ev-j').onchange = (e) => { q('.ev-hours').style.display = e.target.checked ? 'none' : ''; };
   q('.ev-h1').onchange = () => { // keep the same length when the start time moves
@@ -817,12 +837,12 @@ function eventForm(box, prefill = {}, done) {
   q('.ev-cancel').onclick = () => done(false);
   q('.ev-t').focus();
   q('.ev-ok').onclick = async () => {
-    const ev = { titre: q('.ev-t').value.trim(), date: q('.ev-d').value, journee: q('.ev-j').checked, debut: q('.ev-h1').value, fin: q('.ev-h2').value, lieu: q('.ev-l').value.trim(), description: q('.ev-n').value.trim() };
+    const ev = { id, dateFin: prefill.journee && q('.ev-j').checked && q('.ev-d').value === prefill.date ? prefill.dateFin : '', titre: q('.ev-t').value.trim(), date: q('.ev-d').value, journee: q('.ev-j').checked, debut: q('.ev-h1').value, fin: q('.ev-h2').value, lieu: q('.ev-l').value.trim(), description: q('.ev-n').value.trim() };
     if (!ev.titre) return q('.ev-t').focus();
     if (!ev.date) return q('.ev-d').focus();
     if (!ev.journee && (!ev.debut || !ev.fin || ev.fin <= ev.debut)) { toast('L’heure de fin doit être après l’heure de début.'); return q('.ev-h2').focus(); }
     q('.ev-ok').disabled = true;
-    try { await Drive.addEvent(ev); toast('Rendez-vous ajouté à Google Agenda ✓'); done(true); }
+    try { await Drive.addEvent(ev); toast(id ? 'Rendez-vous modifié ✓' : 'Rendez-vous ajouté à l’agenda Not’axe ✓'); done(true); }
     catch (e) { toast(e.message, 6000); q('.ev-ok').disabled = false; }
   };
 }

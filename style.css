@@ -175,3 +175,6 @@ select.st-a_completer{background:#f9fafb;color:#667085;border-color:#d0d5dd}sele
 .evform{display:flex;flex-direction:column;gap:6px;padding:8px;margin:0 0 10px;background:var(--tint3);border:1px solid var(--line);border-radius:10px}
 .evrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.evrow label{display:flex;gap:6px;align-items:center}
 .evform input[type=time],.evform input[type=date]{width:auto}
+.ev .t a{color:inherit;text-decoration:none}.ev .t a:hover{text-decoration:underline}
+.ev .evact{display:flex;gap:2px;margin-left:6px}.ev .evact .ghost{padding:2px 6px}
+.evtag{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:999px;background:var(--tint2);color:var(--brand-ink);vertical-align:1px}
