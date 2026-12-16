@@ -1,5 +1,6 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.14', d: '2026-12-16', items: ['Mobile : le menu défile jusqu’en bas (Contrôler une taxe, Tickets, Fiche de paie, Google Drive…).'] },
   { v: '3.13', d: '2026-12-16', items: [
     'Formalités : quand un nouveau PDF (nouvelle version du commentaire) est ajouté ou remplace l’ancien, la base des émoluments reprend son montant, même si elle avait été saisie à la main. L’ancienne valeur s’affiche sous la case avec « Rétablir » et « OK ».',
   ] },
