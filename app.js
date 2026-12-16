@@ -357,9 +357,9 @@ async function viewFolder(dir, opts) {
       ${sec.tarif === false ? '' : `<div class="bareme"><label>Tarif à utiliser selon la situation</label><div id="bm"></div></div>`}
       <div class="grid2">
       ${sec.tarif === false || !fiche.tarif ? '' : `<div class="span2"><label>Libellé du tarif <span class="muted">(repris d’un modèle de taxe)</span></label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>`}
-      <div class="${sec.tarif === false ? 'span2' : ''}"><label>Base des émoluments ${baseArt ? `<button type="button" class="linkbtn" id="baseArt" title="${esc(baseArt)}">↺ ${fiche.basePerception ? 'base de perception du PDF' : 'montant de l’article' + (artNum ? ' ' + esc(artNum) : '')}</button>` : ''}</label>
-        <input type="text" id="f_base" value="${esc(fiche.base || baseArt)}">${fiche.basePerception && fiche.baseAuto && fiche.base === fiche.basePerception ? '<p class="muted sm" style="margin:4px 0 0">Repris de la « Base de perception » du PDF.</p>'
-          : !fiche.base && baseArt ? `<p class="muted sm" style="margin:4px 0 0">${fiche.basePerception ? 'Repris de la « Base de perception » du PDF' : `Repris du tableau de l’article${artNum ? ' ' + esc(artNum) : ''}${Lex.get(fiche.article) && !(fiche.bareme?.situations || []).length ? ' (Légifrance)' : ''}`} : enregistre la fiche pour le garder.</p>` : ''}</div>
+      <div class="${sec.tarif === false ? 'span2' : ''}"><label>Base des émoluments ${baseArt ? `<button type="button" class="linkbtn" id="baseArt" title="${esc(baseArt)}">↺ ${fiche.basePerception ? 'montant du PDF' : 'montant de l’article' + (artNum ? ' ' + esc(artNum) : '')}</button>` : ''}</label>
+        <input type="text" id="f_base" value="${esc(fiche.base || baseArt)}">${fiche.basePerception && fiche.baseAuto && fiche.base === fiche.basePerception ? '<p class="muted sm" style="margin:4px 0 0">Repris du PDF (« Base de perception » ou « Tarification »).</p>'
+          : !fiche.base && baseArt ? `<p class="muted sm" style="margin:4px 0 0">${fiche.basePerception ? 'Repris du PDF (« Base de perception » ou « Tarification »)' : `Repris du tableau de l’article${artNum ? ' ' + esc(artNum) : ''}${Lex.get(fiche.article) && !(fiche.bareme?.situations || []).length ? ' (Légifrance)' : ''}`} : enregistre la fiche pour le garder.</p>` : ''}</div>
       ${sec.droits === false ? '' : `<div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div>`}</div>
       ${sec.listeFormalites === false ? `<div class="fblock"><label>Actes liés <span class="muted">(actes dont la liste de formalités contient celle-ci)</span></label><div id="actlies"><p class="muted">Recherche…</p></div></div>`
         : '<div class="fblock"><label>Émoluments de formalités possibles</label><div id="fm"></div></div>'}</div>
@@ -574,7 +574,7 @@ async function fillArticles() {
         const pdfs = (await entries(d)).filter((x) => x.kind === 'file' && /\.pdf$/i.test(x.name));
         if (!pdfs.length) continue;
         const stampA = pdfs.map((p) => p.id + ':' + (p.md5 || p.rev || 0)).join('|');
-        if ((await kvGet('ref5:' + d.id)) === stampA) continue;
+        if ((await kvGet('ref6:' + d.id)) === stampA) continue;
         const f = (await readJSON(d, FICHE_FILE)) || {};
         let text = '', missing = false;
         for (const p of pdfs) { const t = await Search.textOf(p); if (t == null) missing = true; else text += ' ' + t; }
@@ -598,7 +598,7 @@ async function fillArticles() {
           if (fromPdf && (f.base || '') !== per) Object.assign(upd, { base: per, baseAuto: true });
         }
         if (Object.keys(upd).length) { await writeFile(d, FICHE_FILE, JSON.stringify({ ...f, ...upd }, null, 2)); n++; }
-        await kvSet('ref5:' + d.id, stampA);
+        await kvSet('ref6:' + d.id, stampA);
       }
     }
   } finally { fillArticles.running = false; }

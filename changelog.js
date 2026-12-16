@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.11', d: '2026-12-16', items: [
+    'Formalités : quand le PDF n’a pas de paragraphe « Base de perception », la base des émoluments reprend le montant de la « Tarification » (ex. 0,19 € pour l’archivage numérisé des actes). Toutes les fiches sont relues automatiquement.',
+  ] },
   { v: '3.10', d: '2026-12-16', items: [
     'Formalités : lecture de la « Base de perception » plus tolérante (montant découpé ou séparé de « euro(s) » dans le texte du PDF). Les fiches sont relues automatiquement.',
   ] },

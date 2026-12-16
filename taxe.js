@@ -182,20 +182,25 @@ const Taxe = (() => {
   }
   /* "Base de perception" of a formality: the amount given in that paragraph; when the PDF puts the bold amount
      elsewhere in the text ("L'émolument fixe de couvre…"), the fixed amount of the "Tarification" block */
+  /* Base of a formality's fees, read in the commentary PDF:
+     1. the amount of the "Base de perception" paragraph;
+     2. otherwise the fixed amount given under "Tarification" (ex. "Archivage numérisé des actes 0,19 euro(s)"),
+        also when the PDF puts the bold amount of the paragraph elsewhere in the text;
+     3. otherwise a short wording of the paragraph ("le prix", "la valeur du bien"). */
   function basePerception(text) {
     const t = String(text || '').replace(/\s+/g, ' ');
+    const first = (zone, re = AMOUNT) => { re.lastIndex = 0; const x = re.exec(zone); return x ? amountOf(x[1]) : ''; };
     const m = t.match(/Base\s+de\s+perception\s*[:.–-]?\s*(.{1,400})/i);
-    if (!m) return '';
-    const sect = m[1].split(/\s§\s*\d|\sExceptions?\b/)[0];
-    const head = sect.slice(0, 160);
-    AMOUNT.lastIndex = 0; const a = AMOUNT.exec(head);
-    if (a) return amountOf(a[1]);
-    if (/[ée]molument\s+fixe|montant\s+fixe|forfait/i.test(sect)) {
-      const tarif = t.match(/Tarification\b(.{0,600})/i);
-      for (const zone of [tarif ? tarif[1] : '', t]) { AMOUNT.lastIndex = 0; const x = AMOUNT.exec(zone); if (x) return amountOf(x[1]); }
-      if (tarif) { DECIMAL.lastIndex = 0; const x = DECIMAL.exec(tarif[1].replace(/\b(?:19|20)\d{2}\b/g, ' ')); if (x) return amountOf(x[1]); }
+    const sect = m ? m[1].split(/\s§\s*\d|\sExceptions?\b/)[0] : '';
+    if (sect) { const a = first(sect.slice(0, 160)); if (a) return a; }
+    // "Tarification (A. 28 févr. 2020) : … 11, 24 euro(s) § 1 …"
+    const tm = t.match(/Tarification\b(.{0,500})/i);
+    if (tm) {
+      const zone = tm[1].split(/\s§\s*\d/)[0];
+      const a = first(zone) || first(zone.replace(/\b(?:19|20)\d{2}\b/g, ' '), DECIMAL);
+      if (a) return a;
     }
-    // a short wording ("le prix", "la valeur du bien"), never a whole sentence
+    if (!sect) return '';
     const short = sect.split(/[.;]\s|\s[–-]\s/)[0].trim();
     return short.length <= 60 && !/\b(?:couvre|peut|doit|est|sont)\b/i.test(short) ? short : '';
   }
