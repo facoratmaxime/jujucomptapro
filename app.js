@@ -358,7 +358,8 @@ async function viewFolder(dir, opts) {
       <div class="grid2">
       ${sec.tarif === false || !fiche.tarif ? '' : `<div class="span2"><label>Libellé du tarif <span class="muted">(repris d’un modèle de taxe)</span></label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>`}
       <div class="${sec.tarif === false ? 'span2' : ''}"><label>Base des émoluments ${baseArt ? `<button type="button" class="linkbtn" id="baseArt" title="${esc(baseArt)}">↺ ${fiche.basePerception ? 'montant du PDF' : 'montant de l’article' + (artNum ? ' ' + esc(artNum) : '')}</button>` : ''}</label>
-        <input type="text" id="f_base" value="${esc(fiche.base || baseArt)}">${fiche.basePerception && fiche.baseAuto && fiche.base === fiche.basePerception ? '<p class="muted sm" style="margin:4px 0 0">Repris du PDF (« Base de perception » ou « Tarification »).</p>'
+        <input type="text" id="f_base" value="${esc(fiche.base || baseArt)}">${fiche.baseAncienne && fiche.base === fiche.basePerception
+          ? `<p class="baseold sm">↻ Mis à jour depuis le nouveau PDF le ${new Date(fiche.baseAncienne.d).toLocaleDateString('fr-FR')} (avant : <b>${esc(fiche.baseAncienne.v)}</b>). <button type="button" class="linkbtn" id="baseOld">Rétablir</button> <button type="button" class="linkbtn" id="baseOk">OK</button></p>` : ''}${fiche.basePerception && fiche.baseAuto && fiche.base === fiche.basePerception ? '<p class="muted sm" style="margin:4px 0 0">Repris du PDF (« Base de perception » ou « Tarification »).</p>'
           : !fiche.base && baseArt ? `<p class="muted sm" style="margin:4px 0 0">${fiche.basePerception ? 'Repris du PDF (« Base de perception » ou « Tarification »)' : `Repris du tableau de l’article${artNum ? ' ' + esc(artNum) : ''}${Lex.get(fiche.article) && !(fiche.bareme?.situations || []).length ? ' (Légifrance)' : ''}`} : enregistre la fiche pour le garder.</p>` : ''}</div>
       ${sec.droits === false ? '' : `<div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div>`}</div>
       ${sec.listeFormalites === false ? `<div class="fblock"><label>Actes liés <span class="muted">(actes dont la liste de formalités contient celle-ci)</span></label><div id="actlies"><p class="muted">Recherche…</p></div></div>`
@@ -499,6 +500,14 @@ async function viewFolder(dir, opts) {
   const readArts = () => ({ list: [...M.querySelectorAll('.artIn')].map((el) => el.value.trim()),
     princ: +(M.querySelector('input[name=artP]:checked')?.value || 0) });
   if ($('#baseArt')) $('#baseArt').onclick = () => { $('#f_base').value = baseArt; markDirty(); };
+  const dropOld = async (restore) => {
+    const f = (await readJSON(dir, FICHE_FILE)) || {};
+    if (restore) Object.assign(f, { base: f.baseAncienne?.v || f.base, baseAuto: false });
+    delete f.baseAncienne; await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2));
+    toast(restore ? 'Ancienne base rétablie ✓' : 'Nouvelle base confirmée ✓'); viewFolder(dir, opts);
+  };
+  if ($('#baseOld')) $('#baseOld').onclick = () => dropOld(true);
+  if ($('#baseOk')) $('#baseOk').onclick = () => dropOld(false);
   const bm = taxe && sec.tarif !== false ? Bareme.mount($('#bm'), fiche.bareme, esc, markDirty, Lex.get(fiche.article)) : null;
   M.querySelectorAll('.lexalert .lexok').forEach((b) => (b.onclick = async () => {
     const el = b.closest('.lexalert'), f = (await readJSON(dir, FICHE_FILE)) || {};
@@ -540,7 +549,7 @@ async function viewFolder(dir, opts) {
   async function saveForm() {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) {
-      if ($('#f_base').value !== (data.base || '')) { data.base = $('#f_base').value; data.baseAuto = false; }
+      if ($('#f_base').value !== (data.base || '')) { data.base = $('#f_base').value; data.baseAuto = false; delete data.baseAncienne; }
       if ($('#f_tarif')) data.tarif = $('#f_tarif').value;
       if ($('#f_droits')) data.droits = $('#f_droits').value;
       if (fm) { data.formalitesListe = fm.read(); data.formalites = Formalites.text(data.formalitesListe); }
@@ -593,9 +602,16 @@ async function fillArticles() {
         if (sec.tarif === false) {
           const per = Taxe.basePerception(text);
           // the base was taken from the PDF (auto, or saved as it was proposed): follow the new reading
+          // the PDFs of the folder (name + size: the same on every device); a new or replaced PDF is a new version of the tariff
+          const pdfKey = pdfs.map((p) => p.name + ':' + (p.size || 0)).sort().join('|');
+          const newPdf = !!f.pdfKey && f.pdfKey !== pdfKey;
           const fromPdf = !f.base || f.baseAuto || (f.basePerception && f.base === f.basePerception);
           if (per !== (f.basePerception || '')) Object.assign(upd, { basePerception: per });
-          if (fromPdf && (f.base || '') !== per) Object.assign(upd, { base: per, baseAuto: true });
+          if (pdfKey !== f.pdfKey) upd.pdfKey = pdfKey;
+          if (newPdf && per && f.base !== per) {
+            // new version of the PDF: its amount replaces the base, even typed by hand; the old value is kept to restore it
+            Object.assign(upd, { base: per, baseAuto: true, ...(f.base ? { baseAncienne: { v: f.base, d: Date.now() } } : {}) });
+          } else if (fromPdf && (f.base || '') !== per) Object.assign(upd, { base: per, baseAuto: true });
         }
         if (Object.keys(upd).length) { await writeFile(d, FICHE_FILE, JSON.stringify({ ...f, ...upd }, null, 2)); n++; }
         await kvSet('ref6:' + d.id, stampA);

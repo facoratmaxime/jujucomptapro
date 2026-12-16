@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.13', d: '2026-12-16', items: [
+    'Formalités : quand un nouveau PDF (nouvelle version du commentaire) est ajouté ou remplace l’ancien, la base des émoluments reprend son montant, même si elle avait été saisie à la main. L’ancienne valeur s’affiche sous la case avec « Rétablir » et « OK ».',
+  ] },
   { v: '3.12', d: '2026-12-16', items: [
     'Geste « retour » (et bouton retour) : revient à l’écran précédent au lieu de fermer l’application ; ferme d’abord le menu ; demande avant d’abandonner des modifications non enregistrées.',
     'Connexion Google : la session survit à la fermeture de l’application et se renouvelle toute seule au premier geste quand elle arrive à sa fin (une fenêtre Google s’ouvre et se ferme seule), sur le même compte.',

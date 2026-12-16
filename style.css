@@ -252,3 +252,4 @@ b.late{color:#b42318}
 .tkf .tkopen{flex:1;text-align:left;overflow-wrap:anywhere}
 .tkimg{width:100%;max-height:220px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fafafa;cursor:zoom-in}
 .tkfi{font-size:20px}
+.baseold{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:#fffaeb;border:1px solid #fedf89;color:#93370d}
