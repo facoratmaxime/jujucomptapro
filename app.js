@@ -364,7 +364,7 @@ async function viewFolder(dir, opts) {
     </div><div class="fcol">
     <div class="card"><h3>Documents</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
       <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
-    ${back ? `<div class="card tasks" id="ftodo"><h3>À faire pour ce dossier</h3>${taskForm().replace('class="tform"', 'class="tform new"')}
+    ${back ? `<div class="card tasks" id="ftodo"><h3 class="agh">À faire pour ce dossier${Drive.agendaOn() ? '<button class="sec small" id="fRdv">＋ Rendez-vous</button>' : ''}</h3><div id="fRdvForm"></div>${taskForm().replace('class="tform"', 'class="tform new"')}
       ${dtasks.filter((t) => !t.done).map((t) => taskRow(t, { dossier: true })).join('')}
       ${dtasks.some((t) => t.done) ? `<details><summary class="muted sm">${dtasks.filter((t) => t.done).length} tâche(s) faite(s)</summary>${dtasks.filter((t) => t.done).map((t) => taskRow(t, { dossier: true })).join('')}</details>` : ''}</div>` : ''}
     <div class="card"><h3>Commentaires / observations</h3><textarea id="notes" placeholder="Résumé du PDF, tes notes…">${esc(fiche.commentaires)}</textarea></div>
@@ -374,6 +374,8 @@ async function viewFolder(dir, opts) {
         <span class="grow"></span><button class="ghost jed" title="Modifier">✎</button><button class="ghost jdel" title="Supprimer">🗑</button></div><div class="jt">${esc(e.t)}</div></div>`).join('') || '<p class="muted">Aucun cas noté pour l’instant.</p>'}</div></div>` : ''}
     </div></div>`;
   if (back) $('#back').onclick = () => { if (leave()) back(); };
+  if (back && $('#fRdv')) $('#fRdv').onclick = () => { $('#fRdv').hidden = true;
+    eventForm($('#fRdvForm'), { titre: dir.name, description: `Dossier Not’axe : ${sec.nom} › ${dir.name}` }, () => { $('#fRdvForm').innerHTML = ''; $('#fRdv').hidden = false; }); };
   if (back) bindTasks($('#ftodo'), { dossier: { id: dir.id, nom: dir.name, sec: sec.id }, redraw: async () => {
     const keep = $('#notes').value, dirty = formDirty; await viewFolder(dir, opts); if (dirty) { $('#notes').value = keep; formDirty = true; $('#saved').textContent = 'Non enregistré'; } } });
   if (back) {
@@ -711,11 +713,11 @@ function taskRow(t, opts = {}) {
     <button class="ghost ted" title="Modifier">✎</button><button class="ghost tdel" title="Supprimer">🗑</button></div>`;
 }
 function taskForm(t = {}) {
-  return `<div class="tform"><input class="tf-txt" placeholder="Nouvelle tâche… (ex. : relancer le client pour l’état hypothécaire)" value="${esc(t.texte || '')}">
+  return `<div class="tform"><input type="text" class="tf-txt" placeholder="Nouvelle tâche… (ex. : relancer le client pour l’état hypothécaire)" value="${esc(t.texte || '')}">
     <input type="date" class="tf-due" value="${esc(t.due || '')}" title="Échéance">
     <select class="tf-prio" title="Priorité">${PRIOS.map(([k, l]) => `<option value="${k}" ${(t.prio || 'normale') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <button class="tf-ok">${t.id ? 'Enregistrer' : 'Ajouter'}</button>${t.id ? '<button class="sec tf-cancel">Annuler</button>' : ''}
-    ${t.id ? `<input class="tf-note" placeholder="Note (facultatif)" value="${esc(t.note || '')}">` : ''}</div>`;
+    ${t.id ? `<input type="text" class="tf-note" placeholder="Note (facultatif)" value="${esc(t.note || '')}">` : ''}</div>`;
 }
 // wires the rows and the add form inside box; redraw() is called after every change
 function bindTasks(box, { dossier = null, redraw, open } = {}) {
@@ -772,7 +774,7 @@ function eventTime(e) {
 }
 async function agendaCard(box, N) {
   if (!Drive.agendaOn()) {
-    box.innerHTML = `<h3>Agenda</h3><p class="muted">Affiche ici tes prochains rendez-vous Google Agenda (lecture seule, même compte Google que Drive).</p>
+    box.innerHTML = `<h3>Agenda</h3><p class="muted">Affiche ici tes prochains rendez-vous Google Agenda et permet d’en ajouter (même compte Google que Drive).</p>
       <p><button id="agOn" ${Drive.state.connected ? '' : 'disabled'}>Autoriser l’accès à l’agenda</button></p>${Drive.state.connected ? '' : '<p class="muted sm">Connecte d’abord Google Drive.</p>'}`;
     const b = box.querySelector('#agOn'); if (b) b.onclick = () => agendaAuth(box, N);
     return;
@@ -781,7 +783,7 @@ async function agendaCard(box, N) {
   const r = await Drive.events(14);
   const today = new Date().toDateString();
   const items = (r.list || []).filter((e) => new Date(e.fin || e.debut) >= new Date() || e.journee).slice(0, N);
-  box.innerHTML = `<h3>Agenda <span class="muted sm">14 prochains jours</span></h3>
+  box.innerHTML = `<h3 class="agh">Agenda <span class="muted sm">14 prochains jours</span>${r.needAuth ? '' : '<button class="sec small" id="agAdd">＋ Rendez-vous</button>'}</h3><div id="agForm"></div>
     ${r.error ? `<p class="warnbox">${esc(r.error)}</p>` : ''}
     ${r.needAuth ? `<p class="muted sm">${r.needAuth === 'session' ? 'Session Google expirée.' : 'L’accès à l’agenda doit être autorisé.'} <button class="sec small" id="agAuth">${r.needAuth === 'session' ? 'Se reconnecter' : 'Autoriser'}</button></p>` : ''}
     ${r.offline ? '<p class="muted sm">Hors ligne : derniers rendez-vous connus.</p>' : ''}
@@ -791,6 +793,38 @@ async function agendaCard(box, N) {
     ${r.date ? `<p class="muted sm">Mis à jour ${when(r.date)} · <button class="linkbtn" id="agOff">ne plus afficher</button></p>` : ''}`;
   const a = box.querySelector('#agAuth'); if (a) a.onclick = () => agendaAuth(box, N);
   const o = box.querySelector('#agOff'); if (o) o.onclick = () => { Drive.disableAgenda(); agendaCard(box, N); };
+  const add = box.querySelector('#agAdd');
+  if (add) add.onclick = () => { add.hidden = true; eventForm(box.querySelector('#agForm'), {}, () => agendaCard(box, N)); };
+}
+// form to add an appointment; prefill: { titre, description }; done(): called after a successful add
+function eventForm(box, prefill = {}, done) {
+  const d = new Date(), pad = (n) => String(n).padStart(2, '0');
+  const h = Math.min(d.getHours() + 1, 22), today = Tasks.todayStr();
+  box.innerHTML = `<div class="evform">
+    <input type="text" class="ev-t" placeholder="Objet du rendez-vous (ex. : signature vente Martin)" value="${esc(prefill.titre || '')}">
+    <div class="evrow"><label>Le <input type="date" class="ev-d" value="${today}"></label>
+      <label class="ev-hours">de <input type="time" class="ev-h1" value="${pad(h)}:00"> à <input type="time" class="ev-h2" value="${pad(h + 1)}:00"></label>
+      <label class="ev-allday"><input type="checkbox" class="ev-j"> Toute la journée</label></div>
+    <input type="text" class="ev-l" placeholder="Lieu (facultatif)" value="${esc(prefill.lieu || '')}">
+    <textarea class="ev-n" rows="2" placeholder="Note (facultatif)">${esc(prefill.description || '')}</textarea>
+    <div class="evrow"><button class="ev-ok">Ajouter à Google Agenda</button><button class="sec ev-cancel">Annuler</button></div></div>`;
+  const q = (c) => box.querySelector(c);
+  q('.ev-j').onchange = (e) => { q('.ev-hours').style.display = e.target.checked ? 'none' : ''; };
+  q('.ev-h1').onchange = () => { // keep the same length when the start time moves
+    const [a, b] = q('.ev-h1').value.split(':').map(Number); const e = Math.min(a * 60 + b + 60, 23 * 60 + 59);
+    if (q('.ev-h2').value <= q('.ev-h1').value) q('.ev-h2').value = `${pad(Math.floor(e / 60))}:${pad(e % 60)}`;
+  };
+  q('.ev-cancel').onclick = () => done(false);
+  q('.ev-t').focus();
+  q('.ev-ok').onclick = async () => {
+    const ev = { titre: q('.ev-t').value.trim(), date: q('.ev-d').value, journee: q('.ev-j').checked, debut: q('.ev-h1').value, fin: q('.ev-h2').value, lieu: q('.ev-l').value.trim(), description: q('.ev-n').value.trim() };
+    if (!ev.titre) return q('.ev-t').focus();
+    if (!ev.date) return q('.ev-d').focus();
+    if (!ev.journee && (!ev.debut || !ev.fin || ev.fin <= ev.debut)) { toast('L’heure de fin doit être après l’heure de début.'); return q('.ev-h2').focus(); }
+    q('.ev-ok').disabled = true;
+    try { await Drive.addEvent(ev); toast('Rendez-vous ajouté à Google Agenda ✓'); done(true); }
+    catch (e) { toast(e.message, 6000); q('.ev-ok').disabled = false; }
+  };
 }
 async function agendaAuth(box, N) {
   try { await Drive.enableAgenda(); toast('Agenda connecté ✓'); }

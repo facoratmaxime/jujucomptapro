@@ -12,7 +12,7 @@ const Drive = (() => {
   const UP = 'https://www.googleapis.com/upload/drive/v3';
   const FOLDER = 'application/vnd.google-apps.folder';
   const SCOPE = 'https://www.googleapis.com/auth/drive.file';
-  const CAL = 'https://www.googleapis.com/auth/calendar.readonly';
+  const CAL = 'https://www.googleapis.com/auth/calendar.events'; // read and add events
   const wantsCal = () => localStorage.getItem('jcp.agenda') === '1';
   let calGranted = false;
   const FIELDS = 'id,name,mimeType,parents,modifiedTime,md5Checksum,size,appProperties,createdTime';
@@ -365,6 +365,28 @@ const Drive = (() => {
     if (!calGranted) throw new Error('L’accès à l’agenda n’a pas été autorisé.');
   }
   function disableAgenda() { localStorage.removeItem('jcp.agenda'); calGranted = false; kvDel('agenda'); }
+  // adds an event to the main calendar; ev: { titre, lieu, description, journee, date, debut 'HH:MM', fin 'HH:MM', dateFin }
+  async function addEvent(ev) {
+    if (!wantsCal() || !calGranted) throw new Error('Autorise d’abord l’accès à l’agenda.');
+    if (!hasToken()) throw new Error('Session Google expirée : reconnecte-toi.');
+    if (!navigator.onLine) throw new Error('Hors ligne : le rendez-vous ne peut pas être ajouté maintenant.');
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
+    const body = { summary: ev.titre, location: ev.lieu || undefined, description: ev.description || undefined };
+    if (ev.journee) {
+      const end = new Date((ev.dateFin || ev.date) + 'T12:00:00Z'); end.setUTCDate(end.getUTCDate() + 1);
+      body.start = { date: ev.date }; body.end = { date: end.toISOString().slice(0, 10) };
+    } else {
+      body.start = { dateTime: `${ev.date}T${ev.debut}:00`, timeZone: tz };
+      body.end = { dateTime: `${ev.dateFin || ev.date}T${ev.fin}:00`, timeZone: tz };
+    }
+    try {
+      const r = await api('https://www.googleapis.com/calendar/v3/calendars/primary/events', { method: 'POST', json: body });
+      return await r.json();
+    } catch (e) {
+      if (e.status === 403) { calGranted = false; throw new Error(/disabled|not been used/i.test(e.message) ? 'L’API Google Calendar n’est pas activée dans le projet Google Cloud.' : 'Autorisation insuffisante : clique sur « Autoriser » dans la carte Agenda.'); }
+      throw e;
+    }
+  }
   // upcoming events of the main calendar; the last result is kept for offline use
   async function events(days = 14) {
     const cached = await kvGet('agenda');
@@ -388,7 +410,7 @@ const Drive = (() => {
   }
 
   return {
-    init, connect, disconnect, sync, state, hasToken, clientId, enableAgenda, disableAgenda, events, agendaOn: wantsCal,
+    init, connect, disconnect, sync, state, hasToken, clientId, enableAgenda, disableAgenda, events, addEvent, agendaOn: wantsCal,
     setClientId: (v) => {
       const id = cleanId(v);
       if (id && id !== cleanId(window.GOOGLE_CLIENT_ID)) localStorage.setItem('jcp.clientId', id); else localStorage.removeItem('jcp.clientId');
