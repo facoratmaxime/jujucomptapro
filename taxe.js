@@ -171,16 +171,30 @@ const Taxe = (() => {
   const tableauUrl = (ref) => { const m = String(ref).match(/Tableau\s*(\d+)\s*,\s*n\s*°?\s*(\d+)/i); return m ? 'https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=ALL&query=' + encodeURIComponent(`"${m[2]} du tableau ${m[1]}"`) + '&searchType=ALL&typePagination=DEFAULT&pageSize=10&page=1' : null; };
 
   /* "Base de perception : 15,09 €" in a formality PDF -> "15,09 €" (amount if there is one, else the short text) */
+  // amounts as written in the tariff commentaries: "11, 24 euro(s)", "1 234,56 €", "15 euros"
+  const AMOUNT = /(\d{1,3}(?:[\s  .]\d{3})*(?:\s?,\s?\d{1,2})?)\s*(?:€|euros?(?:\s?\(s\))?|EUR\b)/gi;
+  function amountOf(str) {
+    const v = parseFloat(str.replace(/[\s  ]/g, '').replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.'));
+    if (isNaN(v)) return '';
+    return v.toLocaleString('fr-FR', { minimumFractionDigits: /,\s?\d{1,2}$/.test(str) ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+  }
+  /* "Base de perception" of a formality: the amount given in that paragraph; when the PDF puts the bold amount
+     elsewhere in the text ("L'émolument fixe de couvre…"), the fixed amount of the "Tarification" block */
   function basePerception(text) {
     const t = String(text || '').replace(/\s+/g, ' ');
-    const m = t.match(/Base\s+de\s+perception\s*[:.–-]?\s*(.{1,140})/i);
+    const m = t.match(/Base\s+de\s+perception\s*[:.–-]?\s*(.{1,400})/i);
     if (!m) return '';
-    const amt = m[1].match(/^(?:[^0-9€]{0,30}?)(\d{1,3}(?:[\s\u00a0\u202f.]?\d{3})*(?:[,.]\d{1,2})?)\s*(?:€|euros?|EUR)/i);
-    if (amt) {
-      const v = parseFloat(amt[1].replace(/[\s\u00a0\u202f]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
-      if (!isNaN(v)) return v.toLocaleString('fr-FR', { minimumFractionDigits: /[,.]\d{1,2}$/.test(amt[1]) ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+    const sect = m[1].split(/\s§\s*\d|\sExceptions?\b/)[0];
+    const head = sect.slice(0, 160);
+    AMOUNT.lastIndex = 0; const a = AMOUNT.exec(head);
+    if (a) return amountOf(a[1]);
+    if (/[ée]molument\s+fixe|montant\s+fixe|forfait/i.test(sect)) {
+      const tarif = t.match(/Tarification\b(.{0,600})/i);
+      for (const zone of [tarif ? tarif[1] : '', t]) { AMOUNT.lastIndex = 0; const x = AMOUNT.exec(zone); if (x) return amountOf(x[1]); }
     }
-    return m[1].split(/[.;]\s|\s[–-]\s/)[0].trim().slice(0, 80);
+    // a short wording ("le prix", "la valeur du bien"), never a whole sentence
+    const short = sect.split(/[.;]\s|\s[–-]\s/)[0].trim();
+    return short.length <= 60 && !/\b(?:couvre|peut|doit|est|sont)\b/i.test(short) ? short : '';
   }
 
   return { parse, toFiche, html, eur, articles, tableaux, tableauUrl, basePerception };

@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.7', d: '2026-12-16', items: [
+    'Formalités : la « Base de perception » du PDF est bien reprise (ex. 11,24 € pour les actes de l’état civil), y compris quand le montant est écrit « 11, 24 euro(s) ». Les fiches déjà enregistrées sont corrigées automatiquement.',
+    'Menu réorganisé : Actes et Formalités en tête, chacun avec sa couleur, puis Textes de référence, Documents et Outils.',
+    'Badge « Acte » ou « Formalité » en haut de chaque fiche.',
+  ] },
   { v: '3.6', d: '2026-12-16', items: [
     'Accueil enrichi : rendez-vous du jour reliés à leurs dossiers, tâches de la semaine par dossier, calculette express, accès épinglés, note du moment.',
     'Suivi de la qualité : derniers contrôles de taxe (réouvrables), fiches incomplètes, articles modifiés à revoir, anomalies les plus fréquentes.',

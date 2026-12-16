@@ -136,6 +136,106 @@ const Drive = (() => {
   }
 
   /* ---------- one full sync pass. Returns true if local data changed. ---------- */
+  /* ---------- review of the changes before they are applied ---------- */
+  // files merged key by key by the app itself: never asked about
+  const AUTO = /^(?:taches|accueil|controles|agenda)(?: \(conflit[^)]*\))?\.json$/;
+  const reviewMode = () => localStorage.getItem('jcp.review') || 'entrant'; // 'entrant' | 'tout' | 'jamais'
+  let deferredUntil = 0;
+  class ReviewLater extends Error { constructor() { super('Changements à valider'); this.review = true; } }
+  /* compares Drive and the device without changing anything; returns the items to review */
+  function planChanges(remote, byId, kids, local) {
+    const L = new Map(local.map((n) => [n.id, n]));
+    const byDrive = new Map(local.filter((n) => n.driveId).map((n) => [n.driveId, n]));
+    const rootNode = L.get(ROOT_ID);
+    const lpath = (n) => { const a = []; for (let x = n; x && x.id !== ROOT_ID; x = L.get(x.parent)) a.unshift(x.name); return a.join(' › '); };
+    const rpath = (f) => { const a = []; for (let x = f; x && x.id !== rootNode.driveId; x = byId.get(x.parents?.[0])) a.unshift(normName(x.name)); return a.join(' › '); };
+    const auto = (name, parentIsRoot) => parentIsRoot && AUTO.test(name);
+    const items = [], seen = new Set([ROOT_ID]);
+    const countIn = (f) => { let c = 0; for (const k of kids.get(f.id) || []) c += 1 + countIn(k); return c; };
+    const queue = [[rootNode.driveId, rootNode]];
+    while (queue.length) {
+      const [pid, P] = queue.shift();
+      for (const f of kids.get(pid) || []) {
+        const isDir = f.mimeType === FOLDER;
+        if (!isDir && f.mimeType.startsWith('application/vnd.google-apps.')) continue;
+        const name = normName(f.name), n = byDrive.get(f.id);
+        if (!n) {
+          if (!P) continue; // inside a new folder: counted with it
+          const twin = local.find((x) => x.parent === P.id && !x.driveId && !x.deleted && x.name === name && (x.kind === 'directory') === isDir);
+          if (twin) { seen.add(twin.id); if (isDir) queue.push([f.id, twin]); continue; } // same item made on both sides: merged automatically
+          if (!auto(name, P.id === ROOT_ID)) items.push({ id: 'in:' + f.id, dir: 'in', type: 'new', kind: isDir ? 'directory' : 'file', path: rpath(f), f, count: isDir ? countIn(f) : 0 });
+          if (isDir) queue.push([f.id, null]);
+          continue;
+        }
+        seen.add(n.id);
+        if (!n.deleted && n.driveMtime !== f.modifiedTime) {
+          const contentChanged = !isDir && n.md5 !== f.md5Checksum;
+          const moved = name !== n.name || (P && n.parent !== P.id);
+          if (auto(name, P?.id === ROOT_ID)) { /* merged by the app */ }
+          else if (n.dirty && contentChanged && n.cdirty) items.push({ id: 'cf:' + n.id, dir: 'conflict', type: 'mod', kind: n.kind, path: lpath(n), n, f });
+          else if (!n.dirty && contentChanged) items.push({ id: 'in:' + f.id, dir: 'in', type: 'mod', kind: n.kind, path: lpath(n), n, f, also: moved ? rpath(f) : '' });
+          else if (!n.dirty && moved) items.push({ id: 'in:' + f.id, dir: 'in', type: 'ren', kind: n.kind, path: lpath(n), n, f, to: rpath(f) });
+        }
+        if (isDir && !n.deleted) queue.push([f.id, n]);
+      }
+    }
+    // deleted on Drive (another device): only the top-most item
+    const gone = local.filter((n) => n.id !== ROOT_ID && n.driveId && !seen.has(n.id) && !n.deleted);
+    const goneIds = new Set(gone.map((n) => n.id));
+    for (const n of gone) if (!goneIds.has(n.parent) && !auto(n.name, n.parent === ROOT_ID))
+      items.push({ id: 'in:del:' + n.id, dir: 'in', type: 'del', kind: n.kind, path: lpath(n), n, count: local.filter((x) => { for (let y = x; y; y = L.get(y.parent)) if (y.parent === n.id) return true; return false; }).length });
+    // changes made on this device
+    const conflictIds = new Set(items.filter((i) => i.dir === 'conflict').map((i) => i.n.id));
+    const isNew = (n) => !n.driveId;
+    for (const n of local) {
+      if (n.id === ROOT_ID || conflictIds.has(n.id) || auto(n.name, n.parent === ROOT_ID) || !(n.dirty || n.deleted)) continue;
+      const P = L.get(n.parent);
+      if (n.deleted) { if (!P?.deleted) items.push({ id: 'out:' + n.id, dir: 'out', type: 'del', kind: n.kind, path: lpath(n), n }); continue; }
+      if (isNew(n)) { if (P && !isNew(P) || n.parent === ROOT_ID) items.push({ id: 'out:' + n.id, dir: 'out', type: 'new', kind: n.kind, path: lpath(n), n, count: local.filter((x) => { for (let y = x; y; y = L.get(y.parent)) if (y.parent === n.id) return true; return false; }).length }); continue; }
+      const f = byId.get(n.driveId);
+      const moved = f && (normName(f.name) !== n.name || byDrive.get(f.parents?.[0])?.id !== n.parent);
+      if (n.cdirty) items.push({ id: 'out:' + n.id, dir: 'out', type: 'mod', kind: n.kind, path: lpath(n), n, f, also: moved && f ? rpath(f) : '' });
+      else if (moved) items.push({ id: 'out:' + n.id, dir: 'out', type: 'ren', kind: n.kind, path: f ? rpath(f) : lpath(n), n, f, to: lpath(n) });
+    }
+    return items;
+  }
+  /* applies the user's choices: refusing a change brings both sides back to the other version */
+  async function applyChoices(items, choice, kids) {
+    const drop = async (n) => { for (const c of await Nodes.children(n.id)) await drop(c); await Nodes.drop(n.id); };
+    const reupload = async (n) => {
+      for (const c of await Nodes.children(n.id)) await reupload(c);
+      await Nodes.update(n.id, (x) => { delete x.driveId; delete x.md5; x.dirty = true; if (x.kind === 'file') x.cdirty = true; });
+    };
+    for (const it of items) {
+      const c = choice.get(it.id) || (it.dir === 'conflict' ? 'both' : 'accept');
+      if (c === 'accept' || c === 'both') continue;
+      const { n, f } = it;
+      if (it.dir === 'conflict') {
+        if (c === 'mine') await Nodes.update(n.id, (x) => { x.driveMtime = f.modifiedTime; x.md5 = f.md5Checksum; });
+        else await Nodes.update(n.id, (x) => { x.dirty = false; x.cdirty = false; }); // theirs: downloaded below
+      } else if (it.dir === 'in') {
+        if (it.type === 'new') {
+          try { await patchMeta(f.id, { trashed: true }); } catch (e) { if (e.status !== 404) throw e; }
+          for (const [k, l] of kids) kids.set(k, l.filter((x) => x.id !== f.id));
+        } else if (it.type === 'mod') await Nodes.update(n.id, (x) => { x.dirty = true; x.cdirty = true; x.driveMtime = f.modifiedTime; x.md5 = f.md5Checksum; });
+        else if (it.type === 'ren') await Nodes.update(n.id, (x) => { x.dirty = true; x.driveMtime = f.modifiedTime; });
+        else if (it.type === 'del') await reupload(n);
+      } else { // out: put back the Drive version on this device
+        if (it.type === 'new') await drop(n);
+        else if (it.type === 'del') {
+          const undel = async (x) => { await Nodes.update(x.id, (y) => { y.deleted = false; y.dirty = false; y.cdirty = false; }); for (const k of await Nodes.children(x.id)) await undel(k); };
+          await undel(n);
+        } else {
+          await Nodes.update(n.id, (x) => {
+            x.dirty = false;
+            if (it.type === 'mod') { x.cdirty = false; x.hasBlob = false; }
+            if (f) { x.name = normName(f.name); x.driveMtime = ''; } // the pull below restores name and place
+          });
+        }
+      }
+    }
+  }
+
   async function syncOnce() {
     let changed = false;
     emit({ progress: 'Lecture de Google Drive…' });
@@ -165,6 +265,24 @@ const Drive = (() => {
       await Nodes.update(ROOT_ID, (x) => { x.driveId = rootF.id; x.driveMtime = rootF.modifiedTime; x.dirty = false; });
     }
     if (rootF && rootF.name !== ROOT_NAME) await patchMeta(rootF.id, { name: ROOT_NAME }); // app renamed: rename the Drive folder too
+
+    /* 1b. review (the user accepts or refuses each change, conflicts first) */
+    const firstSync = !root.driveId;
+    const mode = reviewMode();
+    if (!firstSync && mode !== 'jamais' && pub.reviewer) {
+      local = await Nodes.all();
+      let items = planChanges(remote, byId, kids, local);
+      if (mode === 'entrant' && !items.some((i) => i.dir !== 'out')) items = [];
+      if (items.length) {
+        if (Date.now() < deferredUntil) throw new ReviewLater();
+        emit({ status: 'review', progress: '' });
+        const choice = await pub.reviewer(items, { download, mode });
+        if (!choice) { deferredUntil = Date.now() + 15 * 60 * 1000; throw new ReviewLater(); }
+        emit({ status: 'sync' });
+        await applyChoices(items, choice, kids);
+        changed = true;
+      }
+    }
 
     /* 2. pull: walk the Drive tree and update the device */
     local = await Nodes.all();
@@ -309,7 +427,8 @@ const Drive = (() => {
   function schedule(ms = 3000) { clearTimeout(timer); timer = setTimeout(sync, ms); }
   async function refreshPending() { emit({ pending: await FS.pendingCount() }); }
 
-  async function sync() {
+  async function sync(manual = false) {
+    if (manual === true) deferredUntil = 0;
     clearTimeout(timer);
     if (!state.connected) return refreshPending();
     if (running) { again = true; return; }
@@ -323,6 +442,7 @@ const Drive = (() => {
       const last = Date.now(); await kvSet('lastSync', last);
       emit({ status: 'ok', last, progress: '' });
     } catch (e) {
+      if (e.review) { emit({ status: 'review', progress: '' }); return; }
       console.error(e);
       emit({ progress: '', ...(e.status === 401 ? { status: 'auth' } : e.status === 0 ? { status: 'offline' } : { status: 'error', error: e.message }) });
     } finally {
@@ -454,8 +574,8 @@ const Drive = (() => {
     }
   }
 
-  return {
-    init, connect, disconnect, sync, state, hasToken, clientId, enableAgenda, disableAgenda, events, addEvent, deleteEvent, agendaOn: wantsCal,
+  const pub = {
+    init, connect, disconnect, sync, reviewer: null, state, hasToken, clientId, enableAgenda, disableAgenda, events, addEvent, deleteEvent, agendaOn: wantsCal,
     setClientId: (v) => {
       const id = cleanId(v);
       if (id && id !== cleanId(window.GOOGLE_CLIENT_ID)) localStorage.setItem('jcp.clientId', id); else localStorage.removeItem('jcp.clientId');
@@ -465,4 +585,5 @@ const Drive = (() => {
     onRemoteChange: (f) => remoteListeners.add(f),
     _test: { syncOnce },
   };
+  return pub;
 })();

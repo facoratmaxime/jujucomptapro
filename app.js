@@ -5,8 +5,8 @@
 'use strict';
 
 const SECTIONS = [
-  { id: 'actes', nom: 'Actes', type: 'multi', cat: 'Actes' },
-  { id: 'formalites', nom: 'Formalités', type: 'multi', cat: 'Formalités', droits: false, listeFormalites: false, tarif: false, modeles: false, journal: false, taches: false },
+  { id: 'actes', nom: 'Actes', type: 'multi', cat: 'Actes', kind: 'acte', badge: 'Acte', icon: '📜' },
+  { id: 'formalites', nom: 'Formalités', type: 'multi', cat: 'Formalités', kind: 'formalite', badge: 'Formalité', icon: '🧾', droits: false, listeFormalites: false, tarif: false, modeles: false, journal: false, taches: false },
   { id: 'dg', nom: 'Dispositions générales', type: 'flat' },
   { id: 'reglements', nom: 'Règlements', type: 'flat' },
   { id: 'modif2018', nom: 'Modifications règlements 2018', type: 'flat' },
@@ -160,9 +160,13 @@ async function connectGoogle(chooseAccount = false) {
 
 /* ---------- navigation ---------- */
 function renderNav() {
+  const secBtn = (s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`;
   $('#nav').innerHTML = `<button id="home" class="${current === 'home' ? 'on' : ''}">🏠 Accueil</button>
-    <button id="todoNav" class="${current === 'taches' ? 'on' : ''}">✅ À faire <span id="todoCount" class="ncount" hidden></span></button><h2>Comptabilité</h2>` +
-    SECTIONS.map((s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`).join('') +
+    <button id="todoNav" class="${current === 'taches' ? 'on' : ''}">✅ À faire <span id="todoCount" class="ncount" hidden></span></button>
+    <h2>Tarif</h2><div class="navtarif">${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}"><span class="nki">${s.icon}</span>${esc(s.nom)}</button>`).join('')}</div>
+    <h2>Textes de référence</h2>${SECTIONS.filter((s) => !s.kind && s.type !== 'files').map(secBtn).join('')}
+    <h2>Documents</h2>${SECTIONS.filter((s) => s.type === 'files').map(secBtn).join('')}
+    <h2>Outils</h2>` +
     `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>` +
     `<button id="ctlNav" class="${current === 'controle' ? 'on' : ''}">Contrôler une taxe</button>` +
     `<h2>Ressources humaines</h2><button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>
@@ -207,7 +211,7 @@ async function viewMulti(sec, dir) {
   if (!$('#lst')) $('#main').innerHTML = `<p class="muted">Chargement…</p>`;
   const items = await loadList(dir);
   const intro = sec.cat ? 'Importe les PDF : le nom de chaque dossier est lu automatiquement dans le titre du PDF.' : 'Importe les PDF : un dossier est créé pour chacun, nommé d’après le fichier.';
-  $('#main').innerHTML = `<h2>${esc(sec.nom)} <span class="muted">(${items.length})</span></h2>
+  $('#main').innerHTML = `<h2 class="${sec.kind ? 'khead kh-' + sec.kind : ''}">${sec.icon ? sec.icon + ' ' : ''}${esc(sec.nom)} <span class="muted">(${items.length})</span></h2>
     <div class="card"><div class="row">
       <input type="search" id="q" class="grow" placeholder="Rechercher un acte, un mot des notes, un tarif…">
       <label class="btn">Importer des PDF<input type="file" id="imp" accept="application/pdf" multiple hidden></label>
@@ -326,7 +330,7 @@ async function viewFolder(dir, opts) {
   const fileRow = (h, i, attr, icon) => `<div class="file"><a data-${attr}="${i}">${icon} ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted" title="Sera téléchargé à la prochaine synchro">☁</span>' : ''}<button class="ghost del" data-d${attr}="${i}" title="Supprimer">🗑</button></div>`;
   const two = taxe; // act / formality: two columns on wide screens
   $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
-      <div class="fttl"><h2>${esc(title)}</h2>
+      <div class="fttl"><h2>${sec.badge ? `<span class="kbadge kb-${sec.kind}">${sec.icon} ${sec.badge}</span>` : ''}${esc(title)}</h2>
         ${back ? `<div class="fmeta"><select id="f_statut" class="stsel st-${statutOf(fiche)}" title="Statut de la fiche">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${fiche.statut ? '' : '<span class="muted sm">statut proposé automatiquement</span>'}</div>` : ''}</div>
       <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back ? '<button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
@@ -565,7 +569,7 @@ async function fillArticles() {
         const pdfs = (await entries(d)).filter((x) => x.kind === 'file' && /\.pdf$/i.test(x.name));
         if (!pdfs.length) continue;
         const stampA = pdfs.map((p) => p.id + ':' + (p.md5 || p.rev || 0)).join('|');
-        if ((await kvGet('ref3:' + d.id)) === stampA) continue;
+        if ((await kvGet('ref4:' + d.id)) === stampA) continue;
         const f = (await readJSON(d, FICHE_FILE)) || {};
         let text = '', missing = false;
         for (const p of pdfs) { const t = await Search.textOf(p); if (t == null) missing = true; else text += ' ' + t; }
@@ -583,11 +587,13 @@ async function fillArticles() {
         }
         if (sec.tarif === false) {
           const per = Taxe.basePerception(text);
-          if (per && per !== f.basePerception) Object.assign(upd, { basePerception: per });
-          if (per && (!f.base || (f.baseAuto && f.base !== per))) Object.assign(upd, { base: per, baseAuto: true });
+          // the base was taken from the PDF (auto, or saved as it was proposed): follow the new reading
+          const fromPdf = !f.base || f.baseAuto || (f.basePerception && f.base === f.basePerception);
+          if (per !== (f.basePerception || '')) Object.assign(upd, { basePerception: per });
+          if (fromPdf && (f.base || '') !== per) Object.assign(upd, { base: per, baseAuto: true });
         }
         if (Object.keys(upd).length) { await writeFile(d, FICHE_FILE, JSON.stringify({ ...f, ...upd }, null, 2)); n++; }
-        await kvSet('ref3:' + d.id, stampA);
+        await kvSet('ref4:' + d.id, stampA);
       }
     }
   } finally { fillArticles.running = false; }
@@ -1010,8 +1016,8 @@ async function viewHome() {
   const pins = (await Shared.all('accueil', 'pin:')).map((e) => e.v).filter((p) => byId.get(p.id) && !byId.get(p.id).deleted);
   const note = (await Shared.get('accueil', 'note')) || '';
   const layout = homeLayout().filter((x) => x.on);
-  const chip = (c, cls = '') => `<button class="chip ${cls}" data-c="${c.card.id}" data-s="${c.sec.id}">${esc(c.card.name)}</button>`;
-  const row = (x) => `<button class="item hm" data-c="${x.card.id}" data-s="${x.sec.id}"><span class="t">${esc(x.card.name)}<br><span class="muted sm">${esc(x.sec.nom)}</span></span><span class="muted sm">${when(x.t)}</span></button>`;
+  const chip = (c, cls = '') => `<button class="chip ${cls} ${c.sec.kind ? 'k-' + c.sec.kind : ''}" data-c="${c.card.id}" data-s="${c.sec.id}">${esc(c.card.name)}</button>`;
+  const row = (x) => `<button class="item hm ${x.sec.kind ? 'k-' + x.sec.kind : ''}" data-c="${x.card.id}" data-s="${x.sec.id}"><span class="t">${esc(x.card.name)}<br><span class="muted sm">${esc(x.sec.nom)}</span></span><span class="muted sm">${when(x.t)}</span></button>`;
   const monday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); })();
   const ds = Drive.state;
 
@@ -1047,7 +1053,7 @@ async function viewHome() {
     controles: () => `<h3>Derniers contrôles de taxe</h3><div class="list">${controles.slice(0, N).map((k) => `<button class="item hm" data-ctl="${esc(k.id)}"><span class="t">${esc(k.libelle || 'Projet de taxe')}${k.total != null ? ` <span class="muted sm">${Taxe.eur(k.total)}</span>` : ''}<br>
         <span class="muted sm">${k.card ? esc(k.card.nom) : 'sans acte de référence'} · <span class="c-err">⛔ ${k.n.err}</span> <span class="c-warn">⚠ ${k.n.warn}</span></span></span><span class="muted sm">${when(k.d)}</span></button>`).join('') || '<p class="muted">Aucun contrôle pour l’instant.</p>'}</div>
       <p><button class="sec small" id="toCtl">Contrôler une taxe</button></p>`,
-    incompletes: () => `<h3>Fiches incomplètes <span class="muted sm">${incompletes.length}</span></h3><div class="list">${incompletes.slice(0, N).map(({ c, miss }) => `<button class="item hm" data-c="${c.card.id}" data-s="${c.sec.id}"><span class="t">${esc(c.card.name)}<br><span class="muted sm">manque : ${esc(miss.join(', '))}</span></span><span class="muted sm">${esc(c.sec.nom)}</span></button>`).join('') || '<p class="muted">Toutes les fiches sont complètes 🎉</p>'}</div>`,
+    incompletes: () => `<h3>Fiches incomplètes <span class="muted sm">${incompletes.length}</span></h3><div class="list">${incompletes.slice(0, N).map(({ c, miss }) => `<button class="item hm k-${c.sec.kind}" data-c="${c.card.id}" data-s="${c.sec.id}"><span class="t">${esc(c.card.name)}<br><span class="muted sm">manque : ${esc(miss.join(', '))}</span></span><span class="muted sm">${esc(c.sec.nom)}</span></button>`).join('') || '<p class="muted">Toutes les fiches sont complètes 🎉</p>'}</div>`,
     arevoir: () => `<h3>Articles modifiés à revoir</h3>${aRevoir.length ? aRevoir.slice(0, N).map(({ ch, cs }) => `<div class="lexc"><b>${esc(ch.num)}</b> ${esc(ch.type)} <span class="muted sm">le ${Lex.fr(ch.date)}</span><div>${cs.map((c) => `<span class="rv">${chip(c)}<button class="ghost rvok" data-rc="${c.card.id}" data-rn="${esc(ch.num)}" data-rd="${esc(ch.date)}" title="Marquer comme revu">✓</button></span>`).join('')}</div></div>`).join('')
       : `<p class="muted">${Lex.data?.nb ? 'Aucun article modifié ne touche tes fiches.' : 'La veille Légifrance n’a pas encore de données.'}</p>`}`,
     anomalies: () => `<h3>Anomalies fréquentes <span class="muted sm">sur ${controles.length} contrôle(s)</span></h3>${anomalies.size ? `<table class="stats">${[...anomalies].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r"><b>${v}</b></td></tr>`).join('')}</table>` : '<p class="muted">Pas encore assez de contrôles.</p>'}`,
