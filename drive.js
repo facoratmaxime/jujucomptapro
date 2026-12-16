@@ -408,6 +408,7 @@ const Drive = (() => {
     const cal = await notaxeCal();
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
     const body = { summary: ev.titre, location: ev.lieu || undefined, description: ev.description || undefined };
+    if (ev.dossier) body.extendedProperties = { private: { dossier: ev.dossier, sec: ev.dossierSec || '' } }; // link to the Not'axe folder
     if (ev.journee) {
       const end = new Date((ev.dateFin || ev.date) + 'T12:00:00Z'); end.setUTCDate(end.getUTCDate() + 1);
       body.start = { date: ev.date }; body.end = { date: end.toISOString().slice(0, 10) };
@@ -435,7 +436,7 @@ const Drive = (() => {
     const q = new URLSearchParams({ timeMin: new Date(now.setHours(0, 0, 0, 0)).toISOString(), timeMax: max.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '50' });
     const map = (cal) => (e) => ({
       id: e.id, cal, titre: e.summary || '(sans titre)', lieu: e.location || '', lien: e.htmlLink || '', description: e.description || '',
-      recurrent: !!e.recurringEventId,
+      recurrent: !!e.recurringEventId, dossier: e.extendedProperties?.private?.dossier || '',
       debut: e.start?.dateTime || e.start?.date, fin: e.end?.dateTime || e.end?.date, journee: !e.start?.dateTime,
     });
     try {

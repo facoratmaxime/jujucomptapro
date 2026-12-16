@@ -6,7 +6,7 @@
 
 const SECTIONS = [
   { id: 'actes', nom: 'Actes', type: 'multi', cat: 'Actes' },
-  { id: 'formalites', nom: 'Formalités', type: 'multi', cat: 'Formalités', droits: false, listeFormalites: false, tarif: false, modeles: false },
+  { id: 'formalites', nom: 'Formalités', type: 'multi', cat: 'Formalités', droits: false, listeFormalites: false, tarif: false, modeles: false, journal: false, taches: false },
   { id: 'dg', nom: 'Dispositions générales', type: 'flat' },
   { id: 'reglements', nom: 'Règlements', type: 'flat' },
   { id: 'modif2018', nom: 'Modifications règlements 2018', type: 'flat' },
@@ -108,7 +108,7 @@ async function boot() {
   await sub(root, 'Ressources humaines');
   for (const s of SECTIONS) await sub(compta, s.nom);
   Drive.on(renderStatus);
-  Drive.onRemoteChange(() => { setTimeout(Search.indexPdfs, 1500);
+  Drive.onRemoteChange(() => { Shared.forget(); setTimeout(Search.indexPdfs, 1500);
     if (rerender && !formDirty) rerender();
     else toast('Nouvelles données reçues de Google Drive (enregistre pour les voir).', 4000);
   });
@@ -307,7 +307,8 @@ async function viewFolder(dir, opts) {
   rerender = () => viewFolder(dir, opts);
   if (!(await Nodes.get(dir.id)) || (await Nodes.get(dir.id)).deleted) { toast('Ce dossier a été supprimé sur un autre appareil.'); return back ? back() : show(sec); }
   const fiche = (await readJSON(dir, FICHE_FILE)) || {};
-  const dtasks = back ? (await Tasks.load()).filter((t) => t.dossier?.id === dir.id) : [];
+  const dtasks = back && sec.taches !== false ? (await Tasks.load()).filter((t) => t.dossier?.id === dir.id) : [];
+  const pinned = back ? !!(await Shared.get('accueil', 'pin:' + dir.id)) : false;
   const all = await entries(dir);
   const files = all.filter((h) => h.kind === 'file' && h.name !== FICHE_FILE && h.name !== NOTES_FILE);
   let modeles = [];
@@ -327,7 +328,7 @@ async function viewFolder(dir, opts) {
   $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
       <div class="fttl"><h2>${esc(title)}</h2>
         ${back ? `<div class="fmeta"><select id="f_statut" class="stsel st-${statutOf(fiche)}" title="Statut de la fiche">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${fiche.statut ? '' : '<span class="muted sm">statut proposé automatiquement</span>'}</div>` : ''}</div>
-      <div class="factions">${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back ? '<button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
+      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back ? '<button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
@@ -364,19 +365,24 @@ async function viewFolder(dir, opts) {
     </div><div class="fcol">
     <div class="card"><h3>Documents</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
       <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
-    ${back ? `<div class="card tasks" id="ftodo"><h3 class="agh">À faire pour ce dossier${Drive.agendaOn() ? '<button class="sec small" id="fRdv">＋ Rendez-vous</button>' : ''}</h3><div id="fRdvForm"></div>${taskForm().replace('class="tform"', 'class="tform new"')}
+    ${back && sec.taches !== false ? `<div class="card tasks" id="ftodo"><h3 class="agh">À faire pour ce dossier${Drive.agendaOn() ? '<button class="sec small" id="fRdv">＋ Rendez-vous</button>' : ''}</h3><div id="fRdvForm"></div>${taskForm().replace('class="tform"', 'class="tform new"')}
       ${dtasks.filter((t) => !t.done).map((t) => taskRow(t, { dossier: true })).join('')}
       ${dtasks.some((t) => t.done) ? `<details><summary class="muted sm">${dtasks.filter((t) => t.done).length} tâche(s) faite(s)</summary>${dtasks.filter((t) => t.done).map((t) => taskRow(t, { dossier: true })).join('')}</details>` : ''}</div>` : ''}
     <div class="card"><h3>Commentaires / observations</h3><textarea id="notes" placeholder="Résumé du PDF, tes notes…">${esc(fiche.commentaires)}</textarea></div>
-    ${back ? `<div class="card"><h3>Journal des cas particuliers</h3>
+    ${back && sec.journal !== false ? `<div class="card"><h3>Journal des cas particuliers</h3>
       <div class="jadd"><textarea id="jnew" rows="2" placeholder="Nouveau cas : situation rencontrée, décision prise, référence du dossier…"></textarea><button id="jbtn">Ajouter au journal</button></div>
       <div id="jlist" class="jlist">${(fiche.journal || []).map((e) => `<div class="jent" data-j="${esc(e.id)}"><div class="jd">${new Date(e.d).toLocaleDateString('fr-FR')}${e.m ? ' <span class="muted">(modifié)</span>' : ''}
         <span class="grow"></span><button class="ghost jed" title="Modifier">✎</button><button class="ghost jdel" title="Supprimer">🗑</button></div><div class="jt">${esc(e.t)}</div></div>`).join('') || '<p class="muted">Aucun cas noté pour l’instant.</p>'}</div></div>` : ''}
     </div></div>`;
   if (back) $('#back').onclick = () => { if (leave()) back(); };
+  if ($('#pinf')) $('#pinf').onclick = async () => {
+    const now = !(await Shared.get('accueil', 'pin:' + dir.id));
+    await Shared.set('accueil', 'pin:' + dir.id, now ? { id: dir.id, sec: sec.id } : null);
+    $('#pinf').textContent = now ? '★ Épinglée' : '☆ Épingler'; toast(now ? 'Épinglée sur l’accueil ✓' : 'Retirée de l’accueil');
+  };
   if (back && $('#fRdv')) $('#fRdv').onclick = () => { $('#fRdv').hidden = true;
-    eventForm($('#fRdvForm'), { titre: dir.name, description: `Dossier Not’axe : ${sec.nom} › ${dir.name}` }, () => { $('#fRdvForm').innerHTML = ''; $('#fRdv').hidden = false; }); };
-  if (back) bindTasks($('#ftodo'), { dossier: { id: dir.id, nom: dir.name, sec: sec.id }, redraw: async () => {
+    eventForm($('#fRdvForm'), { titre: dir.name, description: `Dossier Not’axe : ${sec.nom} › ${dir.name}`, dossier: dir.id, dossierSec: sec.id }, () => { $('#fRdvForm').innerHTML = ''; $('#fRdv').hidden = false; }); };
+  if ($('#ftodo')) bindTasks($('#ftodo'), { dossier: { id: dir.id, nom: dir.name, sec: sec.id }, redraw: async () => {
     const keep = $('#notes').value, dirty = formDirty; await viewFolder(dir, opts); if (dirty) { $('#notes').value = keep; formDirty = true; $('#saved').textContent = 'Non enregistré'; } } });
   if (back) {
     $('#pdf').onclick = () => exportFolderPdf(dir, sec, title);
@@ -391,9 +397,9 @@ async function viewFolder(dir, opts) {
       await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); await writeFile(dir, NOTES_FILE, notesMd(title, f));
       const keep = $('#notes').value, dirty = formDirty; await viewFolder(dir, opts); if (dirty) { $('#notes').value = keep; formDirty = true; $('#saved').textContent = 'Non enregistré'; }
     };
-    $('#jbtn').onclick = () => { const t = $('#jnew').value.trim(); if (!t) return $('#jnew').focus();
+    if ($('#jbtn')) $('#jbtn').onclick = () => { const t = $('#jnew').value.trim(); if (!t) return $('#jnew').focus();
       saveJournal((j) => j.unshift({ id: uid(), d: new Date().toISOString(), t })); };
-    $('#jlist').querySelectorAll('.jent').forEach((el) => {
+    if ($('#jlist')) $('#jlist').querySelectorAll('.jent').forEach((el) => {
       const id = el.dataset.j;
       el.querySelector('.jdel').onclick = () => { if (confirm('Supprimer ce cas du journal ?')) saveJournal((j) => { const i = j.findIndex((e) => e.id === id); if (i >= 0) j.splice(i, 1); }); };
       el.querySelector('.jed').onclick = () => {
@@ -635,12 +641,8 @@ async function viewControle(opts = {}) {
       <label class="btn">Choisir le projet de taxe (PDF)<input type="file" id="ctlf" accept="application/pdf" hidden></label></div>
     <div id="cres"></div>`;
   if (opts.back) $('#back').onclick = opts.back;
-  $('#ctlf').onchange = async (e) => {
-    const f0 = e.target.files[0]; if (!f0) return;
-    toast('Lecture du projet de taxe…', 0);
-    let file, m = null;
-    try { file = await memCopy(f0); m = await Taxe.parse(file); } catch (err) { console.warn(err); }
-    if (!m) { toast('Ce PDF n’a pas été reconnu comme un projet de taxe.', 5000); return; }
+  const run = async (f0, file, m, saved = null) => {
+    const recId = saved?.id || uid();
     // candidate acts and formalities with their sheets
     const cards = [];
     for (const sec of SECTIONS.filter((s) => s.cat && s.modeles !== false)) {
@@ -649,11 +651,16 @@ async function viewControle(opts = {}) {
     }
     $('#toast').hidden = true;
     const ranked = Controle.suggest(m, cards);
-    let chosen = opts.card ? ranked.find((c) => c.d.id === opts.card.id) : (ranked[0] && ranked[0].s >= 1 ? ranked[0] : null);
+    let chosen = saved ? (saved.card ? cards.find((c) => c.d.id === saved.card.id) || null : null)
+      : opts.card ? ranked.find((c) => c.d.id === opts.card.id) : (ranked[0] && ranked[0].s >= 1 ? ranked[0] : null);
     const draw = () => {
       const models = chosen ? Object.values(chosen.fiche.modeles || {}) : [];
       const res = Controle.check(m, models, chosen?.fiche);
       const n = (lv) => res.filter((r) => r.level === lv).length;
+      // history (home page: last controls, frequent anomalies)
+      Shared.set('controles', 'c:' + recId, { id: recId, d: saved?.d || Date.now(), libelle: m.libelle || f0.name, total: m.totaux?.total ?? null, fichier: f0.name,
+        card: chosen ? { id: chosen.d.id, nom: chosen.name, sec: chosen.sec.id } : null, n: { err: n('err'), warn: n('warn'), info: n('info'), ok: n('ok') },
+        msgs: res.filter((r) => r.level === 'err' || r.level === 'warn').map((r) => ({ level: r.level, text: r.text })), m }).catch(() => {});
       const ico = { ok: '✓', warn: '⚠', err: '⛔', info: 'ℹ' };
       const top = ranked.filter((c) => c.s >= 1).slice(0, 6), rest = [...cards].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
       $('#cres').innerHTML = `<div class="card"><h3>${esc(m.libelle || f0.name)}${m.totaux.total != null ? ` — total ${Taxe.eur(m.totaux.total)}` : ''}</h3>
@@ -663,7 +670,8 @@ async function viewControle(opts = {}) {
           <optgroup label="Tous les actes">${rest.map((c) => `<option value="${c.d.id}" ${chosen && chosen.d.id === c.d.id && !top.includes(c) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup></select></div>
         <div class="cnt"><span class="c-err">⛔ ${n('err')} erreur(s)</span><span class="c-warn">⚠ ${n('warn')} point(s) à vérifier</span><span class="c-info">ℹ ${n('info')} remarque(s)</span><span class="c-ok">✓ ${n('ok')} contrôle(s) OK</span></div>
         <ul class="ctl">${['err', 'warn', 'info', 'ok'].flatMap((lv) => res.filter((r) => r.level === lv).map((r) => `<li class="l-${lv}"><span>${ico[lv]}</span>${esc(r.text)}</li>`)).join('')}</ul>
-        <div class="row"><button class="sec" id="cpdf">🖨 Exporter le rapport en PDF</button>${chosen ? `<button class="sec" id="csave">＋ Enregistrer comme modèle de « ${esc(chosen.name)} »</button><button class="sec" id="copen">Ouvrir l’acte</button>` : ''}</div></div>
+        <div class="row"><button class="sec" id="cpdf">🖨 Exporter le rapport en PDF</button>${chosen && file ? `<button class="sec" id="csave">＋ Enregistrer comme modèle de « ${esc(chosen.name)} »</button>` : ''}${chosen ? '<button class="sec" id="copen">Ouvrir l’acte</button>' : ''}</div>
+        ${saved ? `<p class="muted sm">Contrôle du ${new Date(saved.d).toLocaleString('fr-FR')} (fichier « ${esc(saved.fichier || '')} »). Pour l’enregistrer comme modèle, dépose à nouveau le PDF.</p>` : ''}</div>
         <div class="card"><details><summary>Détail du projet lu</summary>${Taxe.html(m, esc)}</details></div>`;
       $('#cact').onchange = (ev) => { chosen = cards.find((c) => c.d.id === ev.target.value) || null; draw(); };
       $('#cpdf').onclick = () => {
@@ -675,7 +683,7 @@ async function viewControle(opts = {}) {
       };
       if (chosen) {
         $('#copen').onclick = () => viewFolder(chosen.d, { title: chosen.d.name, sec: chosen.sec, back: () => viewControle(opts) });
-        $('#csave').onclick = async () => {
+        if ($('#csave')) $('#csave').onclick = async () => {
           const md = await sub(chosen.d, MODELES), name = await copyInto(md, file);
           const f = (await readJSON(chosen.d, FICHE_FILE)) || {}; (f.modeles ||= {})[name] = m;
           await writeFile(chosen.d, FICHE_FILE, JSON.stringify(f, null, 2)); chosen.fiche = f;
@@ -685,6 +693,15 @@ async function viewControle(opts = {}) {
     };
     draw();
   };
+  $('#ctlf').onchange = async (e) => {
+    const f0 = e.target.files[0]; if (!f0) return;
+    toast('Lecture du projet de taxe…', 0);
+    let file, m = null;
+    try { file = await memCopy(f0); m = await Taxe.parse(file); } catch (err) { console.warn(err); }
+    if (!m) { toast('Ce PDF n’a pas été reconnu comme un projet de taxe.', 5000); return; }
+    run(f0, file, m);
+  };
+  if (opts.saved?.m) run({ name: opts.saved.fichier || opts.saved.libelle || 'projet' }, null, opts.saved.m, opts.saved);
 }
 
 /* ---------- to-do list ---------- */
@@ -772,7 +789,7 @@ function eventTime(e) {
   const day = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   return e.journee ? `${day} · journée` : `${day} · ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
 }
-async function agendaCard(box, N) {
+async function agendaCard(box, N, pre = null) {
   if (!Drive.agendaOn()) {
     box.innerHTML = `<h3>Agenda</h3><p class="muted">Affiche tes prochains rendez-vous Google Agenda. Ceux que tu ajoutes ici vont dans un agenda « Not’axe » créé pour l’occasion, à côté de ton agenda principal (même compte Google que Drive).</p>
       <p><button id="agOn" ${Drive.state.connected ? '' : 'disabled'}>Autoriser l’accès à l’agenda</button></p>${Drive.state.connected ? '' : '<p class="muted sm">Connecte d’abord Google Drive.</p>'}`;
@@ -780,7 +797,7 @@ async function agendaCard(box, N) {
     return;
   }
   box.innerHTML = '<h3>Agenda</h3><p class="muted">Chargement…</p>';
-  const r = await Drive.events(14);
+  const r = pre || await Drive.events(14);
   const today = new Date().toDateString();
   const items = (r.list || []).filter((e) => new Date(e.fin || e.debut) >= new Date() || e.journee).slice(0, N);
   box.innerHTML = `<h3 class="agh">Agenda <span class="muted sm">14 prochains jours</span>${r.needAuth ? '' : '<button class="sec small" id="agAdd">＋ Rendez-vous</button>'}</h3><div id="agForm"></div>
@@ -837,7 +854,7 @@ function eventForm(box, prefill = {}, done) {
   q('.ev-cancel').onclick = () => done(false);
   q('.ev-t').focus();
   q('.ev-ok').onclick = async () => {
-    const ev = { id, dateFin: prefill.journee && q('.ev-j').checked && q('.ev-d').value === prefill.date ? prefill.dateFin : '', titre: q('.ev-t').value.trim(), date: q('.ev-d').value, journee: q('.ev-j').checked, debut: q('.ev-h1').value, fin: q('.ev-h2').value, lieu: q('.ev-l').value.trim(), description: q('.ev-n').value.trim() };
+    const ev = { id, dossier: prefill.dossier, dossierSec: prefill.dossierSec, dateFin: prefill.journee && q('.ev-j').checked && q('.ev-d').value === prefill.date ? prefill.dateFin : '', titre: q('.ev-t').value.trim(), date: q('.ev-d').value, journee: q('.ev-j').checked, debut: q('.ev-h1').value, fin: q('.ev-h2').value, lieu: q('.ev-l').value.trim(), description: q('.ev-n').value.trim() };
     if (!ev.titre) return q('.ev-t').focus();
     if (!ev.date) return q('.ev-d').focus();
     if (!ev.journee && (!ev.debut || !ev.fin || ev.fin <= ev.debut)) { toast('L’heure de fin doit être après l’heure de début.'); return q('.ev-h2').focus(); }
@@ -889,14 +906,45 @@ function when(t) {
   const diff = Math.round((day(now) - day(d)) / 86400000);
   return diff === 0 ? `aujourd’hui ${hm}` : diff === 1 ? `hier ${hm}` : diff < 7 ? `il y a ${diff} jours` : d.toLocaleDateString('fr-FR');
 }
-async function viewHome() {
-  current = 'home'; renderNav(); formDirty = false;
-  rerender = () => viewHome();
-  const N = +(localStorage.getItem('jcp.homeN') || 10);
+/* home cards: id, title; order and visibility are chosen per device ("Personnaliser") */
+const HOME_CARDS = [
+  ['jour', 'Aujourd’hui : rendez-vous et dossiers'], ['todo', 'À faire'], ['agenda', 'Agenda'], ['semaine', 'Tâches des rendez-vous de la semaine'],
+  ['calc', 'Calculette express'], ['pins', 'Accès épinglés'], ['note', 'Note du moment'],
+  ['recent', 'Derniers dossiers consultés'], ['modified', 'Derniers ajouts et modifications'],
+  ['controles', 'Derniers contrôles de taxe'], ['incompletes', 'Fiches incomplètes'], ['arevoir', 'Articles modifiés à revoir'], ['anomalies', 'Anomalies fréquentes'],
+  ['articles', 'Derniers articles de loi répertoriés'], ['veille', 'Veille Légifrance'], ['valeurs', 'Valeurs à jour'],
+  ['avancement', 'Avancement des fiches'], ['activite', 'Activité de la semaine'], ['chiffres', 'En chiffres'], ['nouveautes', 'Nouveautés de la version'],
+];
+function homeLayout() {
+  let l = null; try { l = JSON.parse(localStorage.getItem('jcp.homeLayout') || 'null'); } catch { /* ignore */ }
+  const ids = HOME_CARDS.map(([k]) => k);
+  if (!Array.isArray(l)) return ids.map((id) => ({ id, on: true }));
+  const known = l.filter((x) => ids.includes(x.id));
+  return [...known, ...ids.filter((id) => !known.some((x) => x.id === id)).map((id) => ({ id, on: true }))]; // new cards appear at the end
+}
+// reference values (checked on 16/12/2026); shown with their source
+const VALEURS = [
+  ['TVA sur les émoluments et honoraires', '20 %', 'CGI, art. 278', 'https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=278&typePagination=DEFAULT&pageSize=10&page=1'],
+  ['Contribution de sécurité immobilière (CSI)', '0,10 % · minimum 15 € (8 € par inscription)', 'CGI, art. 881 K et 881 M', 'https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=881 K&typePagination=DEFAULT&pageSize=10&page=1'],
+  ['Droits de mutation (ancien) — droit départemental', '4,50 % ou 5 % selon le département (5 % possible pour les actes du 1/4/2025 au 31/3/2028) ; 3,80 % dans l’Indre', 'CGI, art. 1594 D ; LF 2025 art. 116', 'https://www.collectivites-locales.gouv.fr/gerer-les-finances-publiques-locales/fiscalite-locale/fiscalite-indirecte-locale/droits-de-mutation'],
+  ['… taxe communale et frais d’assiette', '1,20 % + 2,37 % du droit départemental → total 5,81 % (4,50 %) ou 6,32 % (5 %)', 'CGI, art. 1584 et 1647', 'https://www.collectivites-locales.gouv.fr/gerer-les-finances-publiques-locales/fiscalite-locale/fiscalite-indirecte-locale/droits-de-mutation'],
+  ['Plafond mensuel de la Sécurité sociale 2026', '4 005 €', 'Arrêté du 22/12/2025', 'https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/plafonds-securite-sociale.html'],
+  ['Valeur du point (convention du notariat)', '16,06 € depuis le 1er mars 2026', 'Avenant n° 65', ''],
+];
+const VALEURS_DATE = '16/12/2026';
+// rough family of a control message, for "frequent anomalies"
+function anomalyKind(t) {
+  const x = t.toLowerCase();
+  return /tva/.test(x) ? 'TVA' : /csi|sécurité immobilière/.test(x) ? 'CSI' : /publicité foncière|taxe de pf|\bpf\b/.test(x) ? 'Publicité foncière'
+    : /sous-total|total|somme|addition/.test(x) ? 'Totaux et sous-totaux' : /quantit/.test(x) ? 'Quantités'
+    : /formalit/.test(x) && /manqu|absent|habituel/.test(x) ? 'Formalités manquantes' : /inhabituel/.test(x) ? 'Lignes inhabituelles'
+    : /débours|trésor/.test(x) ? 'Débours et trésor' : /base/.test(x) ? 'Base de calcul' : /émolument/.test(x) ? 'Émoluments' : 'Autres';
+}
+// "card" folders (acts, formalities…) with their tax sheets, for the home page
+async function homeData() {
   const all = (await Nodes.all()).filter((n) => !n.deleted);
   const byId = new Map(all.map((n) => [n.id, n]));
   const secDirs = new Map(all.filter((n) => n.parent === compta.id && n.kind === 'directory').map((n) => [n.id, SECTIONS.find((s) => s.nom === n.name)]));
-  // the "card" folder (act, formality…) a node belongs to, and its section
   const memo = new Map();
   const cardOf = (n) => {
     if (memo.has(n.id)) return memo.get(n.id);
@@ -904,84 +952,223 @@ async function viewHome() {
     while (x && x.parent) { if (secDirs.has(x.parent) && x.kind === 'directory') { res = { card: x, sec: secDirs.get(x.parent) }; break; } x = byId.get(x.parent); }
     memo.set(n.id, res); return res;
   };
-  const isCardSec = (s) => s && s.type === 'multi';
-  // last added / modified folders
   const last = new Map();
   for (const n of all) {
-    const c = cardOf(n); if (!c || !isCardSec(c.sec)) continue;
+    const c = cardOf(n); if (!c || c.sec?.type !== 'multi') continue;
     const t = n.mtime || 0, e = last.get(c.card.id);
     if (!e || t > e.t) last.set(c.card.id, { ...c, t });
   }
-  const modified = [...last.values()].sort((a, b) => b.t - a.t).slice(0, N);
-  // recently opened on this device
-  let recent = [];
-  try { recent = JSON.parse(localStorage.getItem('jcp.recent') || '[]'); } catch { /* ignore */ }
-  recent = recent.map((r) => ({ card: byId.get(r.id), sec: SECTIONS.find((s) => s.id === r.sec), t: r.t })).filter((r) => r.card && r.sec).slice(0, N);
-  // latest legal articles (from the most recently changed tax sheets)
-  const fiches = all.filter((n) => n.name === FICHE_FILE && n.kind === 'file').map((n) => ({ n, c: cardOf(n) })).filter((x) => x.c && x.c.card.id === x.n.parent)
-    .sort((a, b) => (b.n.mtime || 0) - (a.n.mtime || 0));
-  const arts = [], seenA = new Set();
-  for (const { n, c } of fiches) {
-    if (arts.length >= N) break;
-    let f = null; try { f = JSON.parse(await (await FS.blob(n)).text()); } catch { continue; }
-    for (const a of [f.article, ...(f.articlesAutres || [])].filter(Boolean)) {
-      if (seenA.has(a) || arts.length >= N) continue;
-      seenA.add(a); arts.push({ ref: a, ...c, t: n.mtime, main: a === f.article });
-    }
-  }
-  // tax sheet status (all act/formality folders) and article -> folders index for the Légifrance watch
-  const stc = { a_completer: 0, a_verifier: 0, valide: 0 }, artIndex = new Map();
+  const fiches = new Map(); // card id -> fiche
   for (const c of last.values()) {
     const fn = all.find((n) => n.parent === c.card.id && n.name === FICHE_FILE);
     let f = {}; if (fn) { try { f = JSON.parse(await (await FS.blob(fn)).text()); } catch { /* ignore */ } }
-    if (c.sec.cat) stc[statutOf(f)]++;
-    for (const a of [f.article, ...(f.articlesAutres || [])].filter(Boolean)) { const n = Lex.numOf(a); if (n) { if (!artIndex.has(n)) artIndex.set(n, new Set()); artIndex.get(n).add(c.card.id); } }
+    fiches.set(c.card.id, f); c.fiche = f; c.ficheT = fn?.mtime || 0;
   }
-  // figures
-  const count = (s) => all.filter((n) => n.kind === 'directory' && secDirs.get(n.parent) === s).length;
-  const files = all.filter((n) => n.kind === 'file' && n.name !== FICHE_FILE && n.name !== NOTES_FILE && cardOf(n));
-  const stats = SECTIONS.filter((s) => s.type === 'multi').map((s) => [s.nom, count(s)]);
-  const row = (x, extra = '') => `<button class="item hm" data-c="${x.card.id}" data-s="${x.sec.id}"><span class="t">${esc(x.card.name)}<br><span class="muted sm">${esc(x.sec.nom)}${extra}</span></span><span class="muted sm">${when(x.t)}</span></button>`;
-  const ds = Drive.state;
-  const badges = homeBadges();
+  return { all, byId, secDirs, cardOf, last, fiches };
+}
+// what is missing in a tax sheet
+function missingOf(c) {
+  const f = c.fiche || {}, sec = c.sec, out = [];
+  if (!sec.cat) return out;
+  if (!f.article) out.push('article');
+  if (!f.tableau && !(f.numero)) out.push('n° du tarif');
+  if (sec.tarif !== false && !(f.bareme?.situations || []).length) out.push('tarif');
+  if (sec.tarif === false && !f.base && !f.basePerception) out.push('base');
+  if (sec.modeles !== false && !Object.keys(f.modeles || {}).length) out.push('modèle de taxe');
+  return out;
+}
+// the folder an appointment is about: link set when created from a sheet, or folder name in the title
+function dossierOfEvent(e, cards) {
+  if (e.dossier) { const c = cards.find((x) => x.card.id === e.dossier); if (c) return c; }
+  const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const t = ' ' + fold(e.titre) + ' ';
+  return cards.filter((c) => fold(c.card.name).length >= 5 && t.includes(' ' + fold(c.card.name) + ' ')).sort((a, b) => b.card.name.length - a.card.name.length)[0] || null;
+}
+
+async function viewHome() {
+  current = 'home'; renderNav(); formDirty = false;
+  rerender = () => viewHome();
+  const N = +(localStorage.getItem('jcp.homeN') || 10);
+  const H = await homeData();
+  const { byId, last } = H, cards = [...last.values()];
+  const modified = [...cards].sort((a, b) => b.t - a.t).slice(0, N);
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem('jcp.recent') || '[]'); } catch { /* ignore */ }
+  recent = recent.map((r) => ({ card: byId.get(r.id), sec: SECTIONS.find((s) => s.id === r.sec), t: r.t })).filter((r) => r.card && !r.card.deleted && r.sec).slice(0, N);
+  // latest legal articles, sheet status, article -> folders
+  const arts = [], seenA = new Set(), stc = { a_completer: 0, a_verifier: 0, valide: 0 }, artIndex = new Map();
+  for (const c of [...cards].sort((a, b) => b.ficheT - a.ficheT)) {
+    const f = c.fiche;
+    for (const a of [f.article, ...(f.articlesAutres || [])].filter(Boolean)) {
+      if (!seenA.has(a) && arts.length < N) { seenA.add(a); arts.push({ ref: a, ...c, t: c.ficheT, main: a === f.article }); }
+      const n = Lex.numOf(a); if (n) { if (!artIndex.has(n)) artIndex.set(n, []); if (!artIndex.get(n).includes(c)) artIndex.get(n).push(c); }
+    }
+    if (c.sec.cat) stc[statutOf(f)]++;
+  }
   const tasks = await Tasks.load(), tg = Tasks.group(tasks);
-  $('#main').innerHTML = `<div class="hhead"><h2>Accueil</h2><div class="hbadges">${badges}</div>
-      <label class="muted sm">Afficher <select id="homeN">${[5, 10, 20].map((v) => `<option ${v === N ? 'selected' : ''}>${v}</option>`).join('')}</select> éléments</label></div>
-    <div class="hgrid">
-      <div class="card tasks" id="hTodo"><h3>À faire</h3>${(() => {
-        const sel = [...tg.retard, ...tg.aujourdhui, ...tg.semaine, ...tg.sansdate.filter((t) => t.prio === 'haute')].slice(0, N);
-        return `${taskForm().replace('class="tform"', 'class="tform new"')}${sel.map((t) => taskRow(t)).join('') || '<p class="muted">Rien d’urgent 🎉</p>'}
-          <p><button class="sec small" id="toTodo">Toutes les tâches (${tasks.filter((t) => !t.done).length})</button></p>`; })()}</div>
-      <div class="card" id="hAgenda"></div>
-      <div class="card"><h3>Derniers dossiers consultés</h3><div class="list">${recent.map((x) => row(x)).join('') || '<p class="muted">Aucun pour l’instant sur cet appareil.</p>'}</div></div>
-      <div class="card"><h3>Derniers ajouts et modifications</h3><div class="list">${modified.map((x) => row(x)).join('') || '<p class="muted">Aucun dossier pour l’instant.</p>'}</div></div>
-      <div class="card"><h3>Derniers articles de loi répertoriés</h3><div class="list">${arts.map((a) => {
-        const url = legifranceUrl(a.ref);
-        return `<div class="item hm art"><span class="t"><b>${esc(a.ref)}</b> ${url ? `<a class="lf" href="${url}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}<br>
-          <button class="chip ${a.main ? 'princ' : ''}" data-c="${a.card.id}" data-s="${a.sec.id}">${esc(a.card.name)}</button></span><span class="muted sm">${when(a.t)}</span></div>`;
-      }).join('') || '<p class="muted">Aucun article répertorié pour l’instant.</p>'}</div>
-        <p><button class="sec small" id="toGlos">Voir tout le glossaire</button></p></div>
-      <div class="card"><h3>Veille Légifrance</h3>${Lex.data?.nb ? `<p class="muted sm">${Lex.data.nb} articles du tarif (A444) · vérifiés le ${Lex.fr(Lex.data.maj)}</p>
-        ${(Lex.data.changes || []).slice(0, N).map((c) => { const acts = [...last.values()].filter((x) => x.card && artIndex.get(c.num)?.has(x.card.id));
-          return `<div class="lexc"><b>${esc(c.num)}</b> ${esc(c.type)} <span class="muted sm">le ${Lex.fr(c.date)}</span>${acts.map((x) => `<button class="chip" data-c="${x.card.id}" data-s="${x.sec.id}">${esc(x.card.name)}</button>`).join('')}</div>`; }).join('') || '<p class="muted">Aucun changement détecté depuis la mise en place.</p>'}`
-        : `<p class="muted">${Lex.data?.etat ? esc(Lex.data.etat.message || 'Récupération en cours.') + ` (${Lex.data.etat.verifies || 0}/${Lex.data.etat.total || '?'} numéros vérifiés)` : 'Pas encore de données : la tâche de récupération sur Légifrance n’a pas encore tourné.'}</p>`}</div>
-      <div class="card"><h3>Avancement des fiches (actes et formalités)</h3><div class="stbar">${STATUTS.map(([k, l]) => `<button class="stb st-${k}" data-stgo="${k}"><b>${stc[k]}</b><span>${l}</span></button>`).join('')}</div>
-        <p class="muted sm">Clique sur un statut pour voir les actes concernés.</p></div>
-      <div class="card"><h3>En chiffres</h3><table class="stats">${stats.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r"><b>${v}</b></td></tr>`).join('')}
-        <tr><td>Documents (PDF, Word, Excel…)</td><td class="r"><b>${files.length}</b></td></tr>
-        <tr><td>Google Drive</td><td class="r">${ds.connected ? (ds.last ? 'synchro ' + when(ds.last) : 'connecté') : 'non connecté'}${ds.pending ? ` · ${ds.pending} en attente` : ''}</td></tr></table></div>
-    </div>`;
-  $('#main').querySelectorAll('[data-badge]').forEach((b) => (b.onclick = () => { if (b.dataset.badge === 'drive' && Drive.state.status === 'auth') connectGoogle(); else viewData(); }));
+  const controles = (await Shared.all('controles', 'c:')).map((e) => e.v).sort((a, b) => b.d - a.d);
+  const pins = (await Shared.all('accueil', 'pin:')).map((e) => e.v).filter((p) => byId.get(p.id) && !byId.get(p.id).deleted);
+  const note = (await Shared.get('accueil', 'note')) || '';
+  const layout = homeLayout().filter((x) => x.on);
+  const chip = (c, cls = '') => `<button class="chip ${cls}" data-c="${c.card.id}" data-s="${c.sec.id}">${esc(c.card.name)}</button>`;
+  const row = (x) => `<button class="item hm" data-c="${x.card.id}" data-s="${x.sec.id}"><span class="t">${esc(x.card.name)}<br><span class="muted sm">${esc(x.sec.nom)}</span></span><span class="muted sm">${when(x.t)}</span></button>`;
+  const monday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); })();
+  const ds = Drive.state;
+
+  // to review: changed articles × sheets not yet marked as checked
+  const aRevoir = (Lex.data?.changes || []).map((ch) => ({ ch, cs: (artIndex.get(ch.num) || []).filter((c) => (c.fiche.lexVu || {})[ch.num] !== ch.date) })).filter((x) => x.cs.length);
+  const incompletes = cards.filter((c) => c.sec.cat).map((c) => ({ c, miss: missingOf(c) })).filter((x) => x.miss.length)
+    .sort((a, b) => b.miss.length - a.miss.length || a.c.card.name.localeCompare(b.c.card.name, 'fr'));
+  const anomalies = new Map();
+  for (const k of controles) for (const m of k.msgs || []) { const t = anomalyKind(m.text); anomalies.set(t, (anomalies.get(t) || 0) + 1); }
+  const calcOpts = [];
+  for (const c of [...cards].sort((a, b) => a.card.name.localeCompare(b.card.name, 'fr'))) {
+    (c.fiche.bareme?.situations || []).forEach((x, i) => { if (['tranches', 'pourcentage', 'fixe', 'fraction'].includes(x.mode) && x.valeur) calcOpts.push({ c, i, x }); });
+  }
+  const count = (s) => cards.filter((c) => c.sec === s).length;
+  const files = H.all.filter((n) => n.kind === 'file' && n.name !== FICHE_FILE && n.name !== NOTES_FILE && H.cardOf(n));
+  const seenV = localStorage.getItem('jcp.seenVersion');
+
+  const R = {
+    jour: () => `<h3>Aujourd’hui <span class="muted sm">${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span></h3><div id="hJour">${Drive.agendaOn() ? '<p class="muted">Chargement de l’agenda…</p>' : '<p class="muted">Connecte l’agenda (carte Agenda) pour voir ici tes rendez-vous du jour et les dossiers concernés.</p>'}</div>
+      ${tg.aujourdhui.length || tg.retard.length ? `<p class="muted sm">${tg.retard.length ? `<b class="late">${tg.retard.length} tâche(s) en retard</b> · ` : ''}${tg.aujourdhui.length} tâche(s) pour aujourd’hui</p>` : ''}`,
+    todo: () => `<h3>À faire</h3>${taskForm().replace('class="tform"', 'class="tform new"')}${[...tg.retard, ...tg.aujourdhui, ...tg.semaine, ...tg.sansdate.filter((t) => t.prio === 'haute')].slice(0, N).map((t) => taskRow(t)).join('') || '<p class="muted">Rien d’urgent 🎉</p>'}
+      <p><button class="sec small" id="toTodo">Toutes les tâches (${tasks.filter((t) => !t.done).length})</button></p>`,
+    agenda: () => '',
+    semaine: () => `<h3>Tâches des rendez-vous de la semaine</h3><div id="hSemaine">${Drive.agendaOn() ? '<p class="muted">Chargement…</p>' : '<p class="muted">Nécessite l’agenda.</p>'}</div>`,
+    calc: () => `<h3>Calculette express</h3>${calcOpts.length ? `<div class="xcalc"><select id="cxSit">${calcOpts.map((o, k) => `<option value="${k}">${esc(o.c.card.name)}${(o.c.fiche.bareme.situations.length > 1) ? ' — ' + esc(o.x.label.slice(0, 60)) : ''}</option>`).join('')}</select>
+        <label class="cxl"><span id="cxLbl">Base</span> <input type="text" id="cxIn" inputmode="decimal" placeholder="ex. 250 000"></label><div id="cxOut" class="cxout"></div></div>`
+      : '<p class="muted">Aucune fiche n’a encore de tarif chiffré. Remplis « Tarif à utiliser selon la situation » dans une fiche d’acte pour l’utiliser ici.</p>'}`,
+    pins: () => `<h3>Accès épinglés</h3>${pins.length ? `<div class="pins">${pins.map((p) => `<button class="pin" data-c="${esc(p.id)}" data-s="${esc(p.sec)}"><b>${esc(byId.get(p.id).name)}</b><span class="muted sm">${esc(SECTIONS.find((s) => s.id === p.sec)?.nom || '')}</span></button>`).join('')}</div>`
+      : '<p class="muted">Épingle une fiche avec le bouton ☆ en haut de la fiche pour la retrouver ici.</p>'}`,
+    note: () => `<h3>Note du moment</h3><textarea id="hNote" rows="5" placeholder="Pense-bête partagé entre tes appareils…">${esc(note)}</textarea><p class="muted sm" id="hNoteSt">Enregistrée automatiquement.</p>`,
+    recent: () => `<h3>Derniers dossiers consultés</h3><div class="list">${recent.map(row).join('') || '<p class="muted">Aucun pour l’instant sur cet appareil.</p>'}</div>`,
+    modified: () => `<h3>Derniers ajouts et modifications</h3><div class="list">${modified.map(row).join('') || '<p class="muted">Aucun dossier pour l’instant.</p>'}</div>`,
+    controles: () => `<h3>Derniers contrôles de taxe</h3><div class="list">${controles.slice(0, N).map((k) => `<button class="item hm" data-ctl="${esc(k.id)}"><span class="t">${esc(k.libelle || 'Projet de taxe')}${k.total != null ? ` <span class="muted sm">${Taxe.eur(k.total)}</span>` : ''}<br>
+        <span class="muted sm">${k.card ? esc(k.card.nom) : 'sans acte de référence'} · <span class="c-err">⛔ ${k.n.err}</span> <span class="c-warn">⚠ ${k.n.warn}</span></span></span><span class="muted sm">${when(k.d)}</span></button>`).join('') || '<p class="muted">Aucun contrôle pour l’instant.</p>'}</div>
+      <p><button class="sec small" id="toCtl">Contrôler une taxe</button></p>`,
+    incompletes: () => `<h3>Fiches incomplètes <span class="muted sm">${incompletes.length}</span></h3><div class="list">${incompletes.slice(0, N).map(({ c, miss }) => `<button class="item hm" data-c="${c.card.id}" data-s="${c.sec.id}"><span class="t">${esc(c.card.name)}<br><span class="muted sm">manque : ${esc(miss.join(', '))}</span></span><span class="muted sm">${esc(c.sec.nom)}</span></button>`).join('') || '<p class="muted">Toutes les fiches sont complètes 🎉</p>'}</div>`,
+    arevoir: () => `<h3>Articles modifiés à revoir</h3>${aRevoir.length ? aRevoir.slice(0, N).map(({ ch, cs }) => `<div class="lexc"><b>${esc(ch.num)}</b> ${esc(ch.type)} <span class="muted sm">le ${Lex.fr(ch.date)}</span><div>${cs.map((c) => `<span class="rv">${chip(c)}<button class="ghost rvok" data-rc="${c.card.id}" data-rn="${esc(ch.num)}" data-rd="${esc(ch.date)}" title="Marquer comme revu">✓</button></span>`).join('')}</div></div>`).join('')
+      : `<p class="muted">${Lex.data?.nb ? 'Aucun article modifié ne touche tes fiches.' : 'La veille Légifrance n’a pas encore de données.'}</p>`}`,
+    anomalies: () => `<h3>Anomalies fréquentes <span class="muted sm">sur ${controles.length} contrôle(s)</span></h3>${anomalies.size ? `<table class="stats">${[...anomalies].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r"><b>${v}</b></td></tr>`).join('')}</table>` : '<p class="muted">Pas encore assez de contrôles.</p>'}`,
+    articles: () => `<h3>Derniers articles de loi répertoriés</h3><div class="list">${arts.map((a) => { const url = legifranceUrl(a.ref);
+        return `<div class="item hm art"><span class="t"><b>${esc(a.ref)}</b> ${url ? `<a class="lf" href="${url}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}<br>${chip(a, a.main ? 'princ' : '')}</span><span class="muted sm">${when(a.t)}</span></div>`; }).join('') || '<p class="muted">Aucun article répertorié pour l’instant.</p>'}</div>
+      <p><button class="sec small" id="toGlos">Voir tout le glossaire</button></p>`,
+    veille: () => `<h3>Veille Légifrance</h3>${Lex.data?.nb ? `<p class="muted sm">${Lex.data.nb} articles du tarif (A444) · vérifiés le ${Lex.fr(Lex.data.maj)}</p>
+        ${(Lex.data.changes || []).slice(0, N).map((c) => `<div class="lexc"><b>${esc(c.num)}</b> ${esc(c.type)} <span class="muted sm">le ${Lex.fr(c.date)}</span>${(artIndex.get(c.num) || []).map((x) => chip(x)).join('')}</div>`).join('') || '<p class="muted">Aucun changement détecté depuis la mise en place.</p>'}`
+      : `<p class="muted">${Lex.data?.etat ? esc(Lex.data.etat.message || 'Récupération en cours.') + ` (${Lex.data.etat.verifies || 0}/${Lex.data.etat.total || '?'} numéros vérifiés)` : 'Pas encore de données.'}</p>`}`,
+    valeurs: () => `<h3>Valeurs à jour <span class="muted sm">vérifiées le ${VALEURS_DATE}</span></h3><table class="stats vals">${VALEURS.map(([k, v, src, url]) => `<tr><td>${esc(k)}<br><span class="muted sm">${url ? `<a href="${url}" target="_blank" rel="noopener">${esc(src)} ↗</a>` : esc(src)}</span></td><td class="r"><b>${esc(v)}</b></td></tr>`).join('')}</table>
+      <p class="muted sm">Taux de chaque département : tableau officiel de la DGFiP (lien ci-dessus).</p>`,
+    avancement: () => `<h3>Avancement des fiches (actes et formalités)</h3><div class="stbar">${STATUTS.map(([k, l]) => `<button class="stb st-${k}" data-stgo="${k}"><b>${stc[k]}</b><span>${l}</span></button>`).join('')}</div>
+      <p class="muted sm">Clique sur un statut pour voir les actes concernés.</p>`,
+    activite: () => { const wk = (t) => t >= monday;
+      const a = [['Dossiers modifiés', cards.filter((c) => wk(c.t)).length], ['Fiches validées', cards.filter((c) => c.fiche.statut === 'valide' && wk(c.ficheT)).length],
+        ['Contrôles de taxe', controles.filter((k) => wk(k.d)).length], ['Tâches terminées', tasks.filter((t) => t.done && wk(t.fait || 0)).length], ['Tâches créées', tasks.filter((t) => wk(t.cree || 0)).length]];
+      return `<h3>Activité de la semaine <span class="muted sm">depuis lundi</span></h3><div class="acts">${a.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>`; },
+    chiffres: () => `<h3>En chiffres</h3><table class="stats">${SECTIONS.filter((s) => s.type === 'multi').map((s) => `<tr><td>${esc(s.nom)}</td><td class="r"><b>${count(s)}</b></td></tr>`).join('')}
+      <tr><td>Documents (PDF, Word, Excel…)</td><td class="r"><b>${files.length}</b></td></tr>
+      <tr><td>Google Drive</td><td class="r">${ds.connected ? (ds.last ? 'synchro ' + when(ds.last) : 'connecté') : 'non connecté'}${ds.pending ? ` · ${ds.pending} en attente` : ''}</td></tr></table>`,
+    nouveautes: () => { const L = self.CHANGELOG || [], cur = L[0];
+      return `<h3>Nouveautés ${cur ? `de la version ${esc(cur.v)}` : ''} ${cur && seenV !== cur.v ? '<span class="evtag">nouveau</span>' : ''}</h3>${cur ? `<ul class="news">${cur.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
+        <details><summary class="muted sm">Versions précédentes</summary>${L.slice(1).map((x) => `<p class="sm"><b>${esc(x.v)}</b> <span class="muted">${new Date(x.d).toLocaleDateString('fr-FR')}</span><br>${x.items.map(esc).join('<br>')}</p>`).join('')}</details>` : ''}`; },
+  };
+
+  $('#main').innerHTML = `<div class="hhead"><h2>Accueil</h2><div class="hbadges">${homeBadges()}</div>
+      <span class="hctl"><label class="muted sm">Afficher <select id="homeN">${[5, 10, 20].map((v) => `<option ${v === N ? 'selected' : ''}>${v}</option>`).join('')}</select> éléments</label>
+      <button class="sec small" id="homeCfg">⚙ Personnaliser</button></span></div>
+    <div id="homeCfgBox"></div>
+    <div class="hgrid">${layout.map(({ id }) => `<div class="card ${id === 'todo' || id === 'semaine' || id === 'jour' ? 'tasks' : ''}" id="hc-${id}">${R[id]()}</div>`).join('')}</div>`;
+  const M = $('#main');
+  $('#homeCfg').onclick = () => homeConfig();
+  M.querySelectorAll('[data-badge]').forEach((b) => (b.onclick = () => { if (b.dataset.badge === 'drive' && Drive.state.status === 'auth') connectGoogle(); else viewData(); }));
   $('#homeN').onchange = (e) => { localStorage.setItem('jcp.homeN', e.target.value); viewHome(); };
-  $('#toGlos').onclick = () => viewGlossaire();
-  $('#toTodo').onclick = () => viewTaches();
-  bindTasks($('#hTodo'), { redraw: viewHome, open: (id, s) => openDossier(id, s, () => viewHome()) });
-  agendaCard($('#hAgenda'), Math.min(N, 10));
-  $('#main').querySelectorAll('[data-stgo]').forEach((b) => (b.onclick = () => { viewMulti.st = b.dataset.stgo; show(SECTIONS[0]); }));
-  $('#main').querySelectorAll('[data-c]:not(.tdos)').forEach((b) => (b.onclick = () => {
+  const on = (sel, f) => { const el = $(sel); if (el) el.onclick = f; };
+  on('#toGlos', () => viewGlossaire()); on('#toTodo', () => viewTaches()); on('#toCtl', () => viewControle());
+  M.querySelectorAll('[data-stgo]').forEach((b) => (b.onclick = () => { viewMulti.st = b.dataset.stgo; show(SECTIONS[0]); }));
+  const bindOpen = (root) => root.querySelectorAll('[data-c]:not(.tdos)').forEach((b) => (b.onclick = () => {
     const card = byId.get(b.dataset.c), sec = SECTIONS.find((s) => s.id === b.dataset.s);
-    viewFolder(card, { title: card.name, sec, back: () => viewHome() });
+    if (card && sec) viewFolder(card, { title: card.name, sec, back: () => viewHome() });
   }));
+  bindOpen(M);
+  if ($('#hc-todo')) bindTasks($('#hc-todo'), { redraw: viewHome, open: (id, s) => openDossier(id, s, () => viewHome()) });
+  M.querySelectorAll('[data-ctl]').forEach((b) => (b.onclick = () => { const k = controles.find((x) => x.id === b.dataset.ctl); if (k) viewControle({ saved: k, back: () => viewHome() }); }));
+  M.querySelectorAll('.rvok').forEach((b) => (b.onclick = async () => {
+    const card = byId.get(b.dataset.rc), f = (await readJSON(card, FICHE_FILE)) || {};
+    (f.lexVu ||= {})[b.dataset.rn] = b.dataset.rd; await writeFile(card, FICHE_FILE, JSON.stringify(f, null, 2));
+    toast(`${card.name} : ${b.dataset.rn} revu ✓`); viewHome();
+  }));
+  // calculator
+  if ($('#cxSit')) {
+    const upd = () => {
+      const o = calcOpts[+$('#cxSit').value], x = o.x;
+      $('#cxLbl').textContent = x.mode === 'fraction' ? 'Émoluments de l’acte principal (€ HT)' : x.mode === 'fixe' ? 'Montant fixe' : 'Base (prix, valeur…) en €';
+      $('#cxIn').disabled = x.mode === 'fixe';
+      const r = Bareme.compute(x, $('#cxIn').value);
+      $('#cxOut').innerHTML = r.ok ? `<div class="cxres"><span>Émolument HT</span><b>${Taxe.eur(r.montant)}</b></div><div class="cxres"><span>TVA 20 %</span><b>${Taxe.eur(Math.round(r.montant * 20) / 100)}</b></div>
+        <div class="cxres tot"><span>TTC</span><b>${Taxe.eur(Math.round(r.montant * 120) / 100)}</b></div><p class="muted sm">${esc(r.detail || '')}</p>
+        <p><button class="linkbtn" data-c="${o.c.card.id}" data-s="${o.c.sec.id}">Ouvrir la fiche « ${esc(o.c.card.name)} »</button></p>`
+        : `<p class="muted sm">${r.err ? esc(r.err) : 'Saisis un montant.'}</p>`;
+      bindOpen($('#cxOut'));
+    };
+    $('#cxSit').onchange = upd; $('#cxIn').oninput = upd; upd();
+  }
+  // shared note (saved after a short pause)
+  if ($('#hNote')) { let tm; $('#hNote').oninput = () => { $('#hNoteSt').textContent = '…'; clearTimeout(tm);
+    tm = setTimeout(async () => { await Shared.set('accueil', 'note', $('#hNote').value); $('#hNoteSt').textContent = 'Enregistrée ' + when(Date.now()) + '.'; }, 800); }; }
+  if (self.CHANGELOG?.[0] && $('#hc-nouveautes')) localStorage.setItem('jcp.seenVersion', self.CHANGELOG[0].v);
+  // agenda-based cards
+  const agBox = $('#hc-agenda'), wantJ = $('#hJour') || $('#hSemaine');
+  if (!Drive.agendaOn()) { if (agBox) agendaCard(agBox, Math.min(N, 10)); return; }
+  if (agBox) agBox.innerHTML = '<h3>Agenda</h3><p class="muted">Chargement…</p>';
+  const r = await Drive.events(14);
+  if (current !== 'home') return;
+  if (agBox) agendaCard(agBox, Math.min(N, 10), r);
+  if (!wantJ) return;
+  const evs = r.list || [], today = new Date().toDateString(), in7 = Date.now() + 7 * 86400000;
+  if (r.needAuth && !r.list) { for (const id of ['#hJour', '#hSemaine']) if ($(id)) $(id).innerHTML = '<p class="muted">Autorise l’accès à l’agenda (carte Agenda) pour afficher ces informations.</p>'; return; }
+  const start = (e) => new Date(e.journee ? e.debut + 'T00:00:00' : e.debut);
+  if ($('#hJour')) {
+    const todays = evs.filter((e) => start(e).toDateString() === today);
+    $('#hJour').innerHTML = todays.map((e) => {
+      const c = dossierOfEvent(e, cards), open = c ? tasks.filter((t) => !t.done && t.dossier?.id === c.card.id) : [], miss = c ? missingOf(c) : [];
+      return `<div class="jev"><div class="jevh"><b>${e.journee ? 'Journée' : start(e).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b> ${esc(e.titre)}${e.lieu ? ` <span class="muted sm">📍 ${esc(e.lieu)}</span>` : ''}</div>
+        ${c ? `<div class="jevd">${chip(c)} ${statutBadge(c.fiche)}${miss.length ? ` <span class="muted sm">manque : ${esc(miss.join(', '))}</span>` : ''}${open.length ? ` <span class="due today">${open.length} tâche(s) ouverte(s)</span>` : ''}</div>` : ''}</div>`;
+    }).join('') || '<p class="muted">Aucun rendez-vous aujourd’hui.</p>';
+    bindOpen($('#hJour'));
+  }
+  if ($('#hSemaine')) {
+    const groups = new Map();
+    for (const e of evs.filter((x) => start(x).getTime() <= in7)) {
+      const c = dossierOfEvent(e, cards); if (!c) continue;
+      if (!groups.has(c.card.id)) groups.set(c.card.id, { c, evs: [] });
+      groups.get(c.card.id).evs.push(e);
+    }
+    const blocks = [...groups.values()].map((g) => ({ ...g, ts: tasks.filter((t) => !t.done && t.dossier?.id === g.c.card.id) }));
+    $('#hSemaine').innerHTML = blocks.map((g) => `<div class="wkd"><div class="jevd">${chip(g.c)} <span class="muted sm">${g.evs.map((e) => eventTime(e)).join(' · ')}</span></div>
+        ${g.ts.map((t) => taskRow(t, { dossier: true })).join('') || '<p class="muted sm">Aucune tâche pour ce dossier.</p>'}</div>`).join('')
+      || '<p class="muted">Aucun rendez-vous de la semaine n’est relié à un dossier. Crée les rendez-vous depuis la fiche du dossier (encadré « À faire »), ou mets le nom du dossier dans l’objet.</p>';
+    bindOpen($('#hSemaine'));
+    bindTasks($('#hSemaine'), { redraw: viewHome });
+  }
+}
+// choose and order the home cards (saved on this device)
+function homeConfig() {
+  const box = $('#homeCfgBox');
+  if (box.innerHTML) { box.innerHTML = ''; return; }
+  let L = homeLayout();
+  const draw = () => {
+    box.innerHTML = `<div class="card hcfg"><h3>Personnaliser l’accueil <span class="muted sm">(sur cet appareil)</span></h3>
+      <div class="hcfgl">${L.map((x, i) => `<div class="hcfgr"><label><input type="checkbox" data-i="${i}" ${x.on ? 'checked' : ''}> ${esc(HOME_CARDS.find(([k]) => k === x.id)[1])}</label>
+        <span><button class="ghost" data-up="${i}" ${i ? '' : 'disabled'} title="Monter">↑</button><button class="ghost" data-dn="${i}" ${i < L.length - 1 ? '' : 'disabled'} title="Descendre">↓</button></span></div>`).join('')}</div>
+      <div class="row"><button id="hcOk">Appliquer</button><button class="sec" id="hcReset">Ordre par défaut</button><button class="sec" id="hcX">Fermer</button></div></div>`;
+    box.querySelectorAll('[data-i]').forEach((c) => (c.onchange = () => { L[+c.dataset.i].on = c.checked; }));
+    box.querySelectorAll('[data-up]').forEach((b) => (b.onclick = () => { const i = +b.dataset.up; [L[i - 1], L[i]] = [L[i], L[i - 1]]; draw(); }));
+    box.querySelectorAll('[data-dn]').forEach((b) => (b.onclick = () => { const i = +b.dataset.dn; [L[i + 1], L[i]] = [L[i], L[i + 1]]; draw(); }));
+    $('#hcOk').onclick = () => { localStorage.setItem('jcp.homeLayout', JSON.stringify(L)); viewHome(); };
+    $('#hcReset').onclick = () => { localStorage.removeItem('jcp.homeLayout'); viewHome(); };
+    $('#hcX').onclick = () => { box.innerHTML = ''; };
+  };
+  draw();
 }
 
 /* ---------- glossary of legal articles ---------- */
