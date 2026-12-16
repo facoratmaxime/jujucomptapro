@@ -171,12 +171,15 @@ function renderNav() {
     <h2>Outils</h2>` +
     `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>` +
     `<button id="ctlNav" class="${current === 'controle' ? 'on' : ''}">Contrôler une taxe</button>` +
+    `<button id="tkNav" class="${current === 'tickets' ? 'on' : ''}">🎫 Tickets <span id="tkCount" class="ncount" hidden></span></button>` +
     `<h2>Ressources humaines</h2><button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>
      <h2>Données</h2><button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>
      <p class="version">${esc(versionText())}</p>`;
   $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
   $('#home').onclick = () => { if (leave()) { viewHome(); $('#nav').classList.remove('open'); } };
   $('#todoNav').onclick = () => { if (leave()) { viewTaches(); $('#nav').classList.remove('open'); } };
+  $('#tkNav').onclick = () => { if (leave()) { viewTickets(); $('#nav').classList.remove('open'); } };
+  Tickets.count().then((n) => { const el = $('#tkCount'); if (el) { el.hidden = !n; el.textContent = n; } }).catch(() => {});
   todoCount();
   $('#ctlNav').onclick = () => { if (leave()) { viewControle(); $('#nav').classList.remove('open'); } };
   $('#glos').onclick = () => { if (leave()) { viewGlossaire(); $('#nav').classList.remove('open'); } };

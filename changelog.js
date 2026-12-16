@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.9', d: '2026-12-16', items: [
+    'Tickets (menu Outils) : idées, améliorations et erreurs à corriger dans Not’axe, avec la partie concernée (Acte, Formalité…), la nature, une description, des fichiers et un statut.',
+    'Captures d’écran collées directement dans la description (Ctrl+V), échanges sur chaque ticket, historique des changements de statut.',
+  ] },
   { v: '3.8', d: '2026-12-16', items: [
     'Synchronisation : une fenêtre liste les changements venant des autres appareils (ajout, modification, renommage, suppression) et les conflits, avant qu’ils soient appliqués.',
     'Chaque changement peut être accepté ou refusé ; « Comparer les versions » montre les différences (champs de la fiche, lignes de texte, taille des PDF).',
