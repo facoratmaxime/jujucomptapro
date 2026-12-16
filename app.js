@@ -107,6 +107,7 @@ async function boot() {
   compta = await sub(root, 'Comptabilité');
   await sub(root, 'Ressources humaines');
   for (const s of SECTIONS) await sub(compta, s.nom);
+  Drive.reviewer = SyncReview.open; // window to accept or refuse the changes before a sync
   Drive.on(renderStatus);
   Drive.onRemoteChange(() => { Shared.forget(); setTimeout(Search.indexPdfs, 1500);
     if (rerender && !formDirty) rerender();
@@ -138,6 +139,7 @@ function renderStatus(s) {
   else if (s.status === 'offline') txt = '⚡ Hors ligne' + p;
   else if (s.status === 'auth') txt = '🔑 Reconnecter Google' + p;
   else if (s.status === 'error') txt = '⚠ Erreur de synchro' + p;
+  else if (s.status === 'review') txt = '⚖ Changements à valider';
   else if (s.status === 'ok') txt = (s.pending ? '⟳ ' : '✓ ') + 'Drive ' + fmtTime(s.last) + p;
   else txt = '☁ Drive' + p;
   el.textContent = txt;
@@ -150,7 +152,7 @@ async function statusClick() {
   if (!s.connected) return viewData();
   if (s.status === 'auth') return connectGoogle();
   if (s.status === 'error') { toast(s.error, 6000); }
-  Drive.sync();
+  Drive.sync(true);
 }
 async function connectGoogle(chooseAccount = false) {
   if (!Drive.clientId()) { viewData(); return toast('Renseigne d’abord l’identifiant client Google.', 4000); }
@@ -882,6 +884,7 @@ function homeBadges() {
   if (!s.connected) d = ['off', '☁ Google Drive : non connecté', 'Données enregistrées sur cet appareil uniquement'];
   else if (s.status === 'auth') d = ['err', '☁ Google Drive : à reconnecter', 'Session Google expirée : clique pour te reconnecter'];
   else if (s.status === 'error') d = ['err', '☁ Google Drive : erreur', s.error];
+  else if (s.status === 'review') d = ['warn', '☁ Google Drive : changements à valider', 'Clique pour ouvrir la fenêtre de validation'];
   else if (s.status === 'offline' || !navigator.onLine) d = ['warn', '☁ Google Drive : hors ligne', `${s.pending} modification(s) en attente`];
   else if (s.status === 'sync') d = ['warn', '☁ Google Drive : synchronisation…', ''];
   else d = [s.pending ? 'warn' : 'ok', `☁ Google Drive : ${s.pending ? s.pending + ' en attente' : 'synchronisé'}${s.last ? ' · ' + ago(s.last) : ''}`, ''];
@@ -1086,7 +1089,7 @@ async function viewHome() {
     <div class="hgrid">${layout.map(({ id }) => `<div class="card ${id === 'todo' || id === 'semaine' || id === 'jour' ? 'tasks' : ''}" id="hc-${id}">${R[id]()}</div>`).join('')}</div>`;
   const M = $('#main');
   $('#homeCfg').onclick = () => homeConfig();
-  M.querySelectorAll('[data-badge]').forEach((b) => (b.onclick = () => { if (b.dataset.badge === 'drive' && Drive.state.status === 'auth') connectGoogle(); else viewData(); }));
+  M.querySelectorAll('[data-badge]').forEach((b) => (b.onclick = () => { if (b.dataset.badge === 'drive' && Drive.state.status === 'auth') connectGoogle(); else if (b.dataset.badge === 'drive' && Drive.state.status === 'review') Drive.sync(true); else viewData(); }));
   $('#homeN').onchange = (e) => { localStorage.setItem('jcp.homeN', e.target.value); viewHome(); };
   const on = (sel, f) => { const el = $(sel); if (el) el.onclick = f; };
   on('#toGlos', () => viewGlossaire()); on('#toTodo', () => viewTaches()); on('#toCtl', () => viewControle());
@@ -1294,7 +1297,8 @@ async function viewFiles(sec, dir) {
 function syncInfo(s) {
   if (!s.connected) return '<p>Non connecté. Tes données sont enregistrées sur cet appareil uniquement.</p>';
   const st = { ok: '✓ À jour', sync: '⟳ ' + (s.progress || 'Synchronisation…'), offline: '⚡ Hors ligne : les modifications partiront au retour du réseau',
-    auth: '🔑 Session Google expirée : clique sur « Reconnecter »', error: '⚠ ' + esc(s.error), idle: '—' }[s.status] || '—';
+    auth: '🔑 Session Google expirée : clique sur « Reconnecter »', error: '⚠ ' + esc(s.error), idle: '—',
+    review: '⚖ Des changements attendent ta validation : clique sur « Synchroniser maintenant »' }[s.status] || '—';
   return `<p><b>Connecté</b> au dossier <i>Mon Drive › ${esc(ROOT_NAME)}</i>.</p>
     <p>${st}</p><p class="muted">Dernière synchro : ${s.last ? fmtTime(s.last) : 'jamais'} · Modifications en attente : ${s.pending}</p>`;
 }
@@ -1313,6 +1317,10 @@ async function viewData() {
       <div class="row">${s.connected
         ? `<button id="syncNow">Synchroniser maintenant</button>${s.status === 'auth' ? '<button id="conn">Reconnecter Google</button>' : ''}<button class="sec" id="disc">Déconnecter / changer de compte</button>`
         : `<button id="conn">Se connecter à Google Drive</button>`}</div>
+      <div class="rvset"><label for="rvMode">Avant chaque synchronisation, me montrer</label>
+        <select id="rvMode">${[['entrant', 'les changements venant des autres appareils et les conflits (recommandé)'], ['tout', 'tous les changements, y compris ceux faits ici'], ['jamais', 'rien : tout synchroniser automatiquement']]
+          .map(([v, l]) => `<option value="${v}" ${(localStorage.getItem('jcp.review') || 'entrant') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <p class="muted sm">Une fenêtre liste alors chaque changement (ajout, modification, renommage, suppression) : tu peux l’accepter ou le refuser, comparer les versions, et choisir quoi garder en cas de conflit. La liste des tâches, la note et les épingles de l’accueil sont fusionnées automatiquement.</p></div>
       ${s.connected ? '' : '<p class="muted">Google te proposera de choisir le compte : tu peux en ajouter un autre que celui du navigateur (« Utiliser un autre compte »).</p>'}
       <details style="margin-top:12px"><summary class="muted">Réglage technique : identifiant client Google</summary>
         <p class="muted">Inutile en temps normal : l’application le connaît déjà. Laisse vide pour utiliser celui par défaut.</p>
@@ -1328,7 +1336,8 @@ async function viewData() {
       <label class="btn sec">Choisir le dossier à importer<input type="file" id="impDir" webkitdirectory multiple hidden></label></div>
     <p class="muted">${usage}</p>`;
   if ($('#conn')) $('#conn').onclick = () => connectGoogle(!Drive.state.connected);
-  if ($('#syncNow')) $('#syncNow').onclick = () => Drive.sync();
+  if ($('#syncNow')) $('#syncNow').onclick = () => Drive.sync(true);
+  if ($('#rvMode')) $('#rvMode').onchange = (e) => { localStorage.setItem('jcp.review', e.target.value); toast('Réglage enregistré ✓'); };
   if ($('#disc')) $('#disc').onclick = async () => { if (confirm('Déconnecter Google Drive ? Tes données restent sur cet appareil.')) { await Drive.disconnect(); viewData(); } };
   $('#cidSave').onclick = () => {
     const raw = $('#cid').value.trim(), id = Drive.setClientId(raw);

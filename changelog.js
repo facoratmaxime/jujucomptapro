@@ -1,5 +1,11 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.8', d: '2026-12-16', items: [
+    'Synchronisation : une fenêtre liste les changements venant des autres appareils (ajout, modification, renommage, suppression) et les conflits, avant qu’ils soient appliqués.',
+    'Chaque changement peut être accepté ou refusé ; « Comparer les versions » montre les différences (champs de la fiche, lignes de texte, taille des PDF).',
+    'En cas de conflit : garder les deux versions, garder la sienne ou prendre celle de Drive.',
+    'Réglage dans « Google Drive et import » : changements des autres appareils (recommandé), tous les changements, ou synchro automatique sans fenêtre.',
+  ] },
   { v: '3.7', d: '2026-12-16', items: [
     'Formalités : la « Base de perception » du PDF est bien reprise (ex. 11,24 € pour les actes de l’état civil), y compris quand le montant est écrit « 11, 24 euro(s) ». Les fiches déjà enregistrées sont corrigées automatiquement.',
     'Menu réorganisé : Actes et Formalités en tête, chacun avec sa couleur, puis Textes de référence, Documents et Outils.',
