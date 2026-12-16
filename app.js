@@ -574,7 +574,7 @@ async function fillArticles() {
         const pdfs = (await entries(d)).filter((x) => x.kind === 'file' && /\.pdf$/i.test(x.name));
         if (!pdfs.length) continue;
         const stampA = pdfs.map((p) => p.id + ':' + (p.md5 || p.rev || 0)).join('|');
-        if ((await kvGet('ref4:' + d.id)) === stampA) continue;
+        if ((await kvGet('ref5:' + d.id)) === stampA) continue;
         const f = (await readJSON(d, FICHE_FILE)) || {};
         let text = '', missing = false;
         for (const p of pdfs) { const t = await Search.textOf(p); if (t == null) missing = true; else text += ' ' + t; }
@@ -598,7 +598,7 @@ async function fillArticles() {
           if (fromPdf && (f.base || '') !== per) Object.assign(upd, { base: per, baseAuto: true });
         }
         if (Object.keys(upd).length) { await writeFile(d, FICHE_FILE, JSON.stringify({ ...f, ...upd }, null, 2)); n++; }
-        await kvSet('ref4:' + d.id, stampA);
+        await kvSet('ref5:' + d.id, stampA);
       }
     }
   } finally { fillArticles.running = false; }
