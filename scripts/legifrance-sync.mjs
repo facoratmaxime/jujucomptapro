@@ -23,7 +23,7 @@ const TOKEN_URL = process.env.PISTE_TOKEN_URL || (SANDBOX ? 'https://sandbox-oau
 const API = process.env.PISTE_API_URL || (SANDBOX ? 'https://sandbox-api.piste.gouv.fr' : 'https://api.piste.gouv.fr') + '/dila/legifrance/lf-engine-app';
 const CODE_COMMERCE = 'LEGITEXT000005634379';
 const FROM = +(process.env.LF_FROM || 1), TO = +(process.env.LF_TO || 200);
-const MAX = +(process.env.LF_MAX || 40), PAUSE = +(process.env.LF_PAUSE ?? 1500);
+const MAX = +(process.env.LF_MAX || 60), PAUSE = +(process.env.LF_PAUSE ?? 1500);
 const MAX_WAIT = 90; // seconds: beyond that, the quota is exhausted for now -> stop and resume next run
 const RECHECK_ABSENT_DAYS = 60;
 const UA = 'Notaxe/1.0 (+https://github.com/facoratmaxime/jujucomptapro)';
@@ -92,16 +92,29 @@ async function article(num) {
   const s = await call('/search', { fond: 'CODE_ETAT', recherche: {
     champs: [{ typeChamp: 'NUM_ARTICLE', operateur: 'ET', criteres: [{ typeRecherche: 'EXACTE', valeur: num, operateur: 'ET' }] }],
     filtres: [{ facette: 'NOM_CODE', valeurs: ['Code de commerce'] }], pageNumber: 1, pageSize: 5, operateur: 'ET', sort: 'PERTINENCE', typePagination: 'ARTICLE' } });
-  const ids = [];
+  // keep only hits of the Code de commerce, the version in force first
+  const cands = [];
   for (const res of s?.results || []) {
-    for (const sec of res.sections || []) for (const ex of sec.extracts || []) if (ex.num === num && ex.id) ids.push(ex.id);
-    for (const ex of res.extracts || []) if (ex.num === num && ex.id) ids.push(ex.id);
+    const tj = JSON.stringify(res.titles || res.title || '');
+    const inCode = isCommerce(tj) || !/LEGITEXT|Code /.test(tj); // unknown origin: accepted, the article is checked below
+    const exs = [...(res.extracts || []), ...(res.sections || []).flatMap((sec) => sec.extracts || [])];
+    for (const ex of exs) if (ex.num === num && ex.id && inCode) cands.push({ id: ex.id, vig: /VIGUEUR/i.test(ex.legalStatus || ex.etat || '') && !/DIFF/i.test(ex.legalStatus || '') });
   }
-  if (!ids.length) return null;
+  if (!cands.length) return null;
+  cands.sort((x, y) => y.vig - x.vig);
   await sleep(PAUSE);
-  const a = await call('/consult/getArticle', { id: ids[0] });
-  return a?.article || a;
+  let a = await call('/consult/getArticle', { id: cands[0].id });
+  a = a?.article || a;
+  if (!a || (/LEGITEXT\d{12}/.test(JSON.stringify(a)) && !isCommerce(a))) return null; // belongs to another code
+  // an old version: fetch the version in force from its history
+  if (a.etat && a.etat !== 'VIGUEUR') {
+    const v = (a.articleVersions || []).find((x) => x.etat === 'VIGUEUR');
+    if (v?.id && v.id !== a.id) { await sleep(PAUSE); const b = await call('/consult/getArticle', { id: v.id }); if (b && isCommerce(b.article || b)) a = b.article || b; }
+  }
+  return a;
 }
+// does this search hit / article belong to the Code de commerce?
+const isCommerce = (o) => { const j = JSON.stringify(o || ''); return j.includes(CODE_COMMERCE) || /Code de commerce/i.test(j); };
 
 const day = (ms) => (ms && ms < 32000000000000 ? new Date(ms).toISOString().slice(0, 10) : null);
 const daysAgo = (d) => (d ? (Date.now() - Date.parse(d)) / 86400000 : Infinity);
@@ -109,12 +122,14 @@ const daysAgo = (d) => (d ? (Date.now() - Date.parse(d)) / 86400000 : Infinity);
 async function main() {
   let prev = {};
   try { prev = JSON.parse(await readFile(OUT, 'utf8')); } catch { /* first run */ }
+  const SCHEMA = 2; // 2: code check + version in force (earlier files may hold articles of other codes)
+  if (prev.schema !== SCHEMA) { if (prev.articles) console.log('Nouvelle méthode de récupération : on repart de zéro.'); prev = { maj: prev.maj }; }
   const articles = { ...(prev.articles || {}) }, absents = { ...(prev.absents || {}) };
   const changes = [];
   const wasAbsent = new Set(Object.keys(prev.absents || {})); // 'nouveau' only for a number known to be empty before
   const nums = []; for (let k = FROM; k <= TO; k++) nums.push(`A444-${k}`);
   const save = async (etat) => {
-    const data = { source: 'API Légifrance (DILA) via PISTE', code: 'Code de commerce', texte: CODE_COMMERCE,
+    const data = { schema: SCHEMA, source: 'API Légifrance (DILA) via PISTE', code: 'Code de commerce', texte: CODE_COMMERCE,
       maj: etat.ok ? today : prev.maj || null, nb: Object.keys(articles).length, plage: `A444-${FROM} à A444-${TO}`,
       etat: { ...etat, date: nowIso, verifies: nums.filter((n) => articles[n] || absents[n]).length, total: nums.length },
       changes: [...changes, ...(prev.changes || [])].slice(0, 100), absents, articles };
