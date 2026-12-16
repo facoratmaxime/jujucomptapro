@@ -160,7 +160,8 @@ async function connectGoogle(chooseAccount = false) {
 
 /* ---------- navigation ---------- */
 function renderNav() {
-  $('#nav').innerHTML = `<button id="home" class="${current === 'home' ? 'on' : ''}">🏠 Accueil</button><h2>Comptabilité</h2>` +
+  $('#nav').innerHTML = `<button id="home" class="${current === 'home' ? 'on' : ''}">🏠 Accueil</button>
+    <button id="todoNav" class="${current === 'taches' ? 'on' : ''}">✅ À faire <span id="todoCount" class="ncount" hidden></span></button><h2>Comptabilité</h2>` +
     SECTIONS.map((s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`).join('') +
     `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>` +
     `<button id="ctlNav" class="${current === 'controle' ? 'on' : ''}">Contrôler une taxe</button>` +
@@ -169,6 +170,8 @@ function renderNav() {
      <p class="version">${esc(versionText())}</p>`;
   $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
   $('#home').onclick = () => { if (leave()) { viewHome(); $('#nav').classList.remove('open'); } };
+  $('#todoNav').onclick = () => { if (leave()) { viewTaches(); $('#nav').classList.remove('open'); } };
+  todoCount();
   $('#ctlNav').onclick = () => { if (leave()) { viewControle(); $('#nav').classList.remove('open'); } };
   $('#glos').onclick = () => { if (leave()) { viewGlossaire(); $('#nav').classList.remove('open'); } };
   $('#data').onclick = () => { if (leave()) { viewData(); $('#nav').classList.remove('open'); } };
@@ -304,6 +307,7 @@ async function viewFolder(dir, opts) {
   rerender = () => viewFolder(dir, opts);
   if (!(await Nodes.get(dir.id)) || (await Nodes.get(dir.id)).deleted) { toast('Ce dossier a été supprimé sur un autre appareil.'); return back ? back() : show(sec); }
   const fiche = (await readJSON(dir, FICHE_FILE)) || {};
+  const dtasks = back ? (await Tasks.load()).filter((t) => t.dossier?.id === dir.id) : [];
   const all = await entries(dir);
   const files = all.filter((h) => h.kind === 'file' && h.name !== FICHE_FILE && h.name !== NOTES_FILE);
   let modeles = [];
@@ -360,6 +364,9 @@ async function viewFolder(dir, opts) {
     </div><div class="fcol">
     <div class="card"><h3>Documents</h3><div id="fl">${files.map((h, i) => fileRow(h, i, 'o', '📄')).join('') || '<p class="muted">Aucun document.</p>'}</div>
       <p><label class="btn sec">Ajouter un document<input type="file" id="add" multiple hidden></label></p></div>
+    ${back ? `<div class="card tasks" id="ftodo"><h3>À faire pour ce dossier</h3>${taskForm().replace('class="tform"', 'class="tform new"')}
+      ${dtasks.filter((t) => !t.done).map((t) => taskRow(t, { dossier: true })).join('')}
+      ${dtasks.some((t) => t.done) ? `<details><summary class="muted sm">${dtasks.filter((t) => t.done).length} tâche(s) faite(s)</summary>${dtasks.filter((t) => t.done).map((t) => taskRow(t, { dossier: true })).join('')}</details>` : ''}</div>` : ''}
     <div class="card"><h3>Commentaires / observations</h3><textarea id="notes" placeholder="Résumé du PDF, tes notes…">${esc(fiche.commentaires)}</textarea></div>
     ${back ? `<div class="card"><h3>Journal des cas particuliers</h3>
       <div class="jadd"><textarea id="jnew" rows="2" placeholder="Nouveau cas : situation rencontrée, décision prise, référence du dossier…"></textarea><button id="jbtn">Ajouter au journal</button></div>
@@ -367,6 +374,8 @@ async function viewFolder(dir, opts) {
         <span class="grow"></span><button class="ghost jed" title="Modifier">✎</button><button class="ghost jdel" title="Supprimer">🗑</button></div><div class="jt">${esc(e.t)}</div></div>`).join('') || '<p class="muted">Aucun cas noté pour l’instant.</p>'}</div></div>` : ''}
     </div></div>`;
   if (back) $('#back').onclick = () => { if (leave()) back(); };
+  if (back) bindTasks($('#ftodo'), { dossier: { id: dir.id, nom: dir.name, sec: sec.id }, redraw: async () => {
+    const keep = $('#notes').value, dirty = formDirty; await viewFolder(dir, opts); if (dirty) { $('#notes').value = keep; formDirty = true; $('#saved').textContent = 'Non enregistré'; } } });
   if (back) {
     $('#pdf').onclick = () => exportFolderPdf(dir, sec, title);
     if ($('#ctl')) $('#ctl').onclick = () => { if (leave()) viewControle({ card: dir, sec, back: () => viewFolder(dir, opts) }); };
@@ -451,7 +460,7 @@ async function viewFolder(dir, opts) {
     formDirty = true; $('#saved').textContent = 'Non enregistré'; $('#f_tarif').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }));
   const markDirty = () => { formDirty = true; $('#saved').textContent = 'Non enregistré'; $('#save').classList.add('dirty'); };
-  M.querySelectorAll('input[type=text], textarea').forEach((el) => { if (el.id !== 'jnew' && !el.closest('.jt')) el.oninput = markDirty; });
+  M.querySelectorAll('input[type=text], textarea').forEach((el) => { if (el.id !== 'jnew' && !el.closest('.jt') && !el.closest('.tasks')) el.oninput = markDirty; });
   /* editable list of legal articles: the first checked one is the main article */
   const artsInit = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean);
   const drawArts = (arts, princ) => {
@@ -676,6 +685,119 @@ async function viewControle(opts = {}) {
   };
 }
 
+/* ---------- to-do list ---------- */
+const PRIOS = [['haute', 'Urgent'], ['normale', 'Normal'], ['basse', 'Quand possible']];
+async function todoCount() {
+  try {
+    const c = Tasks.counts(await Tasks.load()), el = $('#todoCount'); if (!el) return;
+    const n = c.retard + c.aujourdhui; el.hidden = !n; el.textContent = n; el.className = 'ncount' + (c.retard ? ' late' : '');
+  } catch { /* ignore */ }
+}
+function dueText(d) {
+  if (!d) return '';
+  const t = Tasks.todayStr(), dt = new Date(d + 'T12:00:00');
+  const diff = Math.round((dt - new Date(t + 'T12:00:00')) / 86400000);
+  const lbl = diff === 0 ? 'aujourd’hui' : diff === 1 ? 'demain' : diff === -1 ? 'hier' : diff < 0 ? `il y a ${-diff} j` : diff < 7 ? dt.toLocaleDateString('fr-FR', { weekday: 'long' }) : dt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  return `<span class="due ${diff < 0 ? 'late' : diff === 0 ? 'today' : ''}">📅 ${lbl}</span>`;
+}
+// one task row; opts.dossier: hide the folder chip (already inside that folder)
+function taskRow(t, opts = {}) {
+  return `<div class="task ${t.done ? 'done' : ''} p-${t.prio || 'normale'}" data-t="${esc(t.id)}">
+    <input type="checkbox" class="tchk" ${t.done ? 'checked' : ''} title="${t.done ? 'Remettre à faire' : 'Marquer comme fait'}">
+    <div class="tbody"><div class="ttxt">${esc(t.texte)}</div>
+      <div class="tmeta">${t.prio === 'haute' ? '<span class="tprio">Urgent</span>' : ''}${t.done ? `<span class="muted sm">fait ${when(t.fait)}</span>` : dueText(t.due)}
+        ${t.dossier && !opts.dossier ? `<button class="chip tdos" data-c="${esc(t.dossier.id)}" data-s="${esc(t.dossier.sec)}">${esc(t.dossier.nom)}</button>` : ''}
+        ${t.note ? `<span class="muted sm tnote">${esc(t.note)}</span>` : ''}</div></div>
+    <button class="ghost ted" title="Modifier">✎</button><button class="ghost tdel" title="Supprimer">🗑</button></div>`;
+}
+function taskForm(t = {}) {
+  return `<div class="tform"><input class="tf-txt" placeholder="Nouvelle tâche… (ex. : relancer le client pour l’état hypothécaire)" value="${esc(t.texte || '')}">
+    <input type="date" class="tf-due" value="${esc(t.due || '')}" title="Échéance">
+    <select class="tf-prio" title="Priorité">${PRIOS.map(([k, l]) => `<option value="${k}" ${(t.prio || 'normale') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <button class="tf-ok">${t.id ? 'Enregistrer' : 'Ajouter'}</button>${t.id ? '<button class="sec tf-cancel">Annuler</button>' : ''}
+    ${t.id ? `<input class="tf-note" placeholder="Note (facultatif)" value="${esc(t.note || '')}">` : ''}</div>`;
+}
+// wires the rows and the add form inside box; redraw() is called after every change
+function bindTasks(box, { dossier = null, redraw, open } = {}) {
+  const read = (f) => ({ texte: f.querySelector('.tf-txt').value.trim(), due: f.querySelector('.tf-due').value, prio: f.querySelector('.tf-prio').value, ...(f.querySelector('.tf-note') ? { note: f.querySelector('.tf-note').value.trim() } : {}) });
+  const add = box.querySelector('.tform.new');
+  if (add) {
+    const go = async () => { const v = read(add); if (!v.texte) return add.querySelector('.tf-txt').focus();
+      await Tasks.upsert({ ...v, ...(dossier ? { dossier } : {}) }); toast('Tâche ajoutée ✓'); todoCount(); redraw(); };
+    add.querySelector('.tf-ok').onclick = go;
+    add.querySelector('.tf-txt').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  }
+  box.querySelectorAll('.task').forEach((row) => {
+    const id = row.dataset.t;
+    row.querySelector('.tchk').onchange = async (e) => { await Tasks.upsert({ id, done: e.target.checked, fait: e.target.checked ? Date.now() : null }); todoCount(); redraw(); };
+    row.querySelector('.tdel').onclick = async () => { if (!confirm('Supprimer cette tâche ?')) return; await Tasks.remove(id); todoCount(); redraw(); };
+    row.querySelector('.ted').onclick = async () => {
+      const t = (await Tasks.load()).find((x) => x.id === id); if (!t) return;
+      row.outerHTML = `<div class="task editing" data-t="${esc(id)}">${taskForm(t)}</div>`;
+      const f = box.querySelector(`.task.editing[data-t="${CSS.escape(id)}"] .tform`);
+      f.querySelector('.tf-txt').focus();
+      f.querySelector('.tf-ok').onclick = async () => { const v = read(f); if (!v.texte) return; await Tasks.upsert({ id, ...v }); todoCount(); redraw(); };
+      f.querySelector('.tf-cancel').onclick = () => redraw();
+    };
+    const dos = row.querySelector('.tdos'); if (dos && open) dos.onclick = () => open(dos.dataset.c, dos.dataset.s);
+  });
+}
+async function openDossier(id, secId, back) {
+  const card = await Nodes.get(id), sec = SECTIONS.find((s) => s.id === secId);
+  if (!card || card.deleted || !sec) return toast('Ce dossier n’existe plus.');
+  viewFolder(card, { title: card.name, sec, back });
+}
+async function viewTaches() {
+  current = 'taches'; renderNav(); formDirty = false;
+  rerender = () => viewTaches();
+  const list = await Tasks.load(), g = Tasks.group(list);
+  const showDone = viewTaches.done || false;
+  const sect = (k, l) => g[k].length ? `<h3 class="tgh ${k}">${l} <span class="muted">${g[k].length}</span></h3>${g[k].map((t) => taskRow(t)).join('')}` : '';
+  $('#main').innerHTML = `<h2>À faire</h2>
+    <div class="card tasks">${taskForm().replace('class="tform"', 'class="tform new"')}
+      <p class="muted sm">Les tâches sont enregistrées dans Not’axe et synchronisées avec Google Drive (fichier « ${Tasks.FILE} »). Pour une tâche liée à un dossier, ajoute-la depuis la fiche du dossier.</p>
+      ${sect('retard', 'En retard')}${sect('aujourdhui', 'Aujourd’hui')}${sect('semaine', '7 prochains jours')}${sect('plustard', 'Plus tard')}${sect('sansdate', 'Sans échéance')}
+      ${!list.some((t) => !t.done) ? '<p class="muted">Rien à faire pour l’instant 🎉</p>' : ''}
+      ${g.faites.length ? `<p><button class="sec small" id="tdone">${showDone ? 'Masquer' : 'Afficher'} les tâches faites (${g.faites.length})</button></p>
+        ${showDone ? g.faites.slice(0, 50).map((t) => taskRow(t)).join('') : ''}` : ''}</div>`;
+  bindTasks($('#main .tasks'), { redraw: viewTaches, open: (id, s) => openDossier(id, s, () => viewTaches()) });
+  if ($('#tdone')) $('#tdone').onclick = () => { viewTaches.done = !showDone; viewTaches(); };
+}
+
+/* ---------- Google Agenda (home page) ---------- */
+function eventTime(e) {
+  const d = new Date(e.journee ? e.debut + 'T00:00:00' : e.debut);
+  const day = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  return e.journee ? `${day} · journée` : `${day} · ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+}
+async function agendaCard(box, N) {
+  if (!Drive.agendaOn()) {
+    box.innerHTML = `<h3>Agenda</h3><p class="muted">Affiche ici tes prochains rendez-vous Google Agenda (lecture seule, même compte Google que Drive).</p>
+      <p><button id="agOn" ${Drive.state.connected ? '' : 'disabled'}>Autoriser l’accès à l’agenda</button></p>${Drive.state.connected ? '' : '<p class="muted sm">Connecte d’abord Google Drive.</p>'}`;
+    const b = box.querySelector('#agOn'); if (b) b.onclick = () => agendaAuth(box, N);
+    return;
+  }
+  box.innerHTML = '<h3>Agenda</h3><p class="muted">Chargement…</p>';
+  const r = await Drive.events(14);
+  const today = new Date().toDateString();
+  const items = (r.list || []).filter((e) => new Date(e.fin || e.debut) >= new Date() || e.journee).slice(0, N);
+  box.innerHTML = `<h3>Agenda <span class="muted sm">14 prochains jours</span></h3>
+    ${r.error ? `<p class="warnbox">${esc(r.error)}</p>` : ''}
+    ${r.needAuth ? `<p class="muted sm">${r.needAuth === 'session' ? 'Session Google expirée.' : 'L’accès à l’agenda doit être autorisé.'} <button class="sec small" id="agAuth">${r.needAuth === 'session' ? 'Se reconnecter' : 'Autoriser'}</button></p>` : ''}
+    ${r.offline ? '<p class="muted sm">Hors ligne : derniers rendez-vous connus.</p>' : ''}
+    <div class="list">${items.map((e) => `<a class="item hm ev ${new Date(e.journee ? e.debut + 'T00:00:00' : e.debut).toDateString() === today ? 'evtoday' : ''}" ${e.lien ? `href="${esc(e.lien)}" target="_blank" rel="noopener"` : ''}>
+      <span class="t">${esc(e.titre)}${e.lieu ? `<br><span class="muted sm">📍 ${esc(e.lieu)}</span>` : ''}</span><span class="muted sm">${eventTime(e)}</span></a>`).join('')
+      || (r.list ? '<p class="muted">Aucun rendez-vous dans les 14 prochains jours.</p>' : '')}</div>
+    ${r.date ? `<p class="muted sm">Mis à jour ${when(r.date)} · <button class="linkbtn" id="agOff">ne plus afficher</button></p>` : ''}`;
+  const a = box.querySelector('#agAuth'); if (a) a.onclick = () => agendaAuth(box, N);
+  const o = box.querySelector('#agOff'); if (o) o.onclick = () => { Drive.disableAgenda(); agendaCard(box, N); };
+}
+async function agendaAuth(box, N) {
+  try { await Drive.enableAgenda(); toast('Agenda connecté ✓'); }
+  catch (e) { toast(e.message, 6000); }
+  agendaCard(box, N);
+}
+
 /* ---------- connection badges (home page) ---------- */
 function homeBadges() {
   const s = Drive.state, ago = (t) => (t ? when(t) : '');
@@ -768,9 +890,15 @@ async function viewHome() {
   const row = (x, extra = '') => `<button class="item hm" data-c="${x.card.id}" data-s="${x.sec.id}"><span class="t">${esc(x.card.name)}<br><span class="muted sm">${esc(x.sec.nom)}${extra}</span></span><span class="muted sm">${when(x.t)}</span></button>`;
   const ds = Drive.state;
   const badges = homeBadges();
+  const tasks = await Tasks.load(), tg = Tasks.group(tasks);
   $('#main').innerHTML = `<div class="hhead"><h2>Accueil</h2><div class="hbadges">${badges}</div>
       <label class="muted sm">Afficher <select id="homeN">${[5, 10, 20].map((v) => `<option ${v === N ? 'selected' : ''}>${v}</option>`).join('')}</select> éléments</label></div>
     <div class="hgrid">
+      <div class="card tasks" id="hTodo"><h3>À faire</h3>${(() => {
+        const sel = [...tg.retard, ...tg.aujourdhui, ...tg.semaine, ...tg.sansdate.filter((t) => t.prio === 'haute')].slice(0, N);
+        return `${taskForm().replace('class="tform"', 'class="tform new"')}${sel.map((t) => taskRow(t)).join('') || '<p class="muted">Rien d’urgent 🎉</p>'}
+          <p><button class="sec small" id="toTodo">Toutes les tâches (${tasks.filter((t) => !t.done).length})</button></p>`; })()}</div>
+      <div class="card" id="hAgenda"></div>
       <div class="card"><h3>Derniers dossiers consultés</h3><div class="list">${recent.map((x) => row(x)).join('') || '<p class="muted">Aucun pour l’instant sur cet appareil.</p>'}</div></div>
       <div class="card"><h3>Derniers ajouts et modifications</h3><div class="list">${modified.map((x) => row(x)).join('') || '<p class="muted">Aucun dossier pour l’instant.</p>'}</div></div>
       <div class="card"><h3>Derniers articles de loi répertoriés</h3><div class="list">${arts.map((a) => {
@@ -792,8 +920,11 @@ async function viewHome() {
   $('#main').querySelectorAll('[data-badge]').forEach((b) => (b.onclick = () => { if (b.dataset.badge === 'drive' && Drive.state.status === 'auth') connectGoogle(); else viewData(); }));
   $('#homeN').onchange = (e) => { localStorage.setItem('jcp.homeN', e.target.value); viewHome(); };
   $('#toGlos').onclick = () => viewGlossaire();
+  $('#toTodo').onclick = () => viewTaches();
+  bindTasks($('#hTodo'), { redraw: viewHome, open: (id, s) => openDossier(id, s, () => viewHome()) });
+  agendaCard($('#hAgenda'), Math.min(N, 10));
   $('#main').querySelectorAll('[data-stgo]').forEach((b) => (b.onclick = () => { viewMulti.st = b.dataset.stgo; show(SECTIONS[0]); }));
-  $('#main').querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => {
+  $('#main').querySelectorAll('[data-c]:not(.tdos)').forEach((b) => (b.onclick = () => {
     const card = byId.get(b.dataset.c), sec = SECTIONS.find((s) => s.id === b.dataset.s);
     viewFolder(card, { title: card.name, sec, back: () => viewHome() });
   }));

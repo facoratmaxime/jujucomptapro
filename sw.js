@@ -2,7 +2,7 @@
 // Google APIs (other origins) are never intercepted.
 importScripts('version.js');
 const CACHE = 'notax-' + self.APP_VERSION;
-const SHELL = ['./', 'index.html', 'style.css', 'version.js', 'config.js', 'store.js', 'drive.js', 'taxe.js', 'search.js', 'paie.js', 'controle.js', 'bareme.js', 'formalites.js', 'lex.js', 'app.js', 'manifest.webmanifest',
+const SHELL = ['./', 'index.html', 'style.css', 'version.js', 'config.js', 'store.js', 'drive.js', 'taxe.js', 'search.js', 'paie.js', 'controle.js', 'bareme.js', 'formalites.js', 'lex.js', 'tasks.js', 'app.js', 'manifest.webmanifest',
   'favicon.png', 'logo-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'lib/pdf.min.js', 'lib/pdf.worker.min.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
