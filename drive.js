@@ -28,9 +28,9 @@ const Drive = (() => {
   const cleanId = (v) => (String(v || '').match(/[\w-]+\.apps\.googleusercontent\.com/) || [''])[0];
   const clientId = () => cleanId(localStorage.getItem('jcp.clientId')) || cleanId(window.GOOGLE_CLIENT_ID);
   let token = null, exp = 0;
-  try { const s = JSON.parse(sessionStorage.getItem('jcp.token') || 'null'); if (s && s.exp > Date.now()) ({ token, exp } = s), calGranted = !!s.cal; } catch { /* ignore */ }
+  try { const s = JSON.parse(localStorage.getItem('jcp.token') || 'null'); if (s && s.exp > Date.now()) ({ token, exp } = s), calGranted = !!s.cal; } catch { /* ignore */ }
   const hasToken = () => !!token && Date.now() < exp;
-  const clearToken = () => { token = null; exp = 0; sessionStorage.removeItem('jcp.token'); };
+  const clearToken = () => { token = null; exp = 0; localStorage.removeItem('jcp.token'); };
 
   let gis = null;
   function loadGis() {
@@ -56,11 +56,12 @@ const Drive = (() => {
           if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return rej(new Error('L’accès à Google Drive n’a pas été autorisé.'));
           calGranted = google.accounts.oauth2.hasGrantedAllScopes(r, CAL_APP, CAL_RO);
           token = r.access_token; exp = Date.now() + (Number(r.expires_in || 3600) - 120) * 1000;
-          sessionStorage.setItem('jcp.token', JSON.stringify({ token, exp, cal: calGranted })); res();
+          localStorage.setItem('jcp.token', JSON.stringify({ token, exp, cal: calGranted })); res();
         },
         error_callback: (e) => rej(new Error(e?.type === 'popup_closed' ? 'Fenêtre de connexion fermée.' : `Connexion Google impossible (${e?.type || 'erreur'}).`)),
       });
-      c.requestAccessToken({ prompt });
+      const hint = localStorage.getItem('jcp.email');
+      c.requestAccessToken({ prompt, ...(hint && prompt !== 'select_account' ? { login_hint: hint } : {}) });
     });
   }
 
@@ -462,6 +463,9 @@ const Drive = (() => {
       return fetchBlob(n);
     };
     addEventListener('online', () => sync());
+    document.addEventListener('click', renewOnGesture, true);
+    document.addEventListener('keydown', renewOnGesture, true);
+    if (state.connected && hasToken() && !localStorage.getItem('jcp.email')) rememberEmail();
     addEventListener('offline', () => emit({ status: 'offline' }));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
     setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 5 * 60 * 1000);
@@ -472,10 +476,29 @@ const Drive = (() => {
   async function connect(chooseAccount = false) {
     await signIn(chooseAccount ? 'select_account' : '');
     await kvSet('google', { since: Date.now() });
+    rememberEmail();
     state.connected = true;
     await sync();
   }
+  // the account's address, so a renewed session goes straight to the same (pro) account
+  async function rememberEmail() {
+    try { const u = (await (await api('/about?fields=user(emailAddress)')).json()).user; if (u?.emailAddress) localStorage.setItem('jcp.email', u.emailAddress); } catch { /* ignore */ }
+  }
+  /* Google gives browser apps 1-hour sessions. Shortly before the end (or once it has ended), the next tap
+     or key in the app renews it silently: a Google window opens and closes by itself, nothing to type. */
+  let renewing = false, renewFail = 0;
+  function renewOnGesture() {
+    if (renewing || !state.connected || !navigator.onLine || !clientId() || !window.google?.accounts?.oauth2) return;
+    if (token && exp - Date.now() > 10 * 60 * 1000) return;
+    if (Date.now() - renewFail < 2 * 60 * 1000) return;
+    renewing = true;
+    signIn('').then(() => {
+      if (!localStorage.getItem('jcp.email')) rememberEmail();
+      if (state.status === 'auth') sync(); else emit({});
+    }).catch(() => { renewFail = Date.now(); }).finally(() => { renewing = false; });
+  }
   async function disconnect() {
+    localStorage.removeItem('jcp.email');
     try { if (token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(token, () => {}); } catch { /* ignore */ }
     clearToken(); await kvDel('google');
     emit({ connected: false, status: 'idle' });

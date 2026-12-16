@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.12', d: '2026-12-16', items: [
+    'Geste « retour » (et bouton retour) : revient à l’écran précédent au lieu de fermer l’application ; ferme d’abord le menu ; demande avant d’abandonner des modifications non enregistrées.',
+    'Connexion Google : la session survit à la fermeture de l’application et se renouvelle toute seule au premier geste quand elle arrive à sa fin (une fenêtre Google s’ouvre et se ferme seule), sur le même compte.',
+  ] },
   { v: '3.11', d: '2026-12-16', items: [
     'Formalités : quand le PDF n’a pas de paragraphe « Base de perception », la base des émoluments reprend le montant de la « Tarification » (ex. 0,19 € pour l’archivage numérisé des actes). Toutes les fiches sont relues automatiquement.',
   ] },

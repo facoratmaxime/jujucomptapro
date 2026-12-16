@@ -184,9 +184,9 @@ function renderNav() {
   $('#ctlNav').onclick = () => { if (leave()) { viewControle(); $('#nav').classList.remove('open'); } };
   $('#glos').onclick = () => { if (leave()) { viewGlossaire(); $('#nav').classList.remove('open'); } };
   $('#data').onclick = () => { if (leave()) { viewData(); $('#nav').classList.remove('open'); } };
-  $('#paie').onclick = () => { if (leave()) { current = 'paie'; renderNav(); rerender = null; Paie.view($('#main'), esc); $('#nav').classList.remove('open'); } };
+  $('#paie').onclick = () => { if (leave()) { viewPaie(); $('#nav').classList.remove('open'); } };
 }
-$('#menuBtn').onclick = () => $('#nav').classList.toggle('open');
+$('#menuBtn').onclick = () => { const o = $('#nav').classList.toggle('open'); if (o) AppHistory.overlay(); };
 function leave() {
   if (formDirty && !confirm('Tes notes ne sont pas enregistrées. Quitter quand même ?')) return false;
   formDirty = false; return true;
@@ -1373,5 +1373,60 @@ async function importTree(files) {
   toast(`${added} fichier(s) importé(s)${skipped ? `, ${skipped} déjà présent(s)` : ''} ✓`, 5000);
   show(SECTIONS[0]); reportFailures(fails, 'fichier(s)'); setTimeout(Search.indexPdfs, 2000);
 }
+
+async function viewPaie() { current = 'paie'; renderNav(); rerender = null; formDirty = false; Paie.view($('#main'), esc); }
+
+/* ---------- back gesture / back button: go to the previous screen instead of leaving the app ----------
+   Each screen function is wrapped: opening a screen adds a browser history entry; redrawing the same
+   screen (after a sync, a save…) replaces it. A screen opened from inside another one (show → list) is
+   recorded once. "Back" closes the menu or a panel first, and asks before leaving unsaved changes. */
+const AppHistory = (() => {
+  const stack = []; let cur = -1, depth = 0, restoring = false;
+  const KEYS = {
+    viewHome: () => 'home', viewTaches: () => 'taches', viewTickets: () => 'tickets', viewTicket: (id) => 'ticket:' + (id || 'new'),
+    viewGlossaire: () => 'glossaire', viewData: () => 'data', viewPaie: () => 'paie', viewSearch: (q) => 'search:' + q,
+    viewControle: (o = {}) => 'controle:' + (o.card?.id || o.saved?.id || ''), show: (sec) => 'sec:' + sec.id,
+    viewMulti: (sec, dir) => 'multi:' + sec.id + ':' + dir?.id, viewFiles: (sec, dir) => 'files:' + sec.id + ':' + dir?.id,
+    viewFolder: (dir) => 'folder:' + dir?.id,
+  };
+  function record(name, args) {
+    if (restoring) return;
+    const key = KEYS[name](...args), e = { name, args, key };
+    if (cur >= 0 && stack[cur].key === key) { stack[cur] = e; return; } // same screen redrawn
+    if (cur >= 0 && stack[cur].key === 'ticket:new' && key.startsWith('ticket:')) { stack[cur] = e; history.replaceState({ nx: cur }, ''); return; } // new ticket just created
+    stack.splice(cur + 1); stack.push(e); cur = stack.length - 1;
+    if (cur === 0) history.replaceState({ nx: cur }, ''); else history.pushState({ nx: cur }, '');
+  }
+  function wrap(name) {
+    const fn = window[name];
+    window[name] = function (...args) {
+      if (depth === 0) record(name, args);
+      depth++;
+      let r; try { r = fn.apply(this, args); } finally { if (!(r && r.then)) depth--; }
+      if (r && r.then) return r.finally(() => { depth--; });
+      return r;
+    };
+  }
+  // an open menu or panel takes one "back"
+  function overlay() { history.pushState({ nx: cur, overlay: true }, ''); }
+  function closeOverlays() {
+    let closed = false;
+    if ($('#nav').classList.contains('open')) { $('#nav').classList.remove('open'); closed = true; }
+    const cfg = $('#homeCfgBox'); if (cfg && cfg.innerHTML) { cfg.innerHTML = ''; closed = true; }
+    return closed;
+  }
+  addEventListener('popstate', async (ev) => {
+    if (document.querySelector('.rvmodal')) { history.pushState({ nx: cur }, ''); return; } // sync window: choose first
+    const target = ev.state?.nx;
+    if (closeOverlays() || target == null || target === cur) return;
+    if (formDirty && !confirm('Des modifications ne sont pas enregistrées. Les abandonner ?')) { history.pushState({ nx: cur }, ''); return; }
+    formDirty = false;
+    const e = stack[target]; if (!e) return;
+    cur = target; restoring = true; depth++;
+    try { await window[e.name](...e.args); } finally { restoring = false; depth--; }
+  });
+  return { wrap, overlay, init() { Object.keys(KEYS).forEach(wrap); } };
+})();
+AppHistory.init();
 
 boot().catch((e) => { console.error(e); $('#main').innerHTML = `<div class="card"><h3>Erreur au démarrage</h3><p>${esc(e.message)}</p></div>`; });
