@@ -9,8 +9,8 @@
  "etat": {
   "ok": true,
   "partiel": true,
-  "message": "Première récupération en cours : 20 numéro(s) restant(s).",
-  "date": "2026-12-16T11:44:59.927Z",
+  "message": "Quota PISTE atteint après 0 vérification(s) : reprise au prochain lancement.",
+  "date": "2026-12-16T21:05:18.547Z",
   "verifies": 180,
   "total": 200
  },
