@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.10', d: '2026-12-16', items: [
+    'Formalités : lecture de la « Base de perception » plus tolérante (montant découpé ou séparé de « euro(s) » dans le texte du PDF). Les fiches sont relues automatiquement.',
+  ] },
   { v: '3.9', d: '2026-12-16', items: [
     'Tickets (menu Outils) : idées, améliorations et erreurs à corriger dans Not’axe, avec la partie concernée (Acte, Formalité…), la nature, une description, des fichiers et un statut.',
     'Captures d’écran collées directement dans la description (Ctrl+V), échanges sur chaque ticket, historique des changements de statut.',

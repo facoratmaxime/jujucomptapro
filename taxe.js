@@ -172,9 +172,11 @@ const Taxe = (() => {
 
   /* "Base de perception : 15,09 €" in a formality PDF -> "15,09 €" (amount if there is one, else the short text) */
   // amounts as written in the tariff commentaries: "11, 24 euro(s)", "1 234,56 €", "15 euros"
-  const AMOUNT = /(\d{1,3}(?:[\s  .]\d{3})*(?:\s?,\s?\d{1,2})?)\s*(?:€|euros?(?:\s?\(s\))?|EUR\b)/gi;
+  const AMOUNT = /(\d{1,3}(?:[\s  .]\d{3})*(?:\s*[,，]\s*\d{1,2})?)\s*(?:€|euros?(?:\s*\(\s*s\s*\))?|EUR\b)/gi;
+  // a decimal amount without its currency (the PDF may put "euro(s)" elsewhere in the text)
+  const DECIMAL = /(?:^|[^\d,.])(\d{1,3}(?:[\s  .]\d{3})*\s*[,，]\s*\d{2})(?![\d%])/g;
   function amountOf(str) {
-    const v = parseFloat(str.replace(/[\s  ]/g, '').replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.'));
+    const v = parseFloat(str.replace(/[\s  ]/g, '').replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(/[,，]/, '.'));
     if (isNaN(v)) return '';
     return v.toLocaleString('fr-FR', { minimumFractionDigits: /,\s?\d{1,2}$/.test(str) ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
   }
@@ -191,6 +193,7 @@ const Taxe = (() => {
     if (/[ée]molument\s+fixe|montant\s+fixe|forfait/i.test(sect)) {
       const tarif = t.match(/Tarification\b(.{0,600})/i);
       for (const zone of [tarif ? tarif[1] : '', t]) { AMOUNT.lastIndex = 0; const x = AMOUNT.exec(zone); if (x) return amountOf(x[1]); }
+      if (tarif) { DECIMAL.lastIndex = 0; const x = DECIMAL.exec(tarif[1].replace(/\b(?:19|20)\d{2}\b/g, ' ')); if (x) return amountOf(x[1]); }
     }
     // a short wording ("le prix", "la valeur du bien"), never a whole sentence
     const short = sect.split(/[.;]\s|\s[–-]\s/)[0].trim();
