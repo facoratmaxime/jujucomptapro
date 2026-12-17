@@ -99,6 +99,15 @@
    "nature": "question",
    "auteur": "Claude",
    "cree": "2026-12-17"
+  },
+  {
+   "id": "q13",
+   "titre": "Ton modèle de taxe n'a pas de droits d'enregistrement : pourquoi ?",
+   "description": "Dans la pré-taxe n° 59011 (vente de lots de copropriété), le Trésor ne contient que la CSI (15 €), sans droits de mutation. Est-ce parce que c'est un modèle (prix fictif), ou les droits sont-ils calculés à part dans Notafrais ? Dans Not'axe, la pré-taxe les calcule (taux du département). Je les garde ?",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
   }
  ]
 }

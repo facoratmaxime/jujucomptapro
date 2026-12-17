@@ -47,10 +47,28 @@ const PT = (() => {
     { rub: 'Divers', sous: '', actes: [['decomptes', 'Décomptes acquéreur et vendeur'], ['prorata', 'Prorata de charges et de taxe foncière'], ['usufruit', 'Usufruit fiscal'], ['plus-values', 'Plus-values immobilières'], ['echeancier', 'Échéancier de prêt']] },
   ];
 
+  /* ---------- the office's standard pre-tax for a sale of co-ownership lots (Justine's model, 22/09/2026) ---------- */
+  const MODELE_COPRO = [
+    ['181-1', 'Vérification casier judiciaire', 1, 37.73], ['214', 'Copie archivage numérisé des actes', 1, 0.19],
+    ['188', 'Réquisition de publication (publicité foncière)', 1, 18.87], ['194', 'Formalités forfaitaires', 1, 339.58],
+    ['206', 'Imposition des plus-values', 1, 56.60], ['204', 'Obtention documents relatifs à la copropriété', 1, 56.60],
+    ['187', 'Purge droit de préemption urbain', 1, 37.73], ['221B', 'Diagnostic amiante', 1, 15.09],
+    ['221C', 'Diagnostic installation intérieure de gaz', 1, 15.09], ['221D', 'Diagnostic installation intérieure d’électricité', 1, 15.09],
+    ['221E', 'Diagnostic de performance énergétique (DPE)', 1, 15.09], ['221I', 'Diagnostic exposition au plomb', 2, 15.09],
+    ['221J', 'Diagnostic termites', 1, 15.09], ['204', 'Obtention documents relatifs à l’urbanisme', 1, 56.60],
+    ['221F', 'État des risques naturels et technologiques (ERNT)', 1, 15.09], ['195', 'Transmission CSN informations mutations immobilières', 1, 15.31],
+    ['216', 'Notification syndic postérieure (art. 20)', 1, 15.09], ['216', 'Notification syndic postérieure (art. 6)', 1, 15.09],
+    ['216', 'Notification syndic', 1, 15.09], ['220', 'Certificat de mesurage (loi Carrez)', 1, 15.09],
+    ['219', 'Consultation base de données Géorisques', 1, 11.32], ['219', 'Consultation base de données BODACC', 1, 11.32],
+    ['219', 'Consultation base de données GAFI', 1, 11.32], ['204', 'Obtention tout document — gel des avoirs', 2, 56.60],
+    ['204', 'Obtention tout document — LCB-FT', 2, 56.60],
+  ].map(([code, libelle, qte, pu]) => ({ code, libelle, qte, pu }));
+  const DEBOURS_MODELE = [['État sur formalités', 12], ['État hors formalités', 12], ['ADSN – MICEN', 7.14]];
+
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
     dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: 4.5, tarif: '2021', acquereur: 'aucun', bien: 'copro',
-    revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, avant: 'agence', honoraires: '', formalites: 1400, debours: 300, remise: 0, ref: '',
+    revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   function venteAncien(input, ctx = {}) {
     const v = { ...VENTE_DEFAUTS, ...input };
@@ -70,18 +88,24 @@ const PT = (() => {
       if (rem > 0) { lines.push({ k: 'remise', cat: 'notaire', lib: `Remise de ${pct(taux)} sur la part au-delà de 100 000 €`, montant: -rem, art: 'A444-174' }); emolTotal = r2(emolTotal - rem); }
       if (num(v.remise) > 20) warn.push('La remise est limitée à 20 % (article A. 444-174) : 20 % appliqués.');
     }
-    // 2. formalities: those ticked in the act's sheet (Actes › …), otherwise a provisional lump sum
-    const liste = Array.isArray(v.formalitesListe) && v.formSource ? v.formalitesListe : null;
+    // 2. formalities: those ticked in the act's sheet (Actes › …), else the office's model, else a lump sum
+    //    the number of pages sets the quantity of the digital archiving copy (code 214)
+    const pages = num(v.pages) || 0;
+    const withPages = (l) => l.map((f) => (pages && String(f.code).trim() === '214' ? { ...f, qte: pages } : f));
+    const fromSheet = Array.isArray(v.formalitesListe) && v.formSource && v.formSource !== '__forfait';
+    const liste = fromSheet ? withPages(v.formalitesListe) : v.formSource === '__forfait' ? null : withPages(MODELE_COPRO);
     let form;
     if (liste) {
       form = r2(liste.reduce((a, f) => a + (num(f.qte) || 0) * (num(f.pu) || 0), 0));
       lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form,
-        detail: [`D’après la fiche d’acte « ${v.formSource} » :`, ...liste.map((f) => `${f.code ? f.code + ' · ' : ''}${f.libelle} : ${num(f.qte) || 0} × ${num(f.pu) != null ? eur(num(f.pu)) : '? €'}`)] });
+        detail: [fromSheet ? `D’après la fiche d’acte « ${v.formSource} » :` : 'Modèle de l’étude — vente de lots de copropriété :',
+          ...liste.map((f) => `${f.code ? f.code + ' · ' : ''}${f.libelle} : ${num(f.qte) || 0} × ${num(f.pu) != null ? eur(num(f.pu)) : '? €'}`)] });
       if (liste.some((f) => num(f.pu) == null)) warn.push('Certaines formalités cochées n’ont pas de montant : complète leur base dans la rubrique Formalités.');
+      if (!fromSheet && v.bien && v.bien !== 'copro') warn.push('Le modèle de formalités est celui d’une vente de lots de copropriété : adapte-le pour une maison (fiche d’acte).');
     } else {
       form = r2(num(v.formalites));
       lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form, provisoire: true,
-        detail: ['Forfait provisoire, modifiable : choisis plutôt la fiche d’acte dont les formalités sont cochées.'] });
+        detail: ['Forfait saisi à la main.'] });
     }
     // 3. cap: fees of the deed + formalities cannot exceed 10 % of the value, nor go below 90 € (R. 444-9, A. 444-175)
     const somme = r2(emolTotal + form), plafond = Math.max(r2(prix * 0.10), 90);
@@ -122,8 +146,10 @@ const PT = (() => {
     if (meubles) det.push(`Meubles (${eur(meubles)}) exclus de l’assiette des droits.`);
     lines.push({ k: 'droits', cat: 'etat', lib: 'Droits de mutation (taxe de publicité foncière)', montant: droits, detail: det });
     // 8. disbursements: provisional lump sum
-    const deb = r2(num(v.debours));
-    lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: deb, provisoire: true, detail: ['Forfait provisoire, modifiable : détail à définir avec Justine.'] });
+    const debModele = v.debours === '' || v.debours == null;
+    const deb = debModele ? r2(DEBOURS_MODELE.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
+    lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: deb,
+      detail: debModele ? ['Modèle de l’étude :', ...DEBOURS_MODELE.map(([l, m]) => `${l} : ${eur(m)}`)] : ['Montant saisi à la main.'] });
     if (v.contratEnMains) warn.push('Vente « contrat en mains » : mêmes frais, payés par le vendeur (le décompte vendeur / acquéreur viendra plus tard).');
     if (meubles && meubles > prix * 0.15) warn.push('Les meubles dépassent 15 % du prix : vérifie que leur valeur est justifiée.');
 
@@ -133,7 +159,7 @@ const PT = (() => {
   }
 
   const ACTES = { 'vente-ancien': { titre: 'Vente dans l’ancien', compute: venteAncien, defauts: VENTE_DEFAUTS } };
-  return { CATALOGUE, ACTES, BAREME_VENTE, baremeConforme, tranches, venteAncien, eur, pct, num, r2 };
+  return { CATALOGUE, ACTES, BAREME_VENTE, baremeConforme, tranches, venteAncien, MODELE_COPRO, DEBOURS_MODELE, eur, pct, num, r2 };
 })();
 
 if (typeof module !== 'undefined') module.exports = PT;

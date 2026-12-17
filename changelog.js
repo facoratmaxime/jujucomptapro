@@ -1,5 +1,17 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.25', d: '2026-12-17', resout: [
+    { t: 'Q1', m: 'On commence par la vente dans l’ancien : c’est l’acte construit dans la pré-taxe.' },
+    { t: 'Q6', m: 'Ton modèle de taxe (vente de lots de copropriété) est devenu les formalités par défaut de la pré-taxe : 25 lignes, 1 060,65 € HT. Pour une maison, coche les formalités dans la fiche de l’acte.' },
+    { t: 'Q7', m: 'Les débours de ton modèle sont repris par défaut : état sur formalités 12 €, état hors formalités 12 €, ADSN – MICEN 7,14 € (31,14 €).' },
+    { t: 'Q9', m: 'Ta pré-taxe n° 59011 sert de modèle et de cas de test : Not’axe retombe sur les mêmes montants au centime (émoluments 19,73 €, formalités 1 060,65 €, écrêtement −990,38 €, TVA 18 €, CSI 15 €, débours 31,14 €).' },
+    { t: 'Q2', ouvert: true, m: 'Merci pour la pré-taxe n° 59011 : elle est devenue un cas de test. Quand tu en as, 2 ou 3 pré-taxes réelles avec un vrai prix (et leurs droits) m’aideraient à vérifier le reste du calcul.' },
+    { num: 2, titre: 'Prétaxe', ouvert: true, m: 'On garde la vente dans l’ancien en premier, comme tu l’as dit en Q1 : ton modèle est maintenant repris tel quel (mêmes formalités), et une case « Nombre de pages » fait varier la copie d’archivage (code 214). Les actes à émolument fixe viendront juste après : la fiche d’acte sait déjà les calculer, il restera à les brancher dans la pré-taxe.' },
+  ], items: [
+    'Pré-taxe : les formalités et débours par défaut sont ceux du modèle de taxe de l’étude (vente de lots de copropriété, pré-taxe n° 59011), reproduits au centime. On peut toujours choisir les formalités d’une fiche d’acte ou un forfait.',
+    'Pré-taxe : nouvelle case « Nombre de pages de l’acte », qui fixe la quantité de la copie d’archivage numérisé (code 214).',
+    'Tickets : réponses de Claude aux questions Q1, Q2, Q6, Q7, Q9 et au ticket #2 ; nouvelle question Q13 sur les droits d’enregistrement.',
+  ] },
   { v: '3.24', d: '2026-12-17', items: [
     'Tickets : chaque ticket affiche son identifiant unique (ID), repris dans « Réponses pour Claude ». Les versions qui règlent un ticket le désignent par cet ID, et non plus par son numéro, qui peut exister en double entre deux appareils.',
   ] },

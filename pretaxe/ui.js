@@ -15,7 +15,7 @@ const PT_AIDE = {
   meubles: 'La valeur des meubles vendus avec le bien est retirée de l’assiette des droits de mutation et de la CSI. Elle doit correspondre à des meubles réels, listés et estimés.',
   avant: 'Un avant-contrat authentique est un acte distinct, avec son propre émolument. Un avant-contrat sous seing privé rédigé par l’étude donne lieu à des honoraires libres, soumis à TVA.',
   remise: 'Rare à l’étude. Le notaire peut consentir une remise de 20 % au plus sur la part de l’émolument calculée sur les tranches à partir de 100 000 € (article A. 444-174).',
-  forfaits: 'Les émoluments de formalités viennent de la fiche de l’acte (Actes › fiche › « 2. Émoluments de formalités ») : chaque formalité cochée, avec son montant repris de la rubrique Formalités. À défaut, un forfait. Les débours restent un forfait provisoire.',
+  forfaits: 'Par défaut, les formalités et débours du modèle de taxe de l’étude (vente de lots de copropriété). Tu peux choisir à la place les formalités cochées dans une fiche d’acte (Actes › fiche › « 2. Émoluments de formalités ») ou un forfait. Le nombre de pages fixe la quantité de la copie d’archivage numérisé (code 214, 0,19 € par page). Laisse « Débours » vide pour reprendre ceux du modèle (31,14 €).',
 };
 
 const ptH = (k) => `<button type="button" class="pth" data-h="${k}" title="Aide">?</button>`;
@@ -55,7 +55,6 @@ async function viewPretaxeActe(acteId, savedId) {
     }
   } catch { /* no sheets yet */ }
   sources.sort((a, b) => (/vente/i.test(b.nom) - /vente/i.test(a.nom)) || a.nom.localeCompare(b.nom, 'fr'));
-  if (!saved && !v.formSource && sources[0] && /vente/i.test(sources[0].nom)) v.formSource = sources[0].nom;
   const conforme = PT.baremeConforme(lex);
   $('#main').innerHTML = `<div class="ftop"><button class="sec" id="ptBack">← Pré-taxe</button>
       <div class="fttl"><h2><span class="kbadge kb-acte">📜 Acte</span>${esc(A.titre)}</h2><div class="fmeta muted sm">${saved ? `Enregistrée ${when(saved.maj)}` : 'Nouvelle pré-taxe'}</div></div>
@@ -86,10 +85,11 @@ async function viewPretaxeActe(acteId, savedId) {
       </fieldset>
       <fieldset><legend>Formalités et débours ${ptH('forfaits')}</legend>${ptAide('forfaits')}
         <label>Émoluments de formalités</label>
-        <select name="formSource"><option value="">Forfait (montant ci-dessous)</option>${sources.map((x) => `<option value="${esc(x.nom)}" ${v.formSource === x.nom ? 'selected' : ''}>Formalités cochées dans la fiche « ${esc(x.nom)} » (${x.liste.length})</option>`).join('')}</select>
+        <select name="formSource"><option value="">Modèle de l’étude — vente de lots de copropriété (${PT.MODELE_COPRO.length} lignes)</option>${sources.map((x) => `<option value="${esc(x.nom)}" ${v.formSource === x.nom ? 'selected' : ''}>Formalités cochées dans la fiche « ${esc(x.nom)} » (${x.liste.length})</option>`).join('')}<option value="__forfait" ${v.formSource === '__forfait' ? 'selected' : ''}>Forfait (montant ci-dessous)</option></select>
         ${sources.length ? '' : '<p class="muted sm">Coche les formalités d’un acte dans Actes › fiche de l’acte › « 2. Émoluments de formalités » pour les reprendre ici.</p>'}
-        <div class="ptrow"><div data-if="forfait"><label>Forfait de formalités HT (€)</label><input type="text" name="formalites" inputmode="decimal" value="${esc(v.formalites)}"></div>
-          <div><label>Débours (€, provisoire)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}"></div></div></fieldset>
+        <div class="ptrow"><div><label>Nombre de pages de l’acte</label><input type="text" name="pages" inputmode="numeric" value="${esc(v.pages)}" placeholder="quantité de la copie d’archivage (214)"></div>
+          <div data-if="forfait"><label>Forfait de formalités HT (€)</label><input type="text" name="formalites" inputmode="decimal" value="${esc(v.formalites)}"></div>
+          <div><label>Débours (€)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}" placeholder="31,14 (modèle de l’étude)"></div></div></fieldset>
       <fieldset><legend>Références</legend><input type="text" name="ref" value="${esc(v.ref)}" placeholder="ex. Dossier 2026-148, vente Martin"></fieldset>
     </form>
     <div class="ptres card" id="ptRes"></div></div>`;
@@ -100,7 +100,7 @@ async function viewPretaxeActe(acteId, savedId) {
     // the list is copied at the time of the pre-tax, so a saved pre-tax does not change when the sheet does
     const src = sources.find((x) => x.nom === o.formSource);
     o.formalitesListe = src ? src.liste : o.formSource && saved?.inputs?.formSource === o.formSource ? saved.inputs.formalitesListe : null;
-    if (!o.formalitesListe) o.formSource = '';
+    if (!o.formalitesListe && o.formSource !== '__forfait') o.formSource = '';
     return o;
   };
   let last = null; const openK = new Set();
@@ -111,7 +111,7 @@ async function viewPretaxeActe(acteId, savedId) {
     lastKey = key;
     form.querySelector('[data-if="primo"]').hidden = !inp.primo;
     form.querySelector('[data-if="ssp"]').hidden = inp.avant !== 'ssp';
-    form.querySelector('[data-if="forfait"]').hidden = !!inp.formSource;
+    form.querySelector('[data-if="forfait"]').hidden = inp.formSource !== '__forfait';
     const r = last = A.compute(inp, { dept: ptDept });
     $('#ptRes').innerHTML = ptResultHtml(A, inp, r);
     // lines opened by the user stay open when the pre-tax is redrawn
