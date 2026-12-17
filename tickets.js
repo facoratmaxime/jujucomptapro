@@ -157,7 +157,7 @@ async function viewTickets() {
       try {
         const r = await fetch(g.server.replace(/\/+$/, ''), { method: 'POST', body: JSON.stringify({ topic: g.topic, title: 'Not’axe', message: 'Test : les notifications des tickets arrivent bien ✓', tags: ['ticket'] }) });
         toast(r.ok ? 'Test envoyé ✓ : il doit arriver dans ntfy.' : 'Le serveur ntfy a refusé le test (' + r.status + ').', 5000);
-      } catch { toast('Impossible de joindre le serveur ntfy (hors ligne ?).', 5000); }
+      } catch (e) { toast(`Impossible de joindre ${g.server} : ${navigator.onLine ? 'bloqué par le réseau, le DNS ou une extension du navigateur' : 'appareil hors ligne'} (${e.message}).`, 9000); }
     };
   };
   $('#tkCopy').onclick = async () => {

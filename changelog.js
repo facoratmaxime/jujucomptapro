@@ -1,5 +1,6 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.27', d: '2026-12-17', items: ['Notifications : le test ntfy indique la cause quand le serveur ne répond pas (hors ligne, ou blocage par le réseau, le DNS ou une extension).'] },
   { v: '3.26', d: '2026-12-17', items: [
     'Tickets : notifications avec l’application ntfy (bouton 🔔 dans Tickets). Justine reçoit une notification à chaque nouveau ticket, message, changement de statut ou ticket réglé par une version — sauf pour ses propres changements. Toucher la notification ouvre le ticket.',
   ] },
