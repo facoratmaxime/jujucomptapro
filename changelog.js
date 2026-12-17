@@ -1,5 +1,6 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.46', d: '2026-12-17', items: ['Tickets : 6 nouveaux tickets (prochains actes de la pré-taxe, validation en double avec Notafrais, taux départementaux, contrôle des barèmes, jeton GitHub, Projet de taxe dans le dossier ou par e-mail).'] },
   { v: '3.45', d: '2026-12-17', items: ['Thème sombre : le bouton 🌙 / ☀️ en haut à droite passe du thème clair au thème sombre, et le choix est mémorisé sur l’appareil. Sans choix, Not’axe suit le réglage de l’appareil. Les impressions et PDF restent en clair.'] },
   { v: '3.44', d: '2026-12-17', resout: [
     { t: 'Q23', m: 'Corrigé : la CSI du prêt dans une vente est maintenant la CSI d’inscription à 0,05 %, arrondie à l’euro (120 € au lieu de 240 € dans ton exemple vente + prêt).' },

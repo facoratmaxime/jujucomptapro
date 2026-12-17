@@ -299,6 +299,60 @@
    "nature": "fonction",
    "auteur": "Claude",
    "cree": "2026-12-17T16:30:37Z"
+  },
+  {
+   "id": "cl-catalogue",
+   "titre": "Prochains actes de la pré-taxe",
+   "description": "Beaucoup d'actes du catalogue de la pré-taxe sont encore « bientôt » : mainlevée, attestation immobilière, donation immobilière, donation-partage, déclaration de succession, procuration, vente de moins de 5 ans, VEFA, viager, échange, terrain à bâtir, apport à SCI, cession de parts… Classe-les ici par ordre de priorité et joins une pré-taxe réelle (sans nom de client) pour chacun : je les construirai dans cet ordre, en vérifiant au centime comme pour la vente et le prêt.",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T18:59:28Z"
+  },
+  {
+   "id": "cl-double-saisie",
+   "titre": "Valider Not'axe en double avec Notafrais",
+   "description": "Avant d'utiliser Not'axe pour de vrai : sur 5 à 10 dossiers réels, fais la pré-taxe dans Notafrais et dans Not'axe. Pour chaque écart, même de quelques centimes, ouvre un ticket avec les deux montants et la pré-taxe Notafrais jointe (sans nom de client). C'est la meilleure façon de trouver les cas qu'on n'a pas encore vus.",
+   "zone": "Acte",
+   "nature": "amelioration",
+   "auteur": "Claude",
+   "cree": "2026-12-17T18:59:29Z"
+  },
+  {
+   "id": "cl-taux-dept",
+   "titre": "Vérification automatique des taux départementaux",
+   "description": "Les taux des droits de mutation par département datent du 1er juin 2026 et peuvent changer en cours d'année. Ajouter une vérification automatique sur GitHub (comme celle de Légifrance) qui compare le tableau de la DGFiP et prévient s'il a changé.",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T18:59:30Z"
+  },
+  {
+   "id": "cl-baremes",
+   "titre": "Contrôle des barèmes du prêt et de la caution",
+   "description": "Aujourd'hui, seul le barème de la vente (A. 444-91) est comparé au texte de Légifrance. Faire de même pour le prêt (A. 444-143), le prêt professionnel (A. 444-139) et la caution (A. 444-127), avec une alerte dans la pré-taxe si le texte change.",
+   "zone": "Acte",
+   "nature": "amelioration",
+   "auteur": "Claude",
+   "cree": "2026-12-17T18:59:31Z"
+  },
+  {
+   "id": "cl-jeton-github",
+   "titre": "Jeton GitHub des notifications : alerte d'expiration",
+   "description": "Le jeton GitHub qui envoie les notifications ntfy expire. Afficher dans 🔔 sa date d'expiration, prévenir un mois avant, et alerter clairement quand GitHub le refuse (notifications qui n'arrivent plus).",
+   "zone": "Général",
+   "nature": "amelioration",
+   "auteur": "Maxime",
+   "cree": "2026-12-17T18:59:32Z"
+  },
+  {
+   "id": "cl-pdf-dossier",
+   "titre": "Projet de taxe : enregistrer dans le dossier ou envoyer par e-mail",
+   "description": "Depuis une pré-taxe, enregistrer directement le PDF du Projet de taxe dans le dossier concerné sur le Drive, ou préparer un e-mail avec le PDF joint, sans passer par l'impression.",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T18:59:33Z"
   }
  ]
 }
