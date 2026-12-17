@@ -196,6 +196,19 @@ function renderNav() {
   $('#data').onclick = () => { if (leave()) { viewData(); $('#nav').classList.remove('open'); } };
   $('#paie').onclick = () => { if (leave()) { viewPaie(); $('#nav').classList.remove('open'); } };
 }
+// light / dark theme: the button switches and remembers; without a choice, the device's setting is followed
+const Theme = {
+  get: () => document.documentElement.dataset.theme || 'light',
+  set(t, save = true) {
+    document.documentElement.dataset.theme = t;
+    if (save) try { localStorage.setItem('jcp.theme', t); } catch { /* private mode */ }
+    const b = $('#themeBtn'); if (b) { b.textContent = t === 'dark' ? '☀️' : '🌙'; b.title = t === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#18212b' : '#ffffff');
+  },
+};
+Theme.set(Theme.get(), false);
+$('#themeBtn').onclick = () => Theme.set(Theme.get() === 'dark' ? 'light' : 'dark');
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => { let saved = null; try { saved = localStorage.getItem('jcp.theme'); } catch {} if (!saved) Theme.set(e.matches ? 'dark' : 'light', false); });
 $('#menuBtn').onclick = () => { const o = $('#nav').classList.toggle('open'); if (o) AppHistory.overlay(); };
 addEventListener('click', (e) => { if (!e.target.closest('.ng')) document.querySelectorAll('#nav .ng.open').forEach((x) => x.classList.remove('open')); });
 function leave() {

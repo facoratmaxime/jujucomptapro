@@ -353,7 +353,7 @@ b.late{color:#b42318}
  .ngm button:hover{background:var(--tint);color:var(--brand-ink)}
  .ngm button.on{background:var(--tint);color:var(--brand-ink);font-weight:600}
  /* compact search that widens when used, so everything fits on one line */
- .gs{flex:0 1 150px;margin-left:0;transition:flex-basis .2s}.gs:focus-within{flex-basis:300px}
+ .gs{flex:0 1 120px;margin-left:0;transition:flex-basis .2s}.gs:focus-within{flex-basis:300px}
  .status{max-width:190px}
  .main{max-width:1400px;margin:0 auto}
  .top .nav .dk-hide{display:none}.top .nav .dk-only{display:inline}
@@ -372,3 +372,5 @@ b.late{color:#b42318}
  .nav .ngt::after{content:''}
 }
 .ptarr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-4px 0 12px;padding:8px 14px;border:1px dashed var(--brand);border-radius:8px;font-size:14px;color:var(--brand-ink)}.ptarr b{font-size:18px}
+.themebtn{background:none;border:1px solid var(--line);color:inherit;border-radius:999px;width:36px;height:36px;padding:0;font-size:16px;line-height:1;flex:none}.themebtn:hover{background:var(--tint);border-color:var(--brand)}
+.top .status{margin-left:6px}.themebtn{margin-left:auto}

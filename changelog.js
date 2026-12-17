@@ -1,5 +1,6 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.45', d: '2026-12-17', items: ['Thème sombre : le bouton 🌙 / ☀️ en haut à droite passe du thème clair au thème sombre, et le choix est mémorisé sur l’appareil. Sans choix, Not’axe suit le réglage de l’appareil. Les impressions et PDF restent en clair.'] },
   { v: '3.44', d: '2026-12-17', resout: [
     { t: 'Q23', m: 'Corrigé : la CSI du prêt dans une vente est maintenant la CSI d’inscription à 0,05 %, arrondie à l’euro (120 € au lieu de 240 € dans ton exemple vente + prêt).' },
     { t: 'cl-caution', m: 'Fait : la pré-taxe « Prêt hypothécaire » a une case « Caution » (A. 444-127) : caution d’un tiers dans l’acte = le quart des émoluments du prêt, par acte séparé = la moitié. Elle retombe sur ta pré-taxe n° 59408 (émoluments 701,56 €, caution 175,39 €, CSI 63 € sur 126 500 €). Trois petites différences entre tes deux pré-taxes de prêt pro sont dans la question Q24.' },
