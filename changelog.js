@@ -1,9 +1,19 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.23', d: '2026-12-17', items: [
+    'Tickets : quand une nouvelle version règle un ticket, il passe automatiquement « Terminé » avec un message de Claude qui explique ce qui a été fait. Rouvrir le ticket reste possible : il ne sera pas refermé.',
+    '« 📋 Réponses pour Claude » télécharge un fichier ZIP avec les réponses et tous les fichiers joints aux tickets (et copie toujours le texte) : il suffit de joindre ce ZIP à la conversation avec Claude.',
+  ] },
   { v: '3.22', d: '2026-12-17', items: [
     'Tickets : les fichiers joints avec une ancienne version de l’appli (📎 affiché mais aucun fichier dans le ticket) réapparaissent. Les questions de Claude ont maintenant chacune leur propre dossier de fichiers.',
   ] },
-  { v: '3.21', d: '2026-12-17', items: [
+  { v: '3.21', d: '2026-12-17', resout: [
+    { t: 'Q4', m: 'Les meubles ne sortent que de l’assiette des droits ; les émoluments restent calculés sur le prix total (c’était déjà le calcul de la pré-taxe).' },
+    { t: 'Q5', m: 'Contrat en mains : mêmes frais, payés par le vendeur. Le décompte vendeur / acquéreur est noté pour plus tard.' },
+    { t: 'Q8', m: 'Remises : le champ reste dans la pré-taxe, signalé comme rare.' },
+    { t: 'Q10', m: 'Toutes les cases servent au calcul ; la case « Débours » existe dans la pré-taxe (montant modifiable).' },
+    { t: 'Q11', m: 'On garde le Google Drive.' },
+  ], items: [
     'Pré-taxe : prise en compte des réponses de Justine — « contrat en mains » = mêmes frais payés par le vendeur ; les remises sont signalées comme rares.',
   ] },
   { v: '3.20', d: '2026-12-17', items: [
@@ -16,7 +26,10 @@ self.CHANGELOG = [
     'Recharger la page reste sur l’écran en cours au lieu de revenir à l’accueil.',
     'Tickets : la question (ou la demande) et les réponses s’affichent comme une discussion, en bulles avec l’auteur et l’heure ; les changements de statut apparaissent en petit entre les messages. Le texte de la question se modifie dans « Détails ». Ctrl+Entrée envoie le message.',
   ] },
-  { v: '3.18', d: '2026-12-17', items: [
+  { v: '3.18', d: '2026-12-17', resout: [
+    { t: '#1', m: 'La fiche d’acte a ses 3 parties : 1. émoluments d’acte (montant fixe ou barème avec « Montant à indiquer »), 2. émoluments de formalités à cocher, 3. droits d’enregistrement (calcul à venir).' },
+    { t: 'Q12', m: 'Le gel des avoirs est une formalité de l’onglet Formalités ; les formalités se cochent dans chaque acte et leur total entre dans la pré-taxe.' },
+  ], items: [
     'Pré-taxe : les émoluments de formalités viennent des formalités cochées dans la fiche de l’acte (Actes › fiche › « 2. Émoluments de formalités »), avec le détail ligne par ligne ; le forfait ne sert plus qu’à défaut.',
     'Tickets : bouton « 📋 Réponses pour Claude » qui copie les réponses aux questions, à coller dans la conversation avec Claude.',
     'Pré-taxe : une ligne ouverte reste ouverte quand le calcul se met à jour.',

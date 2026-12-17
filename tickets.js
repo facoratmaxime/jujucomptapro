@@ -42,6 +42,16 @@ const Tickets = {
       if ((t.qnum || /^claude-/.test(t.id || '')) && t.nature !== 'question') { t.nature = 'question'; ch = true; }
       // as soon as there is an answer (message, or a file on a question), the ticket is in progress
       if (t.statut === 'nouveau' && (tkMsgs(t).length || (t.nature === 'question' && t.nfiles))) { t.statut = 'encours'; ch = true; }
+      // a release that settles the ticket closes it once, with Claude's note (reopening it afterwards is kept)
+      for (const e of self.CHANGELOG || []) for (const r of e.resout || []) {
+        const ref = String(r.t || r).replace(/^#/, ''), note = r.m || '';
+        if (String(tkNum(t)) !== ref || (/^\d+$/.test(ref) && t.qnum) || (t.resolu || {})[e.v]) continue;
+        t.resolu = { ...(t.resolu || {}), [e.v]: true }; ch = true;
+        if (['termine', 'abandonne'].includes(t.statut)) continue;
+        (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: `Résolu dans la version ${e.v}.${note ? ' ' + note : ''}` },
+          { d: Date.now() + 1, a: 'Claude', t: `Statut : ${tkLabel(TK_STATUTS, t.statut)} → Terminé` });
+        t.statut = 'termine'; t.maj = Date.now();
+      }
       if (ch) fix['t:' + t.id] = t;
     }
     if (Object.keys(fix).length) await Shared.setMany('tickets', fix).catch(() => {});
@@ -93,7 +103,7 @@ async function viewTickets() {
   const shown = all.filter((t) => (f.st === 'ouverts' ? tkOpen(t) : f.st === 'tous' ? true : t.statut === f.st)
     && (!f.z || t.zone === f.z) && (!f.n || t.nature === f.n) && (!f.a || t.auteur === f.a) && (!f.q || (t.titre + ' ' + t.description).toLowerCase().includes(f.q.toLowerCase())));
   const cnt = (k) => all.filter((t) => t.statut === k).length;
-  $('#main').innerHTML = `<div class="hhead"><h2>🎫 Tickets <span class="muted">(${all.filter(tkOpen).length} ouvert(s))</span></h2><span class="row"><button class="sec" id="tkCopy" title="Copie les questions de Claude et leurs réponses, à coller dans la conversation avec Claude">📋 Réponses pour Claude</button><button id="tkNew">＋ Nouveau ticket</button></span></div>
+  $('#main').innerHTML = `<div class="hhead"><h2>🎫 Tickets <span class="muted">(${all.filter(tkOpen).length} ouvert(s))</span></h2><span class="row"><button class="sec" id="tkCopy" title="Télécharge un ZIP avec les réponses et les fichiers joints (et copie le texte), à joindre à la conversation avec Claude">📋 Réponses pour Claude</button><button id="tkNew">＋ Nouveau ticket</button></span></div>
     <p class="muted">Idées, améliorations et erreurs à corriger dans Not’axe. Chaque ticket précise la partie concernée, une description, des fichiers (captures d’écran, PDF d’exemple…) et son statut.</p>
     <div class="card"><div class="tkfil">
       ${[['ouverts', `Ouverts (${all.filter(tkOpen).length})`], ...TK_STATUTS.map(([k, l]) => [k, `${l} (${cnt(k)})`]), ['tous', `Tous (${all.length})`]]
@@ -119,10 +129,20 @@ async function viewTickets() {
     if (!qs.length) { toast('Aucune réponse ni modification dans les tickets pour l’instant.'); return; }
     const txt = 'Tickets Not’axe (' + new Date().toLocaleString('fr-FR') + ')\n\n' + qs.map((t) => `#${tkNum(t)} ${t.titre}\nNature : ${tkLabel(TK_NATURES, t.nature)} · Statut : ${tkLabel(TK_STATUTS, t.statut)}${t.auteur ? ' · Auteur : ' + t.auteur : ''}\n`
       + (t.nature !== 'question' || edited(t) ? `Texte${edited(t) ? ' (modifié)' : ''} : ${(t.description || '').trim() || '—'}\n` : '')
-      + (t.nfiles ? `Fichiers joints : ${fn[t.id] || t.nfiles} (à m’envoyer en pièce jointe)\n` : '')
+      + (t.nfiles ? `Fichiers joints : ${fn[t.id] || t.nfiles} (dans le ZIP)\n` : '')
       + msgs(t).map((m) => `- ${m.a || '?'} (${new Date(m.d).toLocaleDateString('fr-FR')}) : ${m.t}`).join('\n')).join('\n\n');
-    try { await navigator.clipboard.writeText(txt); toast(`${qs.length} ticket(s) copié(s) : colle-les dans la conversation avec Claude ✓`, 5000); }
-    catch { const w = printPage('Réponses pour Claude'); if (w) w(`<pre style="white-space:pre-wrap">${esc(txt)}</pre>`); }
+    let copied = true; try { await navigator.clipboard.writeText(txt); } catch { copied = false; }
+    // one ZIP with the text and every attached file, to drop into the conversation with Claude
+    const entries = [{ name: 'Réponses pour Claude.txt', data: txt }], clean = (x) => String(x).replace(/[\\/:*?"<>|]/g, '-');
+    const seen = new Set(); // a file shared by several tickets (older versions) goes in once
+    for (const t of qs) for (const n of (t.nfiles ? await Tickets.files(t) : [])) {
+      if (seen.has(n.id)) continue; seen.add(n.id);
+      try { entries.push({ name: `${clean('#' + tkNum(t))}/${clean(n.name)}`, data: await FS.blob(n) }); } catch { /* file not on this device yet */ }
+    }
+    const nf = entries.length - 1, day = new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await Zip.make(entries)); a.download = `Not'axe réponses pour Claude ${day}.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    toast(`${qs.length} ticket(s)${nf ? ` et ${nf} fichier(s)` : ''} dans le ZIP téléchargé${copied ? ', texte aussi copié' : ''} : joins le ZIP à la conversation avec Claude ✓`, 7000);
   };
   $('#main').querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { viewTickets.f = { ...f, st: b.dataset.st }; viewTickets(); }));
   $('#tkZ').onchange = (e) => { viewTickets.f = { ...f, z: e.target.value }; viewTickets(); };
