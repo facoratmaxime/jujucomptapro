@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.16', d: '2026-12-17', items: [
+    'Ticket #1 : la fiche de taxation d’un acte a trois parties. 1. Émoluments d’acte : montant fixe affiché, ou case « Montant à indiquer » et calcul pour un barème proportionnel. 2. Émoluments de formalités : toutes les formalités de la rubrique Formalités en liste à cocher, avec montant, quantité et total. 3. Droits d’enregistrement (calcul à venir).',
+    'Total des émoluments HT de la fiche (acte + formalités cochées).',
+    'Correction : la dernière tranche d’un barème (« Plus de 60 000 € ») est bien lue depuis Légifrance ; un barème enregistré incomplet est signalé avec un bouton pour le compléter.',
+  ] },
   { v: '3.15', d: '2026-12-17', items: [
     'Nouvel espace 🧮 Pré-taxe (menu Tarif) : catalogue des actes, et première pré-taxe calculable, la vente dans l’ancien (version 0, à valider).',
     'Vente dans l’ancien : émoluments par tranches (A. 444-91), remise jusqu’à 20 %, écrêtement à 10 %, TVA, CSI, droits de mutation selon le département (taux DGFiP au 1er juin 2026), primo-accédant, meubles ; aide sur chaque question ; calcul mis à jour en direct et détaillé ligne par ligne.',

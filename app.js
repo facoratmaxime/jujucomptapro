@@ -356,16 +356,18 @@ async function viewFolder(dir, opts) {
         ${(() => { const known = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean).map((a) => Lex.get(a)).filter(Boolean);
           return known.length ? `<details class="lextxt"><summary>📖 Texte des articles (Légifrance, mis à jour le ${Lex.fr(Lex.data.maj)})</summary>${known.map((a) => `<div class="lexa"><b>${esc(a.num)}</b>${a.debut ? ` <span class="muted sm">en vigueur depuis le ${Lex.fr(a.debut)}</span>` : ''}<div class="lext">${esc(a.text)}</div></div>`).join('')}</details>` : ''; })()}</div></div>
       <div class="card"><h3>Fiche de taxation</h3>
-      ${sec.tarif === false ? '' : `<div class="bareme"><label>Tarif à utiliser selon la situation</label><div id="bm"></div></div>`}
+      ${sec.tarif === false ? '' : `<h4 class="fpart">1. Émoluments d’acte</h4><div class="bareme"><div id="bm"></div></div>`}
       <div class="grid2">
       ${sec.tarif === false || !fiche.tarif ? '' : `<div class="span2"><label>Libellé du tarif <span class="muted">(repris d’un modèle de taxe)</span></label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>`}
       <div class="${sec.tarif === false ? 'span2' : ''}"><label>Base des émoluments ${baseArt ? `<button type="button" class="linkbtn" id="baseArt" title="${esc(baseArt)}">↺ ${fiche.basePerception ? 'montant du PDF' : 'montant de l’article' + (artNum ? ' ' + esc(artNum) : '')}</button>` : ''}</label>
         <input type="text" id="f_base" value="${esc(fiche.base || baseArt)}">${fiche.baseAncienne && fiche.base === fiche.basePerception
           ? `<p class="baseold sm">↻ Mis à jour depuis le nouveau PDF le ${new Date(fiche.baseAncienne.d).toLocaleDateString('fr-FR')} (avant : <b>${esc(fiche.baseAncienne.v)}</b>). <button type="button" class="linkbtn" id="baseOld">Rétablir</button> <button type="button" class="linkbtn" id="baseOk">OK</button></p>` : ''}${fiche.basePerception && fiche.baseAuto && fiche.base === fiche.basePerception ? '<p class="muted sm" style="margin:4px 0 0">Repris du PDF (« Base de perception » ou « Tarification »).</p>'
           : !fiche.base && baseArt ? `<p class="muted sm" style="margin:4px 0 0">${fiche.basePerception ? 'Repris du PDF (« Base de perception » ou « Tarification »)' : `Repris du tableau de l’article${artNum ? ' ' + esc(artNum) : ''}${Lex.get(fiche.article) && !(fiche.bareme?.situations || []).length ? ' (Légifrance)' : ''}`} : enregistre la fiche pour le garder.</p>` : ''}</div>
-      ${sec.droits === false ? '' : `<div><label>Droits de mutation</label><input type="text" id="f_droits" value="${esc(fiche.droits)}"></div>`}</div>
+      </div>
       ${sec.listeFormalites === false ? `<div class="fblock"><label>Actes liés <span class="muted">(actes dont la liste de formalités contient celle-ci)</span></label><div id="actlies"><p class="muted">Recherche…</p></div></div>`
-        : '<div class="fblock"><label>Émoluments de formalités possibles</label><div id="fm"></div></div>'}</div>
+        : '<h4 class="fpart">2. Émoluments de formalités</h4><div class="fblock"><div id="fm"></div></div>'}
+      ${sec.droits === false ? '' : `<h4 class="fpart">3. Droits d’enregistrement</h4><div><input type="text" id="f_droits" value="${esc(fiche.droits)}" placeholder="Taux ou montant des droits, notes…"><p class="muted sm" style="margin:4px 0 0">Calcul automatique à venir (avec la pré-taxe).</p></div>`}
+      ${sec.listeFormalites !== false && sec.tarif !== false ? '<div class="ftotal" id="ftotal"></div>' : ''}</div>
       ${sec.modeles === false ? '' : `<div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => {
         const m = fiche.modeles?.[h.name];
         return fileRow(h, i, 'm', '📎') + (m
@@ -510,7 +512,10 @@ async function viewFolder(dir, opts) {
   };
   if ($('#baseOld')) $('#baseOld').onclick = () => dropOld(true);
   if ($('#baseOk')) $('#baseOk').onclick = () => dropOld(false);
-  const bm = taxe && sec.tarif !== false ? Bareme.mount($('#bm'), fiche.bareme, esc, markDirty, Lex.get(fiche.article)) : null;
+  const totals = { acte: null, form: 0 };
+  const drawTotal = () => { const el = $('#ftotal'); if (!el) return; const t = (totals.acte || 0) + totals.form;
+    el.innerHTML = `<span>Total émoluments HT (acte${totals.acte == null ? ' : montant à indiquer' : ''} + formalités cochées)</span><b>${Taxe.eur(Math.round(t * 100) / 100)}</b>`; };
+  const bm = taxe && sec.tarif !== false ? Bareme.mount($('#bm'), fiche.bareme, esc, markDirty, Lex.get(fiche.article), (m) => { totals.acte = m; drawTotal(); }) : null;
   M.querySelectorAll('.lexalert .lexok').forEach((b) => (b.onclick = async () => {
     const el = b.closest('.lexalert'), f = (await readJSON(dir, FICHE_FILE)) || {};
     (f.lexVu ||= {})[el.dataset.ln] = el.dataset.ld; await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); el.remove();
@@ -532,15 +537,20 @@ async function viewFolder(dir, opts) {
     $('#actlies').querySelectorAll('[data-al]').forEach((b) => (b.onclick = () => { const x = lies[+b.dataset.al]; if (leave()) viewFolder(x.d, { title: x.d.name, sec: asec, back: () => viewFolder(dir, opts) }); }));
   }
   if (taxe && sec.listeFormalites !== false) {
-    // code -> folder of the formality (by its n° in table 5, or a name starting with the code)
-    const links = new Map(), fsec = SECTIONS.find((s) => s.id === 'formalites');
+    // every formality of the section: code (n° in table 5, or a name starting with the code), name, unit amount (its base)
+    const fsec = SECTIONS.find((s) => s.id === 'formalites'), all = [];
     for (const d of (await entries(await sub(compta, fsec.nom))).filter((x) => x.kind === 'directory')) {
       const ff = (await readJSON(d, FICHE_FILE)) || {};
-      const code = (d.name.match(/^(\d{3})\b/) || [])[1] || (ff.numero && /^\d{3}$/.test(ff.numero) ? ff.numero : null);
-      if (code && !links.has(code)) links.set(code, { d, sec: fsec });
+      const tabNum = ((ff.tableau || '').match(/n°\s*(\d{3})/) || [])[1];
+      const code = (d.name.match(/^(\d{3})\b/) || [])[1] || (ff.numero && /^\d{3}$/.test(ff.numero) ? ff.numero : null) || tabNum;
+      if (!code || all.some((x) => x.code === code)) continue;
+      const m = String(ff.base || ff.basePerception || '').match(/^\s*(\d{1,3}(?:[\s\u00a0\u202f.]\d{3})*(?:,\d{1,2})?)\s*€/);
+      all.push({ code, nom: d.name, pu: m ? parseFloat(m[1].replace(/[\s\u00a0\u202f.]/g, '').replace(',', '.')) : null, d });
     }
-    fm = Formalites.mount($('#fm'), fiche, esc, markDirty, { models: Object.values(fiche.modeles || {}), links,
-      open: (x) => { if (leave()) viewFolder(x.d, { title: x.d.name, sec: x.sec, back: () => viewFolder(dir, opts) }); } });
+    all.sort((a, b) => +a.code - +b.code || a.nom.localeCompare(b.nom, 'fr'));
+    fm = Formalites.checklist($('#fm'), fiche, esc, markDirty, { all, models: Object.values(fiche.modeles || {}),
+      open: (x) => { if (leave()) viewFolder(x.d, { title: x.d.name, sec: fsec, back: () => viewFolder(dir, opts) }); },
+      onTotal: (t) => { totals.form = t; drawTotal(); } });
   }
   if (taxe) {
     drawArts(artsInit, 0);

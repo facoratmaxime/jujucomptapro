@@ -31,7 +31,7 @@ const Bareme = (() => {
   // "de 0 à 6 500 € : 3,870 % ; de 6 500 € à 17 000 € : 1,596 % ; au-delà de 60 000 € : 0,799 %" -> "0-6500:3.870;6500-17000:1.596;60000-:0.799"
   function tranchesFromText(s) {
     const out = [];
-    for (const m of s.matchAll(/(?:de\s+(\d[\d\s  ]*)\s*(?:€|euros?)?\s*(?:à|a|jusqu.à)\s*(\d[\d\s  ]*)|au-del[àa]\s+de\s+(\d[\d\s  ]*))\s*(?:€|euros?)?\s*[:,]?\s*(\d+[.,]\d+)\s*%/gi)) {
+    for (const m of s.matchAll(/(?:de\s+(\d[\d\s  ]*)\s*(?:€|euros?)?\s*(?:à|a|jusqu.à)\s*(\d[\d\s  ]*)|(?:au-del[àa]\s+de|plus\s+de|sup[ée]rieure?s?\s+[àa])\s+(\d[\d\s  ]*))\s*(?:€|euros?)?\s*[:,]?\s*(\d+[.,]\d+)\s*%/gi)) {
       out.push(m[3] ? `${num(m[3])}-:${m[4].replace(',', '.')}` : `${num(m[1])}-${num(m[2])}:${m[4].replace(',', '.')}`);
     }
     return out.join(';');
@@ -73,18 +73,25 @@ const Bareme = (() => {
     }
     return { ok: false };
   }
-  const needs = (mode) => (mode === 'fraction' ? 'Émoluments de l’acte principal (€ HT)' : mode === 'pourcentage' || mode === 'tranches' ? 'Base de calcul (€)' : null);
+  const needs = (mode) => (mode === 'fraction' ? 'Émoluments de l’acte principal (€ HT)' : mode === 'pourcentage' || mode === 'tranches' ? 'Montant à indiquer (€)' : null);
   const hint = { fraction: 'ex. 1/4, 1/2, 1', fixe: 'ex. 26,41', pourcentage: 'ex. 0,5', tranches: 'ex. 0-6500:3.870;6500-17000:1.596;17000-60000:1.064;60000-:0.799', libre: '', autre: '' };
 
   /* editable block inside the tax sheet */
-  function mount(box, data, esc, onDirty, lex) {
+  /* onCalc(amount | null): the fee of the act as computed, for the sheet's total */
+  function mount(box, data, esc, onDirty, lex, onCalc = () => {}) {
     let rows = (data?.situations || []).map((x) => ({ ...x }));
     // nothing yet: propose the situations of the cited article (Légifrance text), saved only with « Enregistrer »
     let proposed = false;
     if (!rows.length && lex?.text) { rows = parse(lex.text); proposed = rows.length > 0; }
+    // a scale saved before v3.16 could miss its last bracket ("Plus de 60 000 €"): offer the complete one
+    let incomplet = null;
+    if (!proposed && lex?.text) {
+      const fresh = parse(lex.text);
+      rows.forEach((r, i) => { const f = fresh[i]; if (r.mode === 'tranches' && f?.mode === 'tranches' && f.valeur.length > String(r.valeur).length && f.valeur.startsWith(r.valeur)) (incomplet ||= []).push([i, f.valeur]); });
+    }
     const draw = () => {
       if (proposed && draw.n++) proposed = false; // the notice disappears once edited
-      box.innerHTML = `${proposed ? `<p class="bprop">Proposé à partir du texte de l’article ${esc(lex.num)} (Légifrance${lex.debut ? `, en vigueur depuis le ${new Date(lex.debut).toLocaleDateString('fr-FR')}` : ''}). Vérifie puis enregistre la fiche pour le garder.</p>` : ''}<div class="brows">${rows.map((r, i) => `<div class="brow" data-i="${i}">
+      const editor = `${proposed ? `<p class="bprop">Proposé à partir du texte de l’article ${esc(lex.num)} (Légifrance${lex.debut ? `, en vigueur depuis le ${new Date(lex.debut).toLocaleDateString('fr-FR')}` : ''}). Vérifie puis enregistre la fiche pour le garder.</p>` : ''}<div class="brows">${rows.map((r, i) => `<div class="brow" data-i="${i}">
           <input type="text" class="b-lab" value="${esc(r.label)}" placeholder="Situation (ex. 1° Consenti par un tiers dans l’acte principal)">
           <select class="b-mode">${MODES.map(([k, l]) => `<option value="${k}" ${r.mode === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
           <input type="text" class="b-val" value="${esc(r.valeur)}" placeholder="${hint[r.mode] || ''}" ${r.mode === 'libre' || r.mode === 'autre' ? 'disabled' : ''}>
@@ -93,9 +100,13 @@ const Bareme = (() => {
           ${lex ? `<button type="button" class="sec small b-lex" title="Texte téléchargé depuis l’API Légifrance">⤓ Remplir depuis Légifrance (${esc(lex.num)})</button>` : ''}
           <button type="button" class="sec small b-paste">📋 Remplir depuis un texte copié</button></p>
         <div class="b-pastebox" hidden><textarea rows="5" placeholder="Colle ici le texte de l’article copié sur Légifrance (ex. « L'antichrèse et le cautionnement par acte séparé … donnent lieu à la perception : 1° … 2° … 3° … »)"></textarea>
-          <p><button type="button" class="small b-go">Analyser le texte</button> <span class="muted sm">Remplace les situations actuelles.</span></p></div>
-        ${rows.length ? `<div class="calc"><b>Calculer</b><div class="row"><select class="c-sit">${rows.map((r, i) => `<option value="${i}">${esc(r.label || 'Situation ' + (i + 1))}</option>`).join('')}</select>
-          <input type="number" class="c-in" step="0.01" placeholder="montant"><span class="c-out"></span></div><p class="muted sm c-lab"></p></div>` : ''}`;
+          <p><button type="button" class="small b-go">Analyser le texte</button> <span class="muted sm">Remplace les situations actuelles.</span></p></div>`;
+      const keepIn = box.querySelector('.c-in')?.value || '', keepSit = box.querySelector('.c-sit')?.value || '0', wasOpen = box.querySelector('.bedit')?.open;
+      box.innerHTML = `${incomplet ? `<p class="bprop">⚠ Le barème enregistré semble incomplet : il manque la dernière tranche lue sur Légifrance. <button type="button" class="sec small b-fix">Compléter le barème</button></p>` : ''}${rows.length ? `<div class="calc emacte">${rows.length > 1 ? `<label>Situation</label><select class="c-sit">${rows.map((r, i) => `<option value="${i}">${esc(r.label || 'Situation ' + (i + 1))}</option>`).join('')}</select>` : `<input type="hidden" class="c-sit" value="0"><p class="muted sm" style="margin:0">${esc(rows[0].label || '')}</p>`}
+          <label class="c-lab"></label><div class="row"><input type="text" inputmode="decimal" class="c-in" value="${esc(keepIn)}"><span class="c-out"></span></div></div>`
+        : '<p class="muted">Aucun tarif défini pour cet acte : renseigne le barème ci-dessous.</p>'}
+        <details class="bedit" ${!rows.length || proposed || wasOpen ? 'open' : ''}><summary>Barème appliqué <span class="muted sm">(${rows.length} situation(s), modifiable)</span></summary>${editor}</details>`;
+      if (box.querySelector('select.c-sit')) box.querySelector('select.c-sit').value = rows[+keepSit] ? keepSit : '0';
       box.querySelectorAll('.brow').forEach((el) => {
         const i = +el.dataset.i;
         el.querySelector('.b-lab').oninput = (e) => { rows[i].label = e.target.value; onDirty(); };
@@ -103,6 +114,8 @@ const Bareme = (() => {
         el.querySelector('.b-mode').onchange = (e) => { rows[i].mode = e.target.value; onDirty(); draw(); };
         el.querySelector('.b-del').onclick = () => { rows.splice(i, 1); onDirty(); draw(); };
       });
+      const bf = box.querySelector('.b-fix');
+      if (bf) bf.onclick = () => { for (const [i, v] of incomplet) rows[i].valeur = v; incomplet = null; onDirty(); draw(); };
       box.querySelector('.b-add').onclick = () => { rows.push({ label: '', mode: 'fraction', valeur: '' }); onDirty(); draw(); };
       const bl = box.querySelector('.b-lex');
       if (bl) bl.onclick = () => {
@@ -117,13 +130,15 @@ const Bareme = (() => {
       };
       const calc = () => {
         const s = box.querySelector('.c-sit'); if (!s) return;
-        const r = rows[+s.value], need = needs(r.mode);
-        box.querySelector('.c-in').hidden = !need; box.querySelector('.c-lab').textContent = need || (r.mode === 'libre' ? 'Honoraires libres : pas de calcul.' : '');
-        box.querySelector('.c-in').placeholder = need || '';
+        const r = rows[+s.value] || rows[0], need = needs(r.mode);
+        box.querySelector('.c-in').hidden = !need;
+        box.querySelector('.c-lab').textContent = need || (r.mode === 'fixe' ? 'Émolument fixe' : r.mode === 'libre' ? 'Honoraires libres : pas de calcul.' : 'Voir le texte de l’article');
+        box.querySelector('.c-in').placeholder = r.mode === 'tranches' ? 'ex. 250 000' : '';
         const c = compute(r, box.querySelector('.c-in').value);
-        box.querySelector('.c-out').innerHTML = c.ok ? `= <b>${eur(c.montant)}</b> HT <span class="muted sm">(${esc(c.detail)})</span>` : c.err ? `<span class="warn">${esc(c.err)}</span>` : '';
+        box.querySelector('.c-out').innerHTML = c.ok ? `${need ? '= ' : ''}<b>${eur(c.montant)}</b> HT <span class="muted sm">${c.detail === 'montant fixe' ? '' : '(' + esc(c.detail) + ')'}</span>` : c.err ? `<span class="warn">${esc(c.err)}</span>` : '';
+        onCalc(c.ok ? c.montant : null);
       };
-      if (box.querySelector('.c-sit')) { box.querySelector('.c-sit').onchange = calc; box.querySelector('.c-in').oninput = calc; calc(); }
+      if (box.querySelector('.c-sit')) { box.querySelector('.c-sit').onchange = calc; box.querySelector('.c-in').oninput = calc; calc(); } else onCalc(null);
     };
     draw.n = 0; draw();
     return { read: () => ({ situations: rows.filter((r) => r.label || r.valeur) }) };

@@ -86,5 +86,59 @@ const Formalites = (() => {
     return { read: () => rows.filter((r) => r.code || r.libelle).map(({ freq, ...r }) => r), set: (list) => { rows = list.map((x) => ({ ...x })); onDirty(); draw(); } };
   }
 
-  return { mount, fromText, fromModels, text, total };
+  /* Checklist of every formality of the "Formalités" section (ticket #1): tick the ones that go with the act.
+     all: [{ code, nom, pu, d }] ; the act's list stays in fiche.formalitesListe (same format as before), so the
+     "actes liés" of a formality and the tax control keep working. Entries without a matching formality are kept. */
+  function checklist(box, fiche, esc, onDirty, { all, models, open, onTotal = () => {} }) {
+    const prev = Array.isArray(fiche.formalitesListe) ? fiche.formalitesListe : fromText(fiche.formalites);
+    const st = new Map(all.map((f) => [f.code, { on: false, qte: 1, cas: 'toujours' }]));
+    const autres = [];
+    for (const x of prev) {
+      if (x.code && st.has(x.code)) st.set(x.code, { on: true, qte: num(x.qte) || 1, cas: x.cas || 'toujours', pu: x.pu });
+      else autres.push({ ...x });
+    }
+    let filtre = '', seulement = prev.length > 0;
+    const pu = (f) => (f.pu != null ? f.pu : num(st.get(f.code).pu));
+    const tot = () => r2(all.reduce((a, f) => { const e = st.get(f.code); return a + (e.on ? (e.qte || 0) * (pu(f) || 0) : 0); }, 0)
+      + autres.reduce((a, x) => a + (num(x.qte) || 0) * (num(x.pu) || 0), 0));
+    const draw = () => {
+      const q = filtre.toLowerCase(), n = [...st.values()].filter((e) => e.on).length + autres.length;
+      const shown = all.filter((f) => (!seulement || st.get(f.code).on) && (!q || (f.code + ' ' + f.nom).toLowerCase().includes(q)));
+      box.innerHTML = `<div class="fcbar"><input type="search" class="fc-q" placeholder="Rechercher une formalité (n° ou nom)…" value="${esc(filtre)}">
+          <label class="fc-only"><input type="checkbox" class="fc-seul" ${seulement ? 'checked' : ''}> Cochées seulement</label></div>
+        <div class="fclist">${shown.map((f) => { const e = st.get(f.code), p = pu(f);
+          return `<div class="fci ${e.on ? 'on' : ''}" data-c="${esc(f.code)}"><label><input type="checkbox" class="fc-on" ${e.on ? 'checked' : ''}><span class="fcn">${esc(f.code)}</span><span class="fct">${esc(f.nom.replace(/^\d{3}\s*[-–—]?\s*/, ''))}</span></label>
+            <span class="fcp">${p != null ? eur(p) : '<span class="muted sm">montant ?</span>'}</span>
+            ${e.on ? `<span class="fcq">× <input type="number" class="fc-qte" min="0" step="1" value="${e.qte}"></span>` : '<span class="fcq"></span>'}
+            <a class="lf fc-go" title="Ouvrir la fiche de la formalité">↗</a></div>`; }).join('')
+          || `<p class="muted" style="margin:6px 0">${all.length ? (seulement ? 'Aucune formalité cochée. Décoche « Cochées seulement » pour voir toute la liste.' : 'Aucune formalité ne correspond.') : 'Aucune formalité dans la rubrique Formalités pour l’instant.'}</p>`}</div>
+        ${autres.length ? `<p class="muted sm" style="margin:8px 0 2px">Autres formalités de la fiche (sans dossier dans Formalités) :</p>${autres.map((x, i) => `<div class="fci on fcx" data-x="${i}"><span class="fcn">${esc(x.code || '—')}</span><span class="fct">${esc(x.libelle)}</span>
+            <span class="fcp">${num(x.pu) != null ? eur(num(x.pu)) : ''}</span><span class="fcq">${num(x.qte) && num(x.qte) !== 1 ? '× ' + num(x.qte) : ''}</span><button type="button" class="ghost fc-xdel" title="Retirer">🗑</button></div>`).join('')}` : ''}
+        <p class="ftot">${n} formalité(s) cochée(s) · total <b>${eur(tot())}</b> HT
+          ${models.length ? ` <button type="button" class="sec small fc-mod">⤓ Cocher d’après les modèles de taxe (${models.length})</button>` : ''}</p>`;
+      onTotal(tot());
+      box.querySelector('.fc-q').oninput = (e) => { filtre = e.target.value; const pos = e.target.selectionStart; draw(); const i = box.querySelector('.fc-q'); i.focus(); i.setSelectionRange(pos, pos); };
+      box.querySelector('.fc-seul').onchange = (e) => { seulement = e.target.checked; draw(); };
+      box.querySelectorAll('.fci[data-c]').forEach((el) => {
+        const f = all.find((x) => x.code === el.dataset.c), e = st.get(f.code);
+        el.querySelector('.fc-on').onchange = (ev) => { e.on = ev.target.checked; onDirty(); draw(); };
+        const qi = el.querySelector('.fc-qte'); if (qi) qi.oninput = (ev) => { e.qte = num(ev.target.value) || 0; onDirty(); box.querySelector('.ftot b').textContent = eur(tot()); onTotal(tot()); };
+        el.querySelector('.fc-go').onclick = () => open(f);
+      });
+      box.querySelectorAll('.fc-xdel').forEach((b) => (b.onclick = () => { autres.splice(+b.closest('[data-x]').dataset.x, 1); onDirty(); draw(); }));
+      const bm = box.querySelector('.fc-mod');
+      if (bm) bm.onclick = () => {
+        let k = 0;
+        for (const x of fromModels(models)) { const e = x.code && st.get(x.code); if (e && !e.on) { e.on = true; e.qte = num(x.qte) || 1; e.cas = x.cas; k++; } }
+        toast(k ? `${k} formalité(s) cochée(s) d’après les modèles` : 'Rien de nouveau dans les modèles'); seulement = false; onDirty(); draw();
+      };
+    };
+    draw();
+    return {
+      read: () => [...all.filter((f) => st.get(f.code).on).map((f) => { const e = st.get(f.code); return { code: f.code, libelle: f.nom.replace(/^\d{3}\s*[-–—]?\s*/, ''), qte: e.qte, pu: pu(f), cas: e.cas }; }), ...autres],
+      total: tot,
+    };
+  }
+
+  return { mount, checklist, fromText, fromModels, text, total };
 })();

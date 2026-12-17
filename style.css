@@ -282,3 +282,21 @@ b.late{color:#b42318}
 .ptprov{font-size:11px;font-weight:600;color:#b54708;background:#fffaeb;border:1px solid #fedf89;border-radius:999px;padding:0 6px}
 .ptwarn{margin-top:10px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;padding:8px 10px;border-radius:8px;font-size:13px;display:flex;flex-direction:column;gap:4px}
 .ptlh b,.ptres td.r{white-space:nowrap}.ptlh span{min-width:0}
+/* act sheet: three parts (ticket #1) */
+.fpart{margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--acte)}
+.card h3 + .fpart{border-top:0;padding-top:0;margin-top:6px}
+.emacte{background:var(--acte-bg);border:1px solid var(--acte-line);border-radius:10px;padding:10px 12px}
+.emacte .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.emacte .c-in{max-width:220px}.emacte .c-out b{font-size:18px;color:var(--acte)}
+.bedit{margin-top:8px}.bedit summary{cursor:pointer;font-weight:600;font-size:14px}
+.fcbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.fcbar .fc-q{flex:1 1 220px}
+.fc-only{display:flex;gap:6px;align-items:center;margin:0;font-weight:400;font-size:14px}
+.fclist{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.fci{display:grid;grid-template-columns:minmax(0,1fr) auto auto 24px;gap:10px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}
+.fci:last-child{border-bottom:0}.fci.on{background:var(--form-bg)}
+.fci label{display:flex;gap:8px;align-items:center;margin:0;font-weight:400;min-width:0;cursor:pointer}
+.fcn{font-variant-numeric:tabular-nums;font-weight:700;color:var(--form);min-width:30px}.fct{overflow-wrap:anywhere}
+.fcp{white-space:nowrap;font-variant-numeric:tabular-nums}.fcq{white-space:nowrap}.fc-qte{width:64px}
+.fcx{grid-template-columns:auto minmax(0,1fr) auto auto 28px;border:1px solid var(--line);border-radius:8px;margin:4px 0}
+.ftotal{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:16px;padding:10px 12px;border-radius:10px;background:var(--tint)}
+.ftotal b{font-size:18px;color:var(--brand-ink);white-space:nowrap}
+.fci input.fc-qte{width:64px;min-width:0;padding:4px 6px}.fci input.fc-on{width:auto}
