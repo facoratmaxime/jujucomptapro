@@ -1,5 +1,14 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.44', d: '2026-12-17', resout: [
+    { t: 'Q23', m: 'Corrigé : la CSI du prêt dans une vente est maintenant la CSI d’inscription à 0,05 %, arrondie à l’euro (120 € au lieu de 240 € dans ton exemple vente + prêt).' },
+    { t: 'cl-caution', m: 'Fait : la pré-taxe « Prêt hypothécaire » a une case « Caution » (A. 444-127) : caution d’un tiers dans l’acte = le quart des émoluments du prêt, par acte séparé = la moitié. Elle retombe sur ta pré-taxe n° 59408 (émoluments 701,56 €, caution 175,39 €, CSI 63 € sur 126 500 €). Trois petites différences entre tes deux pré-taxes de prêt pro sont dans la question Q24.' },
+  ], items: [
+    'Pré-taxe : CSI du prêt à 0,05 % (inscription), arrondie à l’euro, aussi dans la vente + prêt.',
+    'Pré-taxe du prêt : caution dans l’acte (¼ des émoluments du prêt) ou par acte séparé (½), avec le nombre de cautions.',
+    'Pré-taxe : le résumé en haut du résultat s’adapte au type d’acte (prêt, acte à émolument fixe).',
+    'Nouvelle question Q24 sur les prêts professionnels.',
+  ] },
   { v: '3.43', d: '2026-12-17', resout: [
     { t: 'b46566a7-d88b-417e-9c81-0837ffb5781c', m: 'C’est fait depuis la version 3.42 : la rubrique « Tarif » (avec l’ancien tarif) a disparu de la pré-taxe de vente, seul le tarif en vigueur est appliqué. Si tu la vois encore, recharge l’appli.' },
   ], items: ['Tickets : réponse au ticket « Prétaxes » (rubrique Tarif retirée en 3.42).'] },

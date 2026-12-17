@@ -85,16 +85,16 @@ eq('Vente + prêt — émoluments du prêt', line(r, 'emolPret'), 664.76);
 eq('Vente + prêt — formalités du prêt', line(r, 'formPret'), 79.13);
 eq('Vente + prêt — TVA', line(r, 'tva'), 957.53);
 eq('Vente + prêt — TPF du prêt', line(r, 'tpfPret'), 1716);
-eq('Vente + prêt — CSI du prêt', line(r, 'csiPret'), 240);
+eq('Vente + prêt — CSI du prêt (inscription 0,05 %, Q23)', line(r, 'csiPret'), 120);
 eq('Vente + prêt — débours', r2(line(r, 'debours') + line(r, 'provision')), 431.14);
-eq('Vente + prêt — total', r.total, 27388.33);
+eq('Vente + prêt — total (CSI du prêt à 0,05 %)', r.total, 27268.33);
 
 // Q21: loan without a conventional mortgage = CSI only on loan + accessories; default provision 400 €; total rounded up
 r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, garantie: 'sans' }, { dept: ptDept });
 eq('Prêt sans hypothèque — pas de TPF', line(r, 'tpfPret'), 0);
-eq('Prêt sans hypothèque — CSI sur 240 000 €', line(r, 'csiPret'), 240);
-eq('Prêt sans hypothèque — total', r.total, r2(27388.33 - 1716));
-eq('Arrondi à la centaine supérieure', r.arrondi, 25700);
+eq('Prêt sans hypothèque — CSI sur 240 000 €', line(r, 'csiPret'), 120);
+eq('Prêt sans hypothèque — total', r.total, r2(27268.33 - 1716));
+eq('Arrondi à la centaine supérieure', r.arrondi, 25600);
 r = PT.venteAncien({ prix: 300000, dept: '75' }, { dept: ptDept });
 eq('Provision de 400 € par défaut (vente seule)', line(r, 'provision'), 400);
 eq('Vente seule avec provision — total', r.total, r2(24139.66 + 400));
@@ -123,6 +123,12 @@ eq('Prêt mixte — enregistrement', line(r, 'enreg'), 125);
 // Fixed-fee acts: the office's amount + civil status requests
 r = PT.acteFixe({ acte: 'pacs', ecFrance: 2, ecEtranger: 1 });
 eq('PACS — provision à demander', r.total, r2(343.65 + 7.68 + 0.66));
+
+// Office pre-tax n° 59408: professional loan 110 000 € with a guarantor in the deed (A. 444-127), 15 % accessories
+r = PT.pretSeul({ montant: 110000, typePret: 'pro', garantie: 'hlpd', accessoires: 15, caution: 'dans' });
+eq('Prêt pro + caution — émoluments', line(r, 'emolPret'), 701.56);
+eq('Prêt pro + caution — cautionnement (1/4)', line(r, 'caution'), 175.39);
+eq('Prêt pro + caution — CSI 0,05 % sur 126 500 € arrondie', line(r, 'csi'), 63);
 
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);

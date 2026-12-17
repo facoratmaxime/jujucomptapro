@@ -161,15 +161,15 @@ const PT = (() => {
       pretHT = r2(ep.total) + fp;
       const acc = num(v.accessoires) || 0, base = r2(pret * (1 + acc / 100));
       if (v.garantie === 'hypotheque') {
-        const tpf = Math.round(base * 0.00715), csiP = r2(base * 0.001);
+        const tpf = Math.round(base * 0.00715), csiP = Math.round(base * 0.0005);
         pretEtat = [{ k: 'tpfPret', cat: 'etat', lib: 'Taxe de publicité foncière du prêt (0,715 %)', montant: tpf,
           detail: [`Hypothèque conventionnelle : ${eur(pret)} + ${pct(acc)} d’accessoires = ${eur(base)}`, `${eur(base)} × 0,715 % = ${eur(tpf)} (arrondi à l’euro)`] },
-        { k: 'csiPret', cat: 'etat', lib: 'Contribution de sécurité immobilière du prêt', montant: csiP, detail: [`0,10 % × ${eur(base)}`] }];
+        { k: 'csiPret', cat: 'etat', lib: 'Contribution de sécurité immobilière du prêt (inscription 0,05 %)', montant: csiP, detail: [`0,05 % × ${eur(base)} (arrondi à l’euro)`] }];
       } else {
         // without a conventional mortgage: only the CSI, still on the loan plus accessories (Justine, Q21)
-        const csiP = r2(base * 0.001);
-        pretEtat = [{ k: 'csiPret', cat: 'etat', lib: 'Contribution de sécurité immobilière du prêt', montant: csiP,
-          detail: [`Sans hypothèque conventionnelle : pas de taxe de publicité foncière`, `0,10 % × (${eur(pret)} + ${pct(acc)} d’accessoires = ${eur(base)})`] }];
+        const csiP = Math.round(base * 0.0005);
+        pretEtat = [{ k: 'csiPret', cat: 'etat', lib: 'Contribution de sécurité immobilière du prêt (inscription 0,05 %)', montant: csiP,
+          detail: [`Sans hypothèque conventionnelle : pas de taxe de publicité foncière`, `0,05 % × (${eur(pret)} + ${pct(acc)} d’accessoires = ${eur(base)}), arrondi à l’euro`] }];
       }
     }
     // 4. private pre-contract drafted by the office: fees excl. VAT
@@ -238,19 +238,27 @@ const PT = (() => {
     ['204', 'Obtention tout document — gel des avoirs', 1, 56.60], ['204', 'Obtention tout document — LCB-FT', 1, 56.60],
     ['219', 'Consultation Infogreffe', 1, 11.32],
   ]);
-  const PRET_DEFAUTS = { montant: '', typePret: 'particulier', garantie: 'hlpd', montantHC: '', accessoires: 20, pagesCopie: '', pages: '', debours: '', provision: 400, ref: '' };
+  const PRET_DEFAUTS = { montant: '', typePret: 'particulier', garantie: 'hlpd', montantHC: '', caution: 'aucune', nbCautions: 1, accessoires: 20, pagesCopie: '', pages: '', debours: '', provision: 400, ref: '' };
   function pretSeul(input) {
     const v = { ...PRET_DEFAUTS, ...input }, warn = [], lines = [];
     const m = num(v.montant); if (!m) return { ok: false, warn: ['Saisis le montant du prêt.'], lines: [] };
     const pro = v.typePret === 'pro', ep = tranches(m, pro ? BAREME_PRET_PRO : BAREME_PRET);
     lines.push({ k: 'emolPret', cat: 'notaire', lib: pro ? 'Émoluments du prêt professionnel' : 'Émoluments du prêt', montant: r2(ep.total), base: m,
       detail: ep.det.map((d) => `${eur(d.a - d.de)} × ${pct(d.taux)} = ${eur(d.montant)}`), art: pro ? 'A444-139' : 'A444-143' });
+    // guarantor (A. 444-127): a quarter of the loan fee when given by a third party in the loan deed, half by a separate deed
+    let cau = 0;
+    if (v.caution === 'dans' || v.caution === 'separe') {
+      const q = v.caution === 'dans' ? 0.25 : 0.5, n = Math.max(1, num(v.nbCautions) || 1);
+      cau = r2(r2(ep.total) * q * n);
+      lines.push({ k: 'caution', cat: 'notaire', lib: n > 1 ? `Cautionnement (${n} cautions)` : 'Cautionnement', montant: cau, base: r2(ep.total), art: 'A444-127',
+        detail: [`${v.caution === 'dans' ? 'Caution d’un tiers dans l’acte de prêt : le quart' : 'Caution par acte séparé : la moitié'} des émoluments du prêt`, `${eur(r2(ep.total))} × ${v.caution === 'dans' ? '1/4' : '1/2'}${n > 1 ? ` × ${n}` : ''} = ${eur(cau)}`] });
+    }
     const pc = num(v.pagesCopie) || 0, pa = num(v.pages) || 0;
     const liste = FORMALITES_PRET_SEUL.map((f) => (pc && f.code === '212' ? { ...f, qte: pc } : pa && f.code === '214' ? { ...f, qte: pa } : f));
     const form = r2(liste.reduce((a, f) => a + f.qte * f.pu, 0));
     lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form,
       items: liste.map((f) => ({ ...f, montant: r2(f.qte * f.pu) })), detail: ['Modèle de l’étude — prêt :', ...liste.map((f) => `${f.code} · ${f.libelle} : ${f.qte} × ${eur(f.pu)}`)] });
-    const ht = r2(ep.total) + form, tva = r2(ht * 0.2);
+    const ht = r2(r2(ep.total) + cau + form), tva = r2(ht * 0.2);
     lines.push({ k: 'tva', cat: 'etat', lib: 'TVA sur émoluments (20 %)', montant: tva, detail: [`20 % × ${eur(ht)}`] });
     // registration of a loan deed: fixed duty paid on statement
     lines.push({ k: 'enreg', cat: 'etat', lib: 'Enregistrement sur état (droit fixe)', montant: 125, detail: ['Droit fixe de 125 € payé sur état.'] });
@@ -264,8 +272,8 @@ const PT = (() => {
         detail: hc ? [`Hypothèque conventionnelle : ${eur(hc)} + ${pct(acc)} = ${eur(r2(hc * k))}`, `× 0,715 % = ${eur(Math.round(hc * k * 0.00715))} (minimum 25 €, arrondi à l’euro)`]
           : ['Pas d’hypothèque conventionnelle : perception minimale de 25 €.'] });
       // security contribution on registrations: 0.05 % of everything registered (privilege/legal mortgage and conventional mortgage) + accessories
-      const csi = r2(inscrit * k * 0.0005);
-      lines.push({ k: 'csi', cat: 'etat', lib: 'Contribution de sécurité immobilière (inscription 0,05 %)', montant: csi, detail: [`0,05 % × (${eur(inscrit)} + ${pct(acc)} = ${eur(r2(inscrit * k))})`] });
+      const csi = Math.round(inscrit * k * 0.0005);
+      lines.push({ k: 'csi', cat: 'etat', lib: 'Contribution de sécurité immobilière (inscription 0,05 %)', montant: csi, detail: [`0,05 % × (${eur(inscrit)} + ${pct(acc)} = ${eur(r2(inscrit * k))}), arrondi à l’euro`] });
     } else warn.push('Prêt sans inscription (caution…) : ni taxe de publicité foncière ni CSI. Les émoluments de caution viendront plus tard.');
     const debModele = v.debours === '' || v.debours == null;
     const deb = debModele ? r2(DEBOURS_MODELE.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));

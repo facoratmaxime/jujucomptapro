@@ -15,6 +15,7 @@ const PT_AIDE = {
   meubles: 'La valeur des meubles vendus avec le bien est retirée de l’assiette des droits de mutation et de la CSI. Elle doit correspondre à des meubles réels, listés et estimés.',
   avant: 'Un avant-contrat authentique est un acte distinct, avec son propre émolument. Un avant-contrat sous seing privé rédigé par l’étude donne lieu à des honoraires libres, soumis à TVA.',
   remise: 'Rare à l’étude. Le notaire peut consentir une remise de 20 % au plus sur la part de l’émolument calculée sur les tranches à partir de 100 000 € (article A. 444-174).',
+  caution: 'Cautionnement (A. 444-127) : quand un tiers se porte caution dans l’acte de prêt, le quart des émoluments du prêt ; par acte séparé, la moitié. À multiplier par le nombre de cautions si chacune s’engage séparément (à confirmer avec Justine).',
   pretSeul: 'Acte de prêt seul. Émolument : barème du prêt (A. 444-143) ou du prêt professionnel (A. 444-139). Droit fixe d’enregistrement de 125 €. Inscription : CSI de 0,05 % sur tout le prêt inscrit + accessoires ; taxe de publicité foncière de 0,715 % sur la part en hypothèque conventionnelle + accessoires (25 € au minimum).',
   pret: 'Prêt signé dans le même acte que la vente (A. 444-143). Avec une hypothèque conventionnelle : taxe de publicité foncière (0,715 %) et CSI (0,10 %) sur le prêt plus les accessoires ; sans hypothèque conventionnelle : CSI seule, sur la même base. Le taux des accessoires dépend de l’offre de prêt (20 % par défaut).',
   forfaits: 'Par défaut, les formalités et débours du modèle de taxe de l’étude (copropriété ou maison selon le type de bien). Tu peux choisir à la place les formalités cochées dans une fiche d’acte ou un forfait. Le nombre de pages fixe la quantité de la copie d’archivage (code 214, 0,19 € par page). « Débours » vide reprend ceux du modèle (31,14 €). La provision sur débours (400 € par défaut) s’ajoute pour ne pas les oublier ; le total est ensuite arrondi à la centaine supérieure pour la provision à demander.',
@@ -117,7 +118,7 @@ async function viewPretaxeActe(acteId, savedId) {
     lastKey = key;
     const show = (sel, on) => form.querySelectorAll(`[data-if="${sel}"]`).forEach((el) => (el.hidden = !on));
     show('primo', inp.primo); show('pret', PT.num(inp.pret) > 0); show('ssp', inp.avant === 'ssp');
-    show('forfait', inp.formSource === '__forfait'); show('mixte', inp.garantie === 'mixte');
+    show('forfait', inp.formSource === '__forfait'); show('mixte', inp.garantie === 'mixte'); show('caution', inp.caution === 'dans' || inp.caution === 'separe');
     const r = last = A.compute(inp, { dept: ptDept });
     $('#ptRes').innerHTML = ptResultHtml(A, inp, r);
     // lines opened by the user stay open when the pre-tax is redrawn
@@ -155,6 +156,8 @@ function ptFormPret(v) {
       ${ptRadio('typePret', [['particulier', 'Prêt particulier (A. 444-143)'], ['pro', 'Prêt destiné à financer une activité professionnelle (A. 444-139)']], v.typePret)}
       <label>Garantie</label>${ptRadio('garantie', [['hlpd', 'Hypothèque légale du prêteur de deniers (privilège) seule'], ['hc', 'Hypothèque conventionnelle seule'], ['mixte', 'Les deux : hypothèque légale + hypothèque conventionnelle'], ['aucune', 'Sans inscription (caution…)']], v.garantie)}
       <div class="ptsub" data-if="mixte"><label>Part garantie par l’hypothèque conventionnelle (€)</label><input type="text" name="montantHC" inputmode="decimal" value="${esc(v.montantHC)}"></div>
+      <label>Caution ${ptH('caution')}</label>${ptAide('caution')}${ptRadio('caution', [['aucune', 'Pas de caution'], ['dans', 'Caution d’un tiers dans l’acte de prêt (¼ des émoluments du prêt)'], ['separe', 'Caution par acte séparé (½ des émoluments du prêt)']], v.caution || 'aucune')}
+      <div class="ptsub" data-if="caution"><label>Nombre de cautions</label><input type="text" name="nbCautions" inputmode="numeric" value="${esc(v.nbCautions ?? 1)}"></div>
       <label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></fieldset>
     <fieldset><legend>Formalités et débours</legend>
       <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesCopie" inputmode="numeric" value="${esc(v.pagesCopie)}" placeholder="50 (modèle)"></div>
@@ -183,6 +186,7 @@ function ptPrintHtml(A, inp, r) {
   let body = sub('Émoluments du notaire');
   const emP = (l) => row(`<b>${esc(l.lib)}</b> (A. ${l.art.slice(1)})`, n(l.base), '', `<b>${n(l.montant)}</b>`), seul = !L('emol').length;
   if (seul) for (const l of L('emolPret')) body += emP(l); // a loan on its own: its fee first
+  for (const l of L('caution')) body += row(`${esc(l.lib)} (A. 444-127)`, n(l.base), '', n(l.montant));
   for (const l of L('emol')) body += row(`<b>Vente</b> (A. 444-91)`, n(l.base), '', `<b>${n(l.montant)}</b>`);
   for (const l of L('remise')) body += row(esc(l.lib), '', '', n(l.montant));
   for (const l of L('formalites')) body += row('<b>Émoluments de formalités</b>', '', '', `<b>${n(l.montant)}</b>`) + items(l);
@@ -195,7 +199,7 @@ function ptPrintHtml(A, inp, r) {
   body += sub('Trésor public') + tresor.map((l) => row(esc(l.lib), '', '', n(l.montant))).join('');
   const deb = r.lines.filter((l) => l.cat === 'debours');
   body += sub('Débours') + deb.map((l) => (l.items ? l.items.map((f) => row(esc(f.libelle), '', '', n(f.montant))).join('') : row(esc(l.lib), '', '', n(l.montant)))).join('');
-  const emA = sum(['emol', 'remise', 'emolPret', 'forfait']), emF = sum(['formalites', 'formPret']), ecr = sum(['ecretement']), hon = sum(['honoraires']);
+  const emA = sum(['emol', 'remise', 'emolPret', 'forfait', 'caution']), emF = sum(['formalites', 'formPret']), ecr = sum(['ecretement']), hon = sum(['honoraires']);
   const ht = emA + emF + ecr + hon, tva = sum(['tva']), tr = tresor.reduce((a, l) => a + l.montant, 0), db = deb.reduce((a, l) => a + l.montant, 0);
   const d = r.dept, meta = A.compute !== PT.ACTES['vente-ancien'].compute ? [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ...(inp.montant ? [['Prêt', E(PT.num(inp.montant)) + (inp.typePret === 'pro' ? ', professionnel' : '')]] : [])] : [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ['Prix', E(PT.num(inp.prix)) + (PT.num(inp.meubles) ? ` dont meubles ${E(PT.num(inp.meubles))}` : '')],
     ['Bien', { copro: 'lots de copropriété', maison: 'maison individuelle', terrain: 'terrain' }[inp.bien] || '—'], ['Département', d ? esc(d.code + ' · ' + d.nom) + `, ${PT.pct(r.tauxDept)}${inp.primo ? ' (primo-accédant)' : ''}` : '—'],
@@ -224,7 +228,11 @@ function ptPrintHtml(A, inp, r) {
 function ptResultHtml(A, inp, r, print = false) {
   if (!r.ok) return `<h3>Pré-taxe</h3><p class="muted">${esc(r.warn.join(' '))}</p>`;
   const d = r.dept, R = r.repartition, share = (x) => (r.total ? (x / r.total * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %' : '');
-  const data = [`Prix : ${PT.eur(PT.num(inp.prix))}${PT.num(inp.meubles) ? ` dont meubles ${PT.eur(PT.num(inp.meubles))}` : ''}`,
+  const data = 'montant' in inp ? [`Prêt : ${PT.eur(PT.num(inp.montant))}, ${inp.typePret === 'pro' ? 'professionnel (A. 444-139)' : 'particulier (A. 444-143)'}`,
+      `Garantie : ${{ hlpd: 'hypothèque légale du prêteur de deniers', hc: 'hypothèque conventionnelle', mixte: 'hypothèque légale + conventionnelle', aucune: 'sans inscription' }[inp.garantie]}, accessoires ${PT.num(inp.accessoires)} %`,
+      ...(inp.caution && inp.caution !== 'aucune' ? [`Caution : ${inp.caution === 'dans' ? 'dans l’acte (¼)' : 'acte séparé (½)'}`] : []), 'Tarif : arrêté du 28/02/2020']
+    : 'acte' in inp ? [`Acte : ${esc((PT.FORFAITS_FIXES.find((x) => x[0] === inp.acte) || [])[1] || '')}`, 'Montants à demander de l’étude (septembre 2026)']
+    : [`Prix : ${PT.eur(PT.num(inp.prix))}${PT.num(inp.meubles) ? ` dont meubles ${PT.eur(PT.num(inp.meubles))}` : ''}`,
     `Département : ${d ? esc(d.code + ' · ' + d.nom) : '—'}, taux ${PT.pct(r.tauxDept)}${inp.primo ? ', primo-accédant' : ''}`,
     'Tarif : arrêté du 28/02/2020 (taux depuis le 01/01/2021)', `Avant-contrat : ${{ agence: 'compromis d’agence ou aucun', authentique: 'authentique', ssp: 'sous seing privé' }[inp.avant]}`];
   return `<h3>Pré-taxe ${print ? '' : '<span class="muted sm">mise à jour en direct</span>'}</h3>

@@ -198,6 +198,15 @@
    "auteur": "Claude",
    "cree": "2026-12-17T16:30:37Z",
    "description": "Dans ta pré-taxe vente + prêt, la CSI du prêt est sur la ligne « C.S.I. PUBLICATION 0.10 % » (240 € pour 240 000 €). Mais dans ta pré-taxe de prêt professionnel et dans le simulateur Notafrais, la CSI d'un prêt est « C.S.I. INSCRIPTION 0.05 % » (180 € pour 360 000 €) : c'est le taux prévu pour les inscriptions d'hypothèque. Pour un prêt dans une vente, faut-il aussi 0,05 % (soit 120 € au lieu de 240 € dans ton exemple) ? La pré-taxe reste à 0,10 % en attendant ta réponse."
+  },
+  {
+   "id": "q24",
+   "titre": "Prêt pro : 3 différences entre tes deux pré-taxes",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17T17:55:01Z",
+   "description": "Tes deux pré-taxes de prêt professionnel (n° 4990, 300 000 €, et n° 59408, 110 000 € avec caution) diffèrent sur 3 points. Laquelle suivre par défaut ?\n1. Taxe de publicité foncière : 25 € dans la n° 4990, absente de la n° 59408. Sans hypothèque conventionnelle, faut-il les 25 € ou rien ?\n2. Consultation Infogreffe (219, 11,32 €) : présente dans la n° 4990, absente de la n° 59408. Toujours pour un prêt pro, ou seulement quand l'emprunteur est une société ?\n3. Débours : la n° 59408 n'a pas « état sur formalités » ni « état hors formalités » (24 €), seulement MICEN + des débours prévisionnels de 198,26 €. Les états sont-ils à garder par défaut ?\nEt s'il y a plusieurs cautions : un quart des émoluments du prêt pour chacune ?"
   }
  ],
  "tickets": [
