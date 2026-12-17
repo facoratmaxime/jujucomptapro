@@ -44,15 +44,15 @@ function r2(x) { return Math.round(x * 100) / 100; }
 // Justine's model (pré-taxe n° 59011, vente de lots de copropriété): price set so that the sale fee is 19,73 €
 r = PT.venteAncien({ prix: 509.8, dept: '75' }, { dept: ptDept });
 eq('Modèle étude — émoluments d’acte', line(r, 'emol'), 19.73);
-eq('Modèle étude — émoluments de formalités', line(r, 'formalites'), 1060.65);
-eq('Modèle étude — écrêtement', line(r, 'ecretement'), -990.38);
+eq('Modèle étude — émoluments de formalités', line(r, 'formalites'), 1249.52);
+eq('Modèle étude — écrêtement', line(r, 'ecretement'), -1179.25);
 eq('Modèle étude — TVA', line(r, 'tva'), 18);
 eq('Modèle étude — CSI', line(r, 'csi'), 15);
 eq('Modèle étude — débours', line(r, 'debours'), 31.14);
 eq('Modèle étude — total hors droits', r2(r.total - line(r, 'droits')), 154.14);
 // number of pages: quantity of the archiving copy (code 214)
 r = PT.venteAncien({ prix: 300000, dept: '75', pages: 40 }, { dept: ptDept });
-eq('Pages — formalités (40 pages)', line(r, 'formalites'), r2(1060.65 + 39 * 0.19));
+eq('Pages — formalités (40 pages)', line(r, 'formalites'), r2(1249.52 - 260 * 0.19));
 
 // Office pre-taxes of 17/12/2026 (Notafrais, Paris), with their own list of formalities; duties rounded to the euro
 const L = (total) => ({ formSource: 'pré-taxe de l’étude', formalitesListe: [{ code: '', libelle: 'Formalités de la pré-taxe', qte: 1, pu: total }] });
@@ -73,6 +73,21 @@ eq('Étude écrêtement 3 000 € — écrêtement', line(r, 'ecretement'), -654
 eq('Étude écrêtement 3 000 € — TVA', line(r, 'tva'), 60);
 eq('Étude écrêtement 3 000 € — droits', line(r, 'droits'), 190);
 eq('Étude écrêtement 3 000 € — total', r.total, 596.14);
+
+// Office model for a house (bien individuel), same fictitious price as the co-ownership model
+r = PT.venteAncien({ prix: 509.8, dept: '75', bien: 'maison' }, { dept: ptDept });
+eq('Maison — émoluments de formalités', line(r, 'formalites'), 1136.33);
+eq('Maison — écrêtement', line(r, 'ecretement'), -1066.06);
+eq('Maison — total hors droits', r2(r.total - line(r, 'droits')), 154.14);
+// Office pre-tax: sale 300 000 € + loan 200 000 € with a mortgage (20 % accessories)
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000 }, { dept: ptDept });
+eq('Vente + prêt — émoluments du prêt', line(r, 'emolPret'), 664.76);
+eq('Vente + prêt — formalités du prêt', line(r, 'formPret'), 79.13);
+eq('Vente + prêt — TVA', line(r, 'tva'), 957.53);
+eq('Vente + prêt — TPF du prêt', line(r, 'tpfPret'), 1716);
+eq('Vente + prêt — CSI du prêt', line(r, 'csiPret'), 240);
+eq('Vente + prêt — débours', r2(line(r, 'debours') + line(r, 'provPret')), 431.14);
+eq('Vente + prêt — total', r.total, 27388.33);
 
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);

@@ -1,5 +1,19 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.35', d: '2026-12-17', resout: [
+    { t: 'Q14', m: 'Confirmé avec ta simulation Notafrais : primo-accédant à Paris = 4,50 %, soit 17 420 € de droits pour 300 000 €. Not’axe donne le même montant quand la case est cochée.' },
+    { t: 'Q15', m: 'Modèle de formalités mis à jour d’après tes pré-taxes de décembre (purge de tout droit de préemption × 2, protection des parties, 300 pages) : 1 249,52 € HT.' },
+    { t: 'Q17', m: 'La pré-taxe calcule maintenant le prêt dans l’acte de vente (« Prêt dans l’acte ») : émolument A. 444-143, copie exécutoire, notification assurance, bordereau, TPF 0,715 % et CSI sur prêt + accessoires, provision de 400 € sur débours. Elle retombe au centime sur ta pré-taxe (27 388,33 €). Les autres cas (prêt pro, sans hypothèque, 15 %) sont en question Q21.' },
+    { t: 'Q18', m: 'Ta pré-taxe « bien individuel » devient le modèle maison : il est choisi automatiquement quand le type de bien est « Maison individuelle » (1 136,33 € HT de formalités).' },
+    { t: 'Q20', m: 'Entendu : la 3e partie de la fiche d’acte reste un rappel, les droits sont calculés par la pré-taxe.' },
+    { t: 'Q19', ouvert: true, m: 'Voici ma proposition : le bouton « Imprimer / PDF » de la pré-taxe sort maintenant un « Projet de taxe » dans l’esprit de Notafrais (lignes détaillées avec code, base, montant unitaire, puis récapitulatif émoluments / formalités / HT / TVA / Trésor / débours / total). Essaie-le et dis-moi ce que tu changerais.' },
+    { t: 'Q16', ouvert: true, m: 'D’accord pour les actes simples à émolument fixe. Pour les brancher dans la pré-taxe, liste-moi ici les 5 à 10 actes de ce type que tu fais le plus souvent (ex. procuration, attestation, mainlevée…) et, si tu en as, joins une pré-taxe réelle de l’un d’eux.' },
+  ], items: [
+    'Pré-taxe : modèle de formalités de l’étude mis à jour (vente de lots de copropriété, 300 pages par défaut) et nouveau modèle « maison individuelle », choisi selon le type de bien.',
+    'Pré-taxe : prêt dans l’acte de vente (émolument, formalités du prêt, taxe de publicité foncière et CSI sur prêt + accessoires, provision sur débours).',
+    'Pré-taxe : « Imprimer / PDF » sort un Projet de taxe détaillé (lignes avec code, base, montant unitaire, puis récapitulatif).',
+    'Nouvelle question Q21 sur les différents prêts et garanties.',
+  ] },
   { v: '3.34', d: '2026-12-17', items: ['Tickets : nouvelles questions de Claude Q16 à Q20 pour la suite (actes suivants, vente + prêt, maison, présentation de la pré-taxe, droits dans la fiche d’acte).'] },
   { v: '3.33', d: '2026-12-17', items: ['Tickets : les questions de Claude affichent leur vraie heure de création (elles apparaissaient à 01:00).'] },
   { v: '3.32', d: '2026-12-17', resout: [

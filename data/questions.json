@@ -171,6 +171,15 @@
    "nature": "question",
    "auteur": "Claude",
    "cree": "2026-12-17T11:57:10Z"
+  },
+  {
+   "id": "q21",
+   "titre": "Prêt : qu'est-ce qui change entre prêt professionnel, prêt particulier et les autres garanties ?",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17T13:50:40Z",
+   "description": "La pré-taxe sait maintenant calculer un prêt dans l'acte de vente avec hypothèque conventionnelle (TPF 0,715 % + CSI 0,10 % sur le prêt + 20 % d'accessoires) : elle retombe au centime sur ta pré-taxe vente + prêt (27 388,33 €). Pour aller plus loin :\n1. Prêt professionnel / prêt particulier : qu'est-ce qui change dans le calcul (émolument, taxes, TVA…) ?\n2. Sans hypothèque conventionnelle (privilège de prêteur de deniers / hypothèque légale spéciale, caution…) : quelles taxes restent (CSI à 0,05 % ?) ?\n3. Dans quels cas prends-tu 15 % d'accessoires au lieu de 20 % ?\n4. La provision de 400 € sur débours du prêt est-elle toujours la même ?"
   }
  ],
  "tickets": [

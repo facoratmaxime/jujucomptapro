@@ -47,28 +47,50 @@ const PT = (() => {
     { rub: 'Divers', sous: '', actes: [['decomptes', 'Décomptes acquéreur et vendeur'], ['prorata', 'Prorata de charges et de taxe foncière'], ['usufruit', 'Usufruit fiscal'], ['plus-values', 'Plus-values immobilières'], ['echeancier', 'Échéancier de prêt']] },
   ];
 
-  /* ---------- the office's standard pre-tax for a sale of co-ownership lots (Justine's model, 22/09/2026) ---------- */
-  const MODELE_COPRO = [
-    ['181-1', 'Vérification casier judiciaire', 1, 37.73], ['214', 'Copie archivage numérisé des actes', 1, 0.19],
-    ['188', 'Réquisition de publication (publicité foncière)', 1, 18.87], ['194', 'Formalités forfaitaires', 1, 339.58],
+  /* ---------- the office's standard pre-taxes (Justine's models, Notafrais, December 2026) ---------- */
+  const F = (rows) => rows.map(([code, libelle, qte, pu]) => ({ code, libelle, qte, pu }));
+  const MODELE_COPRO = F([
+    ['187', 'Purge tout droit de préemption', 2, 37.73], ['214', 'Copie archivage numérisé des actes (pages)', 300, 0.19],
+    ['181-1', 'Vérification casier judiciaire', 1, 37.73], ['188', 'Réquisition de publication (publicité foncière)', 1, 18.87],
+    ['194', 'Formalités forfaitaires', 1, 339.58], ['195', 'Transmission CSN informations mutations immobilières', 1, 15.31],
     ['206', 'Imposition des plus-values', 1, 56.60], ['204', 'Obtention documents relatifs à la copropriété', 1, 56.60],
     ['187', 'Purge droit de préemption urbain', 1, 37.73], ['221B', 'Diagnostic amiante', 1, 15.09],
     ['221C', 'Diagnostic installation intérieure de gaz', 1, 15.09], ['221D', 'Diagnostic installation intérieure d’électricité', 1, 15.09],
     ['221E', 'Diagnostic de performance énergétique (DPE)', 1, 15.09], ['221I', 'Diagnostic exposition au plomb', 2, 15.09],
     ['221J', 'Diagnostic termites', 1, 15.09], ['204', 'Obtention documents relatifs à l’urbanisme', 1, 56.60],
-    ['221F', 'État des risques naturels et technologiques (ERNT)', 1, 15.09], ['195', 'Transmission CSN informations mutations immobilières', 1, 15.31],
-    ['216', 'Notification syndic postérieure (art. 20)', 1, 15.09], ['216', 'Notification syndic postérieure (art. 6)', 1, 15.09],
-    ['216', 'Notification syndic', 1, 15.09], ['220', 'Certificat de mesurage (loi Carrez)', 1, 15.09],
+    ['221F', 'État des risques naturels et technologiques (ERNT)', 1, 15.09], ['216', 'Notification syndic postérieure (art. 20)', 1, 15.09],
+    ['216', 'Notification syndic postérieure (art. 6)', 1, 15.09], ['216', 'Notification syndic', 1, 15.09],
+    ['220', 'Certificat de mesurage (loi Carrez)', 1, 15.09], ['219', 'Consultation base de données Géorisques', 1, 11.32],
+    ['219', 'Consultation base de données BODACC', 1, 11.32], ['219', 'Consultation base de données GAFI', 1, 11.32],
+    ['204', 'Obtention tout document — gel des avoirs', 2, 56.60], ['204', 'Obtention tout document — LCB-FT', 2, 56.60],
+    ['204', 'Obtention documents — protection des parties', 1, 56.60],
+  ]);
+  const MODELE_MAISON = F([
+    ['214', 'Copie archivage numérisé des actes (pages)', 300, 0.19], ['187', 'Purge tout droit de préemption', 2, 37.73],
+    ['188', 'Réquisition de publication (publicité foncière)', 1, 18.87], ['194', 'Formalités forfaitaires', 1, 339.58],
+    ['181-1', 'Vérification casier judiciaire', 1, 37.73], ['206', 'Imposition des plus-values', 1, 56.60],
+    ['187', 'Purge droit de préemption urbain', 1, 37.73], ['221I', 'Diagnostic exposition au plomb', 1, 15.09],
+    ['221B', 'Diagnostic amiante', 1, 15.09], ['221J', 'Diagnostic termites', 1, 15.09],
+    ['221C', 'Diagnostic installation intérieure de gaz', 1, 15.09], ['221F', 'État des risques naturels et technologiques (ERNT)', 1, 15.09],
+    ['221E', 'Diagnostic de performance énergétique (DPE)', 1, 15.09], ['221D', 'Diagnostic installation intérieure d’électricité', 1, 15.09],
+    ['221G', 'Diagnostic d’assainissement non collectif', 1, 15.09], ['221H', 'Diagnostic risque de mérule', 1, 15.09],
+    ['204', 'Obtention documents relatifs à l’urbanisme', 1, 56.60], ['195', 'Transmission CSN informations mutations immobilières', 1, 15.31],
     ['219', 'Consultation base de données Géorisques', 1, 11.32], ['219', 'Consultation base de données BODACC', 1, 11.32],
-    ['219', 'Consultation base de données GAFI', 1, 11.32], ['204', 'Obtention tout document — gel des avoirs', 2, 56.60],
+    ['204', 'Obtention documents — protection des parties', 1, 56.60], ['204', 'Obtention tout document — gel des avoirs', 2, 56.60],
     ['204', 'Obtention tout document — LCB-FT', 2, 56.60],
-  ].map(([code, libelle, qte, pu]) => ({ code, libelle, qte, pu }));
+  ]);
+  // loan in the same deed (A. 444-143) and its formalities; the copy for enforcement is counted in pages
+  const BAREME_PRET = [[0, 6500, 1.290], [6500, 17000, 0.532], [17000, 60000, 0.355], [60000, Infinity, 0.266]];
+  const FORMALITES_PRET = F([
+    ['212', 'Copie exécutoire (pages)', 50, 1.13], ['216', 'Notification compagnie d’assurance', 1, 15.09],
+    ['191', 'Bordereau d’inscription suite immédiate acte', 1, 7.54],
+  ]);
   const DEBOURS_MODELE = [['État sur formalités', 12], ['État hors formalités', 12], ['ADSN – MICEN', 7.14]];
 
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
     dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: 4.5, tarif: '2021', acquereur: 'aucun', bien: 'copro',
-    revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
+    revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provisionPret: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   function venteAncien(input, ctx = {}) {
     const v = { ...VENTE_DEFAUTS, ...input };
@@ -93,15 +115,17 @@ const PT = (() => {
     const pages = num(v.pages) || 0;
     const withPages = (l) => l.map((f) => (pages && String(f.code).trim() === '214' ? { ...f, qte: pages } : f));
     const fromSheet = Array.isArray(v.formalitesListe) && v.formSource && v.formSource !== '__forfait';
-    const liste = fromSheet ? withPages(v.formalitesListe) : v.formSource === '__forfait' ? null : withPages(MODELE_COPRO);
+    const modele = v.bien === 'maison' ? MODELE_MAISON : MODELE_COPRO;
+    const liste = fromSheet ? withPages(v.formalitesListe) : v.formSource === '__forfait' ? null : withPages(modele);
     let form;
     if (liste) {
       form = r2(liste.reduce((a, f) => a + (num(f.qte) || 0) * (num(f.pu) || 0), 0));
       lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form,
-        detail: [fromSheet ? `D’après la fiche d’acte « ${v.formSource} » :` : 'Modèle de l’étude — vente de lots de copropriété :',
+        items: liste.map((f) => ({ code: f.code, libelle: f.libelle, qte: num(f.qte) || 0, pu: num(f.pu), montant: r2((num(f.qte) || 0) * num(f.pu)) })),
+        detail: [fromSheet ? `D’après la fiche d’acte « ${v.formSource} » :` : `Modèle de l’étude — vente ${v.bien === 'maison' ? 'd’une maison (bien individuel)' : 'de lots de copropriété'} :`,
           ...liste.map((f) => `${f.code ? f.code + ' · ' : ''}${f.libelle} : ${num(f.qte) || 0} × ${num(f.pu) != null ? eur(num(f.pu)) : '? €'}`)] });
       if (liste.some((f) => num(f.pu) == null)) warn.push('Certaines formalités cochées n’ont pas de montant : complète leur base dans la rubrique Formalités.');
-      if (!fromSheet && v.bien && v.bien !== 'copro') warn.push('Le modèle de formalités est celui d’une vente de lots de copropriété : adapte-le pour une maison (fiche d’acte).');
+      if (!fromSheet && v.bien === 'terrain') warn.push('Pas encore de modèle de formalités pour un terrain : le modèle copropriété est appliqué, adapte-le (fiche d’acte).');
     } else {
       form = r2(num(v.formalites));
       lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form, provisoire: true,
@@ -111,11 +135,31 @@ const PT = (() => {
     const somme = r2(emolTotal + form), plafond = Math.max(r2(prix * 0.10), 90);
     let ecr = 0;
     if (somme > plafond) { ecr = r2(somme - plafond); lines.push({ k: 'ecretement', cat: 'notaire', lib: 'Écrêtement (10 % de la valeur, minimum 90 €)', montant: -ecr, art: 'A444-175' }); }
+    // 3 bis. loan in the same deed: fee, formalities, and (with a mortgage) land registration tax + CSI on loan + accessories
+    const pret = num(v.pret); let pretHT = 0, pretEtat = [];
+    if (pret > 0) {
+      const ep = tranches(pret, BAREME_PRET);
+      lines.push({ k: 'emolPret', cat: 'notaire', lib: 'Émoluments du prêt', montant: r2(ep.total), base: pret,
+        detail: ep.det.map((d) => `${eur(d.a - d.de)} × ${pct(d.taux)} = ${eur(d.montant)}`), art: 'A444-143' });
+      const pp = num(v.pagesPret) || 0, lp = FORMALITES_PRET.map((f) => (pp && f.code === '212' ? { ...f, qte: pp } : f));
+      const fp = r2(lp.reduce((a, f) => a + f.qte * f.pu, 0));
+      lines.push({ k: 'formPret', cat: 'notaire', lib: 'Émoluments de formalités du prêt', montant: fp,
+        items: lp.map((f) => ({ ...f, montant: r2(f.qte * f.pu) })),
+        detail: lp.map((f) => `${f.code} · ${f.libelle} : ${f.qte} × ${eur(f.pu)}`) });
+      pretHT = r2(ep.total) + fp;
+      const acc = num(v.accessoires) || 0, base = r2(pret * (1 + acc / 100));
+      if (v.garantie === 'hypotheque') {
+        const tpf = Math.round(base * 0.00715), csiP = r2(base * 0.001);
+        pretEtat = [{ k: 'tpfPret', cat: 'etat', lib: 'Taxe de publicité foncière du prêt (0,715 %)', montant: tpf,
+          detail: [`Hypothèque conventionnelle : ${eur(pret)} + ${pct(acc)} d’accessoires = ${eur(base)}`, `${eur(base)} × 0,715 % = ${eur(tpf)} (arrondi à l’euro)`] },
+        { k: 'csiPret', cat: 'etat', lib: 'Contribution de sécurité immobilière du prêt', montant: csiP, detail: [`0,10 % × ${eur(base)}`] }];
+      } else warn.push('Prêt sans hypothèque conventionnelle : ni taxe de publicité foncière ni CSI pour le prêt (à confirmer selon la garantie).');
+    }
     // 4. private pre-contract drafted by the office: fees excl. VAT
     const hon = v.avant === 'ssp' ? r2(num(v.honoraires)) : 0;
     if (hon) lines.push({ k: 'honoraires', cat: 'notaire', lib: 'Honoraires d’avant-contrat sous seing privé (HT)', montant: hon });
     if (v.avant === 'authentique') warn.push('Avant-contrat authentique : son émolument (acte distinct) n’est pas compris dans cette pré-taxe.');
-    const notaireHT = r2(emolTotal + form - ecr + hon);
+    const notaireHT = r2(emolTotal + form - ecr + pretHT + hon);
     // 5. VAT on fees
     const tva = r2(notaireHT * 0.20);
     lines.push({ k: 'tva', cat: 'etat', lib: 'TVA sur émoluments (20 %)', montant: tva, detail: [`20 % × ${eur(notaireHT)}`] });
@@ -147,11 +191,15 @@ const PT = (() => {
     }
     if (meubles) det.push(`Meubles (${eur(meubles)}) exclus de l’assiette des droits.`);
     lines.push({ k: 'droits', cat: 'etat', lib: 'Droits de mutation (taxe de publicité foncière)', montant: droits, detail: det });
+    lines.push(...pretEtat);
     // 8. disbursements: provisional lump sum
     const debModele = v.debours === '' || v.debours == null;
     const deb = debModele ? r2(DEBOURS_MODELE.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
     lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: deb,
+      items: debModele ? DEBOURS_MODELE.map(([l, m]) => ({ code: '', libelle: l, qte: 1, pu: m, montant: m })) : null,
       detail: debModele ? ['Modèle de l’étude :', ...DEBOURS_MODELE.map(([l, m]) => `${l} : ${eur(m)}`)] : ['Montant saisi à la main.'] });
+    const prov = pret > 0 ? r2(num(v.provisionPret)) : 0;
+    if (prov) lines.push({ k: 'provPret', cat: 'debours', lib: 'Provision sur débours du prêt', montant: prov, detail: ['Prévisionnel de l’étude pour le prêt, modifiable.'] });
     if (v.contratEnMains) warn.push('Vente « contrat en mains » : mêmes frais, payés par le vendeur (le décompte vendeur / acquéreur viendra plus tard).');
     if (meubles && meubles > prix * 0.15) warn.push('Les meubles dépassent 15 % du prix : vérifie que leur valeur est justifiée.');
 
@@ -161,7 +209,7 @@ const PT = (() => {
   }
 
   const ACTES = { 'vente-ancien': { titre: 'Vente dans l’ancien', compute: venteAncien, defauts: VENTE_DEFAUTS } };
-  return { CATALOGUE, ACTES, BAREME_VENTE, baremeConforme, tranches, venteAncien, MODELE_COPRO, DEBOURS_MODELE, eur, pct, num, r2 };
+  return { CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
 })();
 
 if (typeof module !== 'undefined') module.exports = PT;
