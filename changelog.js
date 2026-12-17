@@ -1,5 +1,6 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.54', d: '2026-12-17', items: ['Nouveau logo : le N de Not’axe, dont la diagonale forme un % et dont le dernier trait se termine par un sceau. Il remplace l’ancienne icône dans la barre du haut, l’onglet du navigateur et l’appli installée (Android, iPhone, ordinateur).'] },
   { v: '3.53', d: '2026-12-17', items: [
     'Tickets : chaque ticket a un destinataire, la personne qui doit agir (Justine, Claude ou Maxime). Il s’affiche à côté de l’auteur (Claude → Justine), se change dans les détails du ticket et sert de filtre.',
     'En haut de la liste, « À traiter par Justine / Claude / Maxime » compte les tickets ouverts qui attendent chacun ; un clic n’affiche que ceux-là.',
