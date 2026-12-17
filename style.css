@@ -300,3 +300,6 @@ b.late{color:#b42318}
 .ftotal{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:16px;padding:10px 12px;border-radius:10px;background:var(--tint)}
 .ftotal b{font-size:18px;color:var(--brand-ink);white-space:nowrap}
 .fci input.fc-qte{width:64px;min-width:0;padding:4px 6px}.fci input.fc-on{width:auto}
+.tkwho{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.tkw-claude{background:#f4f0ff;border-color:#d9ccff;color:#5b3cc4}.tkw-justine{background:var(--form-bg);border-color:var(--form-line);color:var(--form)}.tkw-maxime{background:var(--acte-bg);border-color:var(--acte-line);color:var(--acte)}
+.tkmsgrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}.tkmsgrow select{width:auto}

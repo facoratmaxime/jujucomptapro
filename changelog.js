@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.17', d: '2026-12-17', items: [
+    'Tickets : les questions de Claude arrivent automatiquement comme tickets « Q1, Q2… » de nature « Question » ; Justine y répond dans les échanges (bouton « Répondre »).',
+    'Chaque ticket et chaque échange indique son auteur : Justine, Maxime ou Claude ; filtres par nature et par auteur.',
+  ] },
   { v: '3.16', d: '2026-12-17', items: [
     'Ticket #1 : la fiche de taxation d’un acte a trois parties. 1. Émoluments d’acte : montant fixe affiché, ou case « Montant à indiquer » et calcul pour un barème proportionnel. 2. Émoluments de formalités : toutes les formalités de la rubrique Formalités en liste à cocher, avec montant, quantité et total. 3. Droits d’enregistrement (calcul à venir).',
     'Total des émoluments HT de la fiche (acte + formalités cochées).',

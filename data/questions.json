@@ -1,0 +1,104 @@
+{
+ "maj": "2026-12-17",
+ "questions": [
+  {
+   "id": "q1",
+   "titre": "Quels sont les 3 premiers actes à construire dans la pré-taxe ?",
+   "description": "Proposition : vente dans l'ancien (déjà en version 0), vente avec prêt, donation. Indique ton ordre de priorité.",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  },
+  {
+   "id": "q2",
+   "titre": "Peux-tu fournir 3 à 5 pré-taxes réelles de vente dans l'ancien, anonymisées ?",
+   "description": "Elles servent de tests de référence : la pré-taxe de Not'axe doit retomber au centime. Joins-les en fichiers à ce ticket (PDF ou captures), sans noms de clients.",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  },
+  {
+   "id": "q4",
+   "titre": "Les meubles changent-ils l'assiette des émoluments, ou seulement celle des droits ?",
+   "description": "Aujourd'hui, Not'axe calcule l'émolument de vente sur le prix meubles compris, et retire les meubles de l'assiette des droits et de la CSI.",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  },
+  {
+   "id": "q5",
+   "titre": "En « contrat en mains », comment l'assiette est-elle recalculée ?",
+   "description": "Le vendeur prend les frais à sa charge : faut-il retrancher les frais du prix pour calculer émoluments et droits ? Un exemple chiffré aiderait.",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  },
+  {
+   "id": "q6",
+   "titre": "Quelles formalités ajoutes-tu toujours pour une vente de lot de copropriété ? Et pour une maison ?",
+   "description": "Notafrais compte un forfait de 1 400 € d'émoluments de formalités sur son exemple : est-ce ton ordre de grandeur ? Liste idéalement les numéros (tableau 5) que tu coches.",
+   "zone": "Formalité",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  },
+  {
+   "id": "q7",
+   "titre": "Quels débours mets-tu habituellement, et avec quels montants ?",
+   "description": "Cadastre, état hypothécaire, syndic, etc. Notafrais met un forfait de 300 €.",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  },
+  {
+   "id": "q8",
+   "titre": "L'étude pratique-t-elle des remises sur les émoluments ? Dans quels cas ?",
+   "description": "Le tarif permet jusqu'à 20 % sur la part de l'émolument calculée au-delà de 100 000 € (article A. 444-174).",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  },
+  {
+   "id": "q9",
+   "titre": "Quel modèle de pré-taxe utilise l'étude ?",
+   "description": "Ordre des lignes, mentions obligatoires, en-tête : joins un exemple si possible, pour l'export PDF.",
+   "zone": "Général",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  },
+  {
+   "id": "q10",
+   "titre": "Quelles cases de Notafrais utilises-tu vraiment, et que te manque-t-il ?",
+   "description": "Pour ne rien oublier dans le parcours de la pré-taxe, et savoir quoi ajouter.",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  },
+  {
+   "id": "q11",
+   "titre": "Le notaire accepte-t-il le stockage des données sur le Google Drive pro ?",
+   "description": "Not'axe garde fiches, PDF, tâches et pré-taxes sur le Drive. Pas de nom de client nécessaire dans les pré-taxes.",
+   "zone": "Synchronisation Google Drive",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  },
+  {
+   "id": "q12",
+   "titre": "Le gel des avoirs a-t-il un émolument ou des débours à prévoir ?",
+   "description": "Il sera traité comme une formalité, dans la rubrique Formalités : quel montant et dans quels actes ?",
+   "zone": "Formalité",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17"
+  }
+ ]
+}
