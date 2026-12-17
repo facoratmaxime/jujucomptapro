@@ -59,7 +59,7 @@ async function viewPretaxeActe(acteId, savedId) {
   const conforme = PT.baremeConforme(lex);
   $('#main').innerHTML = `<div class="ftop"><button class="sec" id="ptBack">← Pré-taxe</button>
       <div class="fttl"><h2><span class="kbadge kb-acte">📜 Acte</span>${esc(A.titre)}</h2><div class="fmeta muted sm">${saved ? `Enregistrée ${when(saved.maj)}` : 'Nouvelle pré-taxe'}</div></div>
-      <div class="factions"><button class="sec small" id="ptPrint">🖨️ PDF</button>${saved ? '<button class="sec small" id="ptDup">Dupliquer</button><button class="sec small" id="ptDel">🗑 Supprimer</button>' : ''}<button id="ptSave">Enregistrer</button></div></div>
+      <div class="factions">${saved ? '<button class="sec small" id="ptLnk" title="Copier le lien de cette pré-taxe">🔗 Lien</button>' : ''}<button class="sec small" id="ptPrint">🖨️ PDF</button>${saved ? '<button class="sec small" id="ptDup">Dupliquer</button><button class="sec small" id="ptDel">🗑 Supprimer</button>' : ''}<button id="ptSave">Enregistrer</button></div></div>
     <p class="ptv0">Version 0, non validée : formalités et débours sont des forfaits provisoires.${conforme === false ? ' <b>Attention : le barème de l’article A. 444-91 sur Légifrance ne correspond plus à celui du calcul.</b>' : conforme ? ' Barème de l’article A. 444-91 conforme à Légifrance.' : ''}</p>
     <div class="ptgrid"><form class="ptform" id="ptForm" autocomplete="off">
       <fieldset><legend>Département</legend>
@@ -124,6 +124,7 @@ async function viewPretaxeActe(acteId, savedId) {
   form.addEventListener('change', draw);
   form.onsubmit = (e) => e.preventDefault();
   $('#main').querySelectorAll('.pth').forEach((b) => (b.onclick = () => { const a = $('#main').querySelector(`.ptaide[data-a="${b.dataset.h}"]`); if (a) a.hidden = !a.hidden; }));
+  if ($('#ptLnk')) $('#ptLnk').onclick = copyLink;
   $('#ptBack').onclick = () => { if (leave()) viewPretaxe(); };
   const save = async (id) => {
     if (!last?.ok) { toast('Saisis au moins le prix de vente.'); return null; }

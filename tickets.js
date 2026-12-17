@@ -94,6 +94,27 @@ async function viewTickets() {
   $('#main').querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => viewTicket(b.dataset.t)));
 }
 
+// ticket fields; on an existing ticket the text is folded away (it is shown as the first message)
+function tkForm(t, rows, fold) {
+  const d = `<label for="tkD">${fold ? '' : 'Description'}</label><textarea id="tkD" rows="${rows}" placeholder="Ce qui se passe, ce que tu voudrais, sur quel acte ou quelle formalité… Tu peux coller une capture d’écran ici (Ctrl+V).">${esc(t.description)}</textarea>`;
+  return `<label for="tkT">Titre</label><input type="text" id="tkT" value="${esc(t.titre)}" placeholder="ex. : afficher le total TTC dans la fiche d’acte">
+      <div class="tkgrid">
+        <div><label for="tkZo">Partie concernée</label><select id="tkZo">${TK_ZONES.map((z) => `<option ${t.zone === z ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select></div>
+        <div><label for="tkN">Nature</label><select id="tkN">${TK_NATURES.map(([k, l]) => `<option value="${k}" ${t.nature === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div><label for="tkA">Auteur</label><select id="tkA"><option value="">—</option>${TK_AUTEURS.map((a) => `<option ${t.auteur === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+        <div><label for="tkS">Statut</label><select id="tkS">${TK_STATUTS.map(([k, l]) => `<option value="${k}" ${t.statut === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      </div>${fold ? `<details class="tkedit"><summary>✎ Modifier le texte ${t.nature === 'question' ? 'de la question' : 'de la demande'}</summary>${d}</details>` : d}`;
+}
+// one message of the discussion: mine on the right, the others on the left, status changes as a small line
+function tkBubble(m, first, label) {
+  const at = new Date(m.d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  if (!first && /^Statut :/.test(m.t)) return `<div class="tksys">${esc(m.t)}${m.a ? ' · ' + esc(m.a) : ''} · ${at}</div>`;
+  const a = m.a || '', side = a && a === tkMe() ? 'me' : 'them';
+  return `<div class="${first ? 'tkbub tkq' : 'jent tkbub'} ${side} tka-${(a || 'x').toLowerCase()}">
+      <div class="tkbh">${a ? `<b>${esc(a)}</b>` : '<b>?</b>'}${label ? ` <span class="tkql">${label}</span>` : ''} <span class="muted sm">${at}</span></div>
+      <div class="tkbt">${esc(m.t)}</div></div>`;
+}
+
 async function viewTicket(id) {
   current = 'tickets'; renderNav(); formDirty = false;
   const all = await Tickets.list();
@@ -105,25 +126,18 @@ async function viewTicket(id) {
   const img = (n) => /\.(png|jpe?g|gif|webp)$/i.test(n.name);
   $('#main').innerHTML = `<div class="ftop"><button class="sec" id="tkBack">← Tickets</button>
       <div class="fttl"><h2>${isNew ? 'Nouveau ticket' : `#${tkNum(t)} ${esc(t.titre)}`}</h2>${isNew ? '' : `<div class="fmeta">${tkBadge(t.statut)} ${tkWho(t.auteur)} <span class="muted sm">créé ${when(t.cree)} · modifié ${when(t.maj)}</span></div>`}</div>
-      <div class="factions">${isNew ? '' : '<button class="sec small" id="tkDel">🗑 Supprimer</button>'}<button id="tkSave">${isNew ? 'Créer le ticket' : 'Enregistrer'}</button></div></div>
-    <div class="fgrid two"><div class="fcol"><div class="card">
-      <label for="tkT">Titre</label><input type="text" id="tkT" value="${esc(t.titre)}" placeholder="ex. : afficher le total TTC dans la fiche d’acte">
-      <div class="tkgrid">
-        <div><label for="tkZo">Partie concernée</label><select id="tkZo">${TK_ZONES.map((z) => `<option ${t.zone === z ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select></div>
-        <div><label for="tkN">Nature</label><select id="tkN">${TK_NATURES.map(([k, l]) => `<option value="${k}" ${t.nature === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-        <div><label for="tkA">Auteur</label><select id="tkA"><option value="">—</option>${TK_AUTEURS.map((a) => `<option ${t.auteur === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
-        <div><label for="tkS">Statut</label><select id="tkS">${TK_STATUTS.map(([k, l]) => `<option value="${k}" ${t.statut === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      </div>
-      <label for="tkD">Description</label><textarea id="tkD" rows="10" placeholder="Ce qui se passe, ce que tu voudrais, sur quel acte ou quelle formalité… Tu peux coller une capture d’écran ici (Ctrl+V).">${esc(t.description)}</textarea>
-    </div></div><div class="fcol">
+      <div class="factions">${isNew ? '' : '<button class="sec small" id="tkLnk" title="Copier le lien de ce ticket">🔗 Lien</button><button class="sec small" id="tkDel">🗑 Supprimer</button>'}<button id="tkSave">${isNew ? 'Créer le ticket' : 'Enregistrer'}</button></div></div>
+    <div class="fgrid two">${isNew ? `<div class="fcol"><div class="card">${tkForm(t, 10)}</div></div>` : `<div class="fcol"><div class="card tkchat"><h3>${t.nature === 'question' ? 'Question et réponses' : 'Discussion'}</h3>
+        <div class="tkthread">${tkBubble({ d: t.cree, a: t.auteur, t: t.description || '(pas de texte)' }, true, t.nature === 'question' ? 'Question' : 'Demande')}
+          ${(t.echanges || []).map((m) => tkBubble(m)).join('')}</div>
+        <div class="tkreply"><textarea id="tkMsg" rows="2" placeholder="${t.nature === 'question' ? 'Ta réponse…' : 'Écrire un message…'}"></textarea>
+          <div class="tkmsgrow"><label class="muted sm">De <select id="tkMsgA">${TK_AUTEURS.map((a) => `<option ${(tkMe() || 'Justine') === a ? 'selected' : ''}>${a}</option>`).join('')}</select></label><button id="tkMsgOk">${t.nature === 'question' ? 'Répondre' : 'Envoyer'}</button></div></div>
+      </div></div>`}<div class="fcol">
+      ${isNew ? '' : `<div class="card"><h3>Détails</h3>${tkForm(t, 6, true)}</div>`}
       <div class="card"><h3>Fichiers <span class="muted sm">${files.length || ''}</span></h3>
         <div class="tkfiles">${files.map((n) => `<div class="tkf" data-f="${esc(n.id)}">${img(n) ? `<img class="tkimg" data-f="${esc(n.id)}" alt="">` : '<span class="tkfi">📄</span>'}
           <button class="linkbtn tkopen" title="Ouvrir">${esc(n.name)}</button><span class="muted sm">${fmtSize(n.size || 0)}</span><button class="ghost tkfdel" title="Retirer">🗑</button></div>`).join('') || '<p class="muted">Aucun fichier.</p>'}</div>
-        <p><label class="btn sec">Ajouter des fichiers<input type="file" id="tkAdd" multiple hidden></label> <span class="muted sm">ou colle une capture d’écran dans la description</span></p></div>
-      ${isNew ? '' : `<div class="card"><h3>Échanges</h3>
-        <div class="jadd"><textarea id="tkMsg" rows="2" placeholder="${t.nature === 'question' ? 'Ta réponse…' : 'Question, précision, réponse…'}"></textarea>
-          <div class="tkmsgrow"><label class="muted sm">De <select id="tkMsgA">${TK_AUTEURS.map((a) => `<option ${(tkMe() || 'Justine') === a ? 'selected' : ''}>${a}</option>`).join('')}</select></label><button id="tkMsgOk">${t.nature === 'question' ? 'Répondre' : 'Ajouter'}</button></div></div>
-        <div class="jlist">${(t.echanges || []).slice().reverse().map((m) => `<div class="jent"><div class="jd">${new Date(m.d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} ${tkWho(m.a)}</div><div class="jt">${esc(m.t)}</div></div>`).join('') || '<p class="muted">Aucun échange.</p>'}</div></div>`}
+        <p><label class="btn sec">Ajouter des fichiers<input type="file" id="tkAdd" multiple hidden></label> <span class="muted sm">ou colle une capture d’écran dans le texte</span></p></div>
     </div></div>`;
   const dirty = () => { formDirty = true; $('#tkSave').classList.add('dirty'); };
   ['#tkT', '#tkD'].forEach((s) => ($(s).oninput = dirty)); ['#tkZo', '#tkN', '#tkS', '#tkA'].forEach((s) => ($(s).onchange = dirty));
@@ -140,6 +154,7 @@ async function viewTicket(id) {
   };
   $('#tkSave').onclick = async () => { if (await save()) viewTicket(t.id); };
   $('#tkBack').onclick = () => { if (leave()) viewTickets(); };
+  if ($('#tkLnk')) $('#tkLnk').onclick = copyLink;
   if ($('#tkDel')) $('#tkDel').onclick = async () => {
     if (!confirm(`Supprimer le ticket #${tkNum(t)} « ${t.titre} » et ses ${files.length} fichier(s) ?`)) return;
     await Tickets.remove(t); formDirty = false; toast('Ticket supprimé'); viewTickets();
@@ -175,5 +190,7 @@ async function viewTicket(id) {
     if (cur.nature === 'question' && who !== 'Claude' && cur.statut === 'nouveau') cur.statut = 'encours'; // answered, for Claude to take into account
     await Tickets.save({ ...cur, ...(formDirty ? read() : {}) }); formDirty = false; viewTicket(t.id);
   };
+  if ($('#tkMsg')) $('#tkMsg').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#tkMsgOk').click(); };
+  const th = $('.tkthread'); if (th) th.scrollTop = th.scrollHeight;
   if (isNew) $('#tkT').focus();
 }

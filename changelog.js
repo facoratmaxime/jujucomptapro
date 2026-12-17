@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.19', d: '2026-12-17', items: [
+    'Adresses directes : chaque écran a sa propre adresse (ex. …/#fiche/actes/Vente, #ticket/claude-q4, #pretaxe). Copie-la depuis la barre d’adresse ou avec le bouton « 🔗 Lien » (fiche, ticket, pré-taxe) et colle-la pour y revenir directement.',
+    'Recharger la page reste sur l’écran en cours au lieu de revenir à l’accueil.',
+    'Tickets : la question (ou la demande) et les réponses s’affichent comme une discussion, en bulles avec l’auteur et l’heure ; les changements de statut apparaissent en petit entre les messages. Le texte de la question se modifie dans « Détails ». Ctrl+Entrée envoie le message.',
+  ] },
   { v: '3.18', d: '2026-12-17', items: [
     'Pré-taxe : les émoluments de formalités viennent des formalités cochées dans la fiche de l’acte (Actes › fiche › « 2. Émoluments de formalités »), avec le détail ligne par ligne ; le forfait ne sert plus qu’à défaut.',
     'Tickets : bouton « 📋 Réponses pour Claude » qui copie les réponses aux questions, à coller dans la conversation avec Claude.',

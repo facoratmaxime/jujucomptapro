@@ -126,7 +126,7 @@ async function boot() {
   Search.onIndex((i) => { const el = $('#idxInfo'); if (el) el.textContent = i.total ? `Indexation du contenu des fichiers : ${i.done}/${i.total}…` : ''; });
   $('.logo').onclick = $('.top h1').onclick = () => { if (leave()) viewHome(); };
   if (!Drive.state.connected && !(await kvGet('welcomeDone'))) viewData();
-  else if (location.hash === '#pretaxe') viewPretaxe(); // direct link / home-screen shortcut
+  else if (location.hash.length > 1) AppHistory.route(location.hash); // direct link, shortcut, pasted address
   else viewHome();
 }
 
@@ -339,7 +339,7 @@ async function viewFolder(dir, opts) {
   $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
       <div class="fttl"><h2>${sec.badge ? `<span class="kbadge kb-${sec.kind}">${sec.icon} ${sec.badge}</span>` : ''}${esc(title)}</h2>
         ${back ? `<div class="fmeta"><select id="f_statut" class="stsel st-${statutOf(fiche)}" title="Statut de la fiche">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${fiche.statut ? '' : '<span class="muted sm">statut proposé automatiquement</span>'}</div>` : ''}</div>
-      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back ? '<button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
+      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back ? '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button><button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
@@ -389,6 +389,7 @@ async function viewFolder(dir, opts) {
         <span class="grow"></span><button class="ghost jed" title="Modifier">✎</button><button class="ghost jdel" title="Supprimer">🗑</button></div><div class="jt">${esc(e.t)}</div></div>`).join('') || '<p class="muted">Aucun cas noté pour l’instant.</p>'}</div></div>` : ''}
     </div></div>`;
   if (back) $('#back').onclick = () => { if (leave()) back(); };
+  if ($('#lnk')) $('#lnk').onclick = copyLink;
   if ($('#pinf')) $('#pinf').onclick = async () => {
     const now = !(await Shared.get('accueil', 'pin:' + dir.id));
     await Shared.set('accueil', 'pin:' + dir.id, now ? { id: dir.id, sec: sec.id } : null);
@@ -640,6 +641,11 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:18px 0 6px;padding-bot
 .r{text-align:right;white-space:nowrap}tr.blk td{background:#fff6e8;font-weight:600;color:#9A5800}tr.tot td{font-weight:600}tr.big td{border-top:2px solid #FEA31C}
 .kv td:first-child{width:32%;color:#667085}.j{border-left:3px solid #FEA31C;padding:2px 0 2px 8px;margin:6px 0;white-space:pre-wrap}.chips span{display:inline-block;border:1px solid #d0d5dd;border-radius:999px;padding:0 7px;margin:2px}
 .foot{margin-top:24px;color:#98a2b3;font-size:10px}@page{margin:14mm}.warn{color:#b54708}`;
+// copies the address of the current screen (useful in the installed app, which has no address bar)
+async function copyLink() {
+  try { await navigator.clipboard.writeText(location.href); toast('Lien copié ✓ : colle-le dans le navigateur pour revenir ici'); }
+  catch { prompt('Copie ce lien :', location.href); }
+}
 function printPage(title, body) {
   const w = window.open('', '_blank');
   if (!w) { toast('Autorise les fenêtres pop-up pour exporter en PDF.', 5000); return null; }
@@ -1418,13 +1424,47 @@ const AppHistory = (() => {
     viewFolder: (dir) => 'folder:' + dir?.id,
     viewPretaxe: () => 'pretaxe', viewPretaxeActe: (a, id) => 'pretaxe:' + a + ':' + (id || 'new'),
   };
+  /* address of a screen, after the # of the URL: copied and pasted, it opens the same place (on any device) */
+  const enc = encodeURIComponent;
+  async function rel(dir) { // folder names below the section folder, e.g. "/Vente dans l’ancien"
+    const names = [];
+    for (let n = dir; n && n.parent && n.parent !== compta.id; n = await Nodes.get(n.parent)) names.unshift(n.name);
+    return names.length ? '/' + names.map(enc).join('/') : '';
+  }
+  async function hashOf(name, args) {
+    const [a, b] = args;
+    switch (name) {
+      case 'viewHome': return 'accueil';
+      case 'viewTaches': return 'taches';
+      case 'viewTickets': return 'tickets';
+      case 'viewTicket': return a ? 'ticket/' + enc(a) : 'tickets';
+      case 'viewGlossaire': return 'glossaire';
+      case 'viewData': return 'donnees';
+      case 'viewPaie': return 'paie';
+      case 'viewSearch': return 'recherche/' + enc(a || '');
+      case 'viewControle': return 'controle';
+      case 'viewPretaxe': return 'pretaxe';
+      case 'viewPretaxeActe': return 'pretaxe/' + enc(a) + (b ? '/' + enc(b) : '');
+      case 'show': return a.id;
+      case 'viewMulti': case 'viewFiles': return a.id + (b ? await rel(b) : '');
+      case 'viewFolder': return b?.sec ? (b.flat ? b.sec.id : 'fiche/' + b.sec.id + await rel(a)) : 'accueil';
+      default: return '';
+    }
+  }
+  function setHash(e, idx) {
+    hashOf(e.name, e.args).then((h) => { e.hash = h; if (cur === idx && stack[idx] === e && h) { lastHash = h; history.replaceState({ nx: idx }, '', '#' + h); } }).catch(() => {});
+  }
+  let lastHash = '', fromHash = false;
   function record(name, args) {
     if (restoring) return;
     const key = KEYS[name](...args), e = { name, args, key };
-    if (cur >= 0 && stack[cur].key === key) { stack[cur] = e; return; } // same screen redrawn
+    if (cur >= 0 && stack[cur].key === key) { stack[cur] = e; setHash(e, cur); return; } // same screen redrawn
     if (cur >= 0 && stack[cur].key === 'ticket:new' && key.startsWith('ticket:')) { stack[cur] = e; history.replaceState({ nx: cur }, ''); return; } // new ticket just created
     stack.splice(cur + 1); stack.push(e); cur = stack.length - 1;
-    if (cur === 0) history.replaceState({ nx: cur }, ''); else history.pushState({ nx: cur }, '');
+    // the browser already added an entry for an address pasted in the tab: take it over instead of adding another
+    if (cur === 0 || fromHash) history.replaceState({ nx: cur }, ''); else history.pushState({ nx: cur }, '');
+    fromHash = false;
+    setHash(e, cur);
   }
   function wrap(name) {
     const fn = window[name];
@@ -1453,8 +1493,50 @@ const AppHistory = (() => {
     const e = stack[target]; if (!e) return;
     cur = target; restoring = true; depth++;
     try { await window[e.name](...e.args); } finally { restoring = false; depth--; }
+    if (e.hash) { lastHash = e.hash; history.replaceState({ nx: cur }, '', '#' + e.hash); }
   });
-  return { wrap, overlay, init() { Object.keys(KEYS).forEach(wrap); } };
+  // an address typed or pasted in the same tab
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== lastHash && leave()) { fromHash = true; route(h); } });
+
+  /* opens the screen of an address "#…" */
+  async function route(h) {
+    const parts = String(h || '').replace(/^#/, '').split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
+    const [p0, p1, p2] = parts, secOf = (id) => SECTIONS.find((x) => x.id === id);
+    const walk = async (sec, names) => { // folder by its names below the section folder
+      let d = await sub(compta, sec.nom);
+      for (const n of names.filter(Boolean)) { const x = await FS.find(d, n); if (!x || x.kind !== 'directory') return null; d = x; }
+      return d;
+    };
+    const lost = (where) => { toast('Emplacement introuvable : ' + where, 5000); };
+    switch (p0) {
+      case '': case 'accueil': return viewHome();
+      case 'taches': return viewTaches();
+      case 'tickets': return viewTickets();
+      case 'ticket': if (p1 && await Tickets.get(p1)) return viewTicket(p1); lost('ticket'); return viewTickets();
+      case 'glossaire': return viewGlossaire();
+      case 'donnees': return viewData();
+      case 'paie': return viewPaie();
+      case 'recherche': return p1 ? viewSearch(p1) : viewHome();
+      case 'controle': return viewControle();
+      case 'pretaxe':
+        if (p1 && PT.ACTES[p1]) { if (p2 && !(await Shared.get('pretaxes', 'p:' + p2))) { lost('pré-taxe'); return viewPretaxeActe(p1); } return viewPretaxeActe(p1, p2 || undefined); }
+        return viewPretaxe();
+      case 'fiche': {
+        const sec = secOf(p1); if (!sec) { lost(h); return viewHome(); }
+        const d = await walk(sec, parts.slice(2));
+        if (!d || !parts.slice(2).filter(Boolean).length) { lost(parts.slice(2).join(' › ')); return show(sec); }
+        const parent = await Nodes.get(d.parent);
+        return viewFolder(d, { title: d.name, sec, back: () => (sec.type === 'multi' ? viewMulti(sec, parent) : show(sec)) });
+      }
+      default: {
+        const sec = secOf(p0); if (!sec) { lost(h); return viewHome(); }
+        if (parts.length < 2) return show(sec);
+        const d = await walk(sec, parts.slice(1)); if (!d) { lost(parts.slice(1).join(' › ')); return show(sec); }
+        return sec.type === 'files' ? viewFiles(sec, d) : viewMulti(sec, d);
+      }
+    }
+  }
+  return { wrap, overlay, route, init() { Object.keys(KEYS).forEach(wrap); } };
 })();
 AppHistory.init();
 
