@@ -10,11 +10,11 @@ const PT_AIDE = {
   acquereur: 'Certains acquéreurs sont exonérés de droits : la SAFER (CGI, art. 1028 ter) et l’État ou les collectivités (CGI, art. 1042). Le preneur en place d’un immeuble rural bénéficie d’un taux réduit (CGI, art. 1594 F quinquies), pas encore calculé ici.',
   bien: 'Le type de bien servira à proposer les formalités habituelles (copropriété : syndic, état daté…). En attendant, les formalités sont un forfait modifiable.',
   revente5: 'L’acquéreur assujetti à la TVA qui s’engage à revendre dans les cinq ans (marchand de biens, CGI, art. 1115) paie des droits réduits ; ce régime n’est pas encore calculé ici.',
-  contratEnMains: 'Contrat en mains : le vendeur prend à sa charge les frais d’acte. Le recalcul de l’assiette reste à confirmer avec Justine.',
+  contratEnMains: 'Contrat en mains : les frais sont les mêmes, c’est le vendeur qui les paie (réponse de Justine, Q5).',
   prix: 'Prix de vente, meubles compris. L’émolument de vente est calculé sur ce prix par tranches (article A. 444-91).',
   meubles: 'La valeur des meubles vendus avec le bien est retirée de l’assiette des droits de mutation et de la CSI. Elle doit correspondre à des meubles réels, listés et estimés.',
   avant: 'Un avant-contrat authentique est un acte distinct, avec son propre émolument. Un avant-contrat sous seing privé rédigé par l’étude donne lieu à des honoraires libres, soumis à TVA.',
-  remise: 'Le notaire peut consentir une remise de 20 % au plus sur la part de l’émolument calculée sur les tranches à partir de 100 000 € (article A. 444-174).',
+  remise: 'Rare à l’étude. Le notaire peut consentir une remise de 20 % au plus sur la part de l’émolument calculée sur les tranches à partir de 100 000 € (article A. 444-174).',
   forfaits: 'Les émoluments de formalités viennent de la fiche de l’acte (Actes › fiche › « 2. Émoluments de formalités ») : chaque formalité cochée, avec son montant repris de la rubrique Formalités. À défaut, un forfait. Les débours restent un forfait provisoire.',
 };
 

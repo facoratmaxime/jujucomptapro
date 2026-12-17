@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.21', d: '2026-12-17', items: [
+    'Pré-taxe : prise en compte des réponses de Justine — « contrat en mains » = mêmes frais payés par le vendeur ; les remises sont signalées comme rares.',
+  ] },
   { v: '3.20', d: '2026-12-17', items: [
     'Tickets : dès qu’il y a une réponse (message, ou fichier joint à une question), le ticket passe automatiquement « En cours ». Les tickets déjà répondus sont corrigés à l’ouverture.',
     'Les questions de Claude enregistrées par erreur en « Nouvelle fonctionnalité » redeviennent des « Question ».',

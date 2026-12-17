@@ -124,7 +124,7 @@ const PT = (() => {
     // 8. disbursements: provisional lump sum
     const deb = r2(num(v.debours));
     lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: deb, provisoire: true, detail: ['Forfait provisoire, modifiable : détail à définir avec Justine.'] });
-    if (v.contratEnMains) warn.push('Vente « contrat en mains » : les frais sont à la charge du vendeur ; le recalcul de l’assiette n’est pas encore fait (point à confirmer).');
+    if (v.contratEnMains) warn.push('Vente « contrat en mains » : mêmes frais, payés par le vendeur (le décompte vendeur / acquéreur viendra plus tard).');
     if (meubles && meubles > prix * 0.15) warn.push('Les meubles dépassent 15 % du prix : vérifie que leur valeur est justifiée.');
 
     const part = (c) => r2(lines.filter((l) => l.cat === c).reduce((s, l) => s + l.montant, 0));
