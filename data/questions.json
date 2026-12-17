@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-17",
+ "maj": "2026-12-17T20:15:00Z",
  "questions": [
   {
    "id": "q1",
@@ -207,6 +207,15 @@
    "auteur": "Claude",
    "cree": "2026-12-17T17:55:01Z",
    "description": "Tes deux pré-taxes de prêt professionnel (n° 4990, 300 000 €, et n° 59408, 110 000 € avec caution) diffèrent sur 3 points. Laquelle suivre par défaut ?\n1. Taxe de publicité foncière : 25 € dans la n° 4990, absente de la n° 59408. Sans hypothèque conventionnelle, faut-il les 25 € ou rien ?\n2. Consultation Infogreffe (219, 11,32 €) : présente dans la n° 4990, absente de la n° 59408. Toujours pour un prêt pro, ou seulement quand l'emprunteur est une société ?\n3. Débours : la n° 59408 n'a pas « état sur formalités » ni « état hors formalités » (24 €), seulement MICEN + des débours prévisionnels de 198,26 €. Les états sont-ils à garder par défaut ?\nEt s'il y a plusieurs cautions : un quart des émoluments du prêt pour chacune ?"
+  },
+  {
+   "id": "q25",
+   "titre": "Combien de pré-taxes par an, et faut-il garder les Projets de taxe ?",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17T20:05:00Z",
+   "description": "Pour estimer la place à prévoir par étude sur le futur serveur Not'axe :\n1. Environ combien de pré-taxes (ou de dossiers taxés) fais-tu par an ? Un ordre de grandeur suffit (500, 1 000, 2 000…).\n2. Faut-il garder une copie PDF de chaque Projet de taxe envoyé, ou la pré-taxe enregistrée dans Not'axe suffit-elle (on peut toujours la réimprimer) ?\n3. Ajoutes-tu d'habitude des pièces à une pré-taxe (PDF Notafrais, courriers) ? Si oui, combien par dossier environ ?"
   }
  ],
  "tickets": [
@@ -371,6 +380,69 @@
    "nature": "fonction",
    "auteur": "Maxime",
    "cree": "2026-12-17T19:14:12Z"
+  },
+  {
+   "id": "cl-serveur-synchro",
+   "titre": "Synchronisation avec le serveur Not'axe",
+   "description": "Remplacer Google Drive par le serveur Not'axe comme lieu de synchronisation : même rangement (Études/<étude>, Commun), mêmes fichiers et stores JSON fusionnés clé par clé, même fonctionnement hors ligne. Une API simple sur le serveur (liste, lecture, écriture, suppression, dates de modification). Le Drive reste possible pour l'usage personnel de Justine.",
+   "zone": "Synchronisation Google Drive",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T20:06:00Z"
+  },
+  {
+   "id": "cl-comptes-etude",
+   "titre": "Comptes et connexion par étude",
+   "description": "Chaque étude a ses utilisateurs (taxateurs, notaires) qui se connectent à Not'axe hébergé. Un utilisateur ne voit que les données de son étude ; seul l'administrateur (Maxime) voit toutes les études. Connexion par e-mail et mot de passe ou lien de connexion, session longue sur les appareils de l'étude.",
+   "zone": "Général",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T20:07:00Z"
+  },
+  {
+   "id": "cl-sauvegardes",
+   "titre": "Sauvegardes hors serveur",
+   "description": "Copie quotidienne des données de toutes les études vers un stockage objet séparé du serveur (OVH ou équivalent), gardée 30 jours, plus une copie mensuelle sur un an. Restauration d'une étude seule testée au moins une fois avant la première vente.",
+   "zone": "Général",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T20:08:00Z"
+  },
+  {
+   "id": "cl-espace-etude",
+   "titre": "Espace utilisé par étude",
+   "description": "Le Backoffice affiche la place occupée par chaque étude (données, pièces jointes) et prévient avant un plafond. Les fichiers trop lourds, comme les actes scannés, sont refusés au-delà d'une taille limite : Not'axe ne sert pas à conserver les dossiers clients.",
+   "zone": "Général",
+   "nature": "amelioration",
+   "auteur": "Claude",
+   "cree": "2026-12-17T20:09:00Z"
+  },
+  {
+   "id": "cl-migration-test",
+   "titre": "Passage de l'étude TEST du Drive au serveur",
+   "description": "Transférer tout le contenu de l'étude TEST et du dossier Commun depuis le Google Drive vers le serveur Not'axe, sans perte : actes, formalités, pré-taxes, tâches, tickets et pièces jointes, paramètres. Vérification par comparaison des deux côtés avant de basculer les appareils.",
+   "zone": "Synchronisation Google Drive",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T20:10:00Z"
+  },
+  {
+   "id": "maxime-serveur",
+   "titre": "Commander le serveur Not'axe",
+   "description": "Choisir le VPS OVH (vérifier la capacité disque de la nouvelle gamme : prévoir environ 5 Go par étude plus les sauvegardes), réserver le nom de domaine, mettre en place les mises à jour de sécurité automatiques et le certificat HTTPS. Le site web et les données des études y seront hébergés.",
+   "zone": "Général",
+   "nature": "fonction",
+   "auteur": "Maxime",
+   "cree": "2026-12-17T20:11:00Z"
+  },
+  {
+   "id": "maxime-rgpd",
+   "titre": "RGPD et conditions d'utilisation",
+   "description": "Hébergement en France, registre des traitements, contrat de sous-traitance avec chaque étude (les pré-taxes contiennent des données personnelles), conditions d'utilisation et responsabilité en cas de pré-taxe fausse. Y écrire clairement que Not'axe ne conserve ni les actes ni les dossiers clients.",
+   "zone": "Général",
+   "nature": "fonction",
+   "auteur": "Maxime",
+   "cree": "2026-12-17T20:12:00Z"
   }
  ]
 }
