@@ -191,6 +191,78 @@
    "nature": "fonction",
    "cree": "2026-12-17T11:44:46Z",
    "description": "Pour recevoir les notifications des tickets sur ton téléphone :\n1. Installe l'application gratuite « ntfy » (Play Store ou App Store).\n2. Dans Not'axe : Tickets › 🔔 › « Copier le sujet ».\n3. Dans ntfy : « + », colle le sujet, laisse le serveur par défaut (ntfy.sh), puis « Subscribe ».\n4. Préviens Maxime : il enverra un test depuis Not'axe.\nSur iPhone, autorise les notifications de ntfy quand il le demande.\n(Le sujet n'est pas écrit ici exprès : il sert de mot de passe.)"
+  },
+  {
+   "id": "cl-actes-fixes",
+   "titre": "Pré-taxe des actes à émolument fixe",
+   "description": "Brancher dans la pré-taxe les actes à émolument fixe (procuration, attestation, mainlevée…) : émolument repris de la fiche d'acte, formalités cochées dans la fiche, débours, droits fixes éventuels. En attente de la liste des actes demandée en Q16.",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T13:56:10Z"
+  },
+  {
+   "id": "cl-pret-garanties",
+   "titre": "Prêt : prêt professionnel et autres garanties",
+   "description": "Compléter le prêt de la pré-taxe : différences prêt professionnel / particulier, prêt sans hypothèque conventionnelle (privilège de prêteur de deniers, hypothèque légale spéciale, caution), accessoires à 15 %. En attente des réponses à Q21.",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T13:56:11Z"
+  },
+  {
+   "id": "cl-terrain",
+   "titre": "Modèle de formalités pour un terrain",
+   "description": "Ajouter un modèle de formalités de l'étude pour la vente d'un terrain (comme ceux de la copropriété et de la maison). Il faudra une pré-taxe réelle de vente de terrain.",
+   "zone": "Formalité",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T13:56:12Z"
+  },
+  {
+   "id": "cl-droits-reduits",
+   "titre": "Droits réduits : preneur en place et engagement de revendre",
+   "description": "Calculer les régimes de droits réduits signalés aujourd'hui par un simple avertissement : preneur en place (CGI, art. 1594 F quinquies) et engagement de revendre dans les 5 ans (CGI, art. 1115).",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T13:56:13Z"
+  },
+  {
+   "id": "cl-ancien-tarif",
+   "titre": "Ancien tarif (arrêté du 26/02/2016)",
+   "description": "Proposer l'ancien tarif dans la pré-taxe (option grisée « bientôt » aujourd'hui), pour les dossiers qui en relèvent encore. À confirmer : en as-tu encore besoin ?",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T13:56:14Z"
+  },
+  {
+   "id": "cl-ecretement-2-notaires",
+   "titre": "Écrêtement partagé entre deux notaires",
+   "description": "Quand deux notaires interviennent, répartir le plafond de 10 % entre eux au prorata de leurs émoluments, selon la règle de partage (60/40 ou 50/50), comme dans le tableau Excel joint à Q13. Pas prioritaire.",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T13:56:15Z"
+  },
+  {
+   "id": "cl-decomptes",
+   "titre": "Décomptes vendeur / acquéreur",
+   "description": "À partir d'une pré-taxe, établir les décomptes vendeur et acquéreur (utile notamment en « contrat en mains », réponse Q5). Pas prioritaire.",
+   "zone": "Acte",
+   "nature": "amelioration",
+   "auteur": "Claude",
+   "cree": "2026-12-17T13:56:16Z"
+  },
+  {
+   "id": "cl-echeances",
+   "titre": "Échéances légales sur l'accueil",
+   "description": "Afficher sur l'accueil les échéances légales utiles à la taxe (délais de publication, d'enregistrement…), comme évoqué au début du projet. À définir avec Justine.",
+   "zone": "Accueil",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T13:56:17Z"
   }
  ]
 }

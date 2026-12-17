@@ -1,5 +1,6 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.37', d: '2026-12-17', items: ['Tickets : la liste des travaux à venir est maintenant dans les tickets (actes à émolument fixe, prêts, terrain, droits réduits, ancien tarif, écrêtement entre deux notaires, décomptes, échéances légales).'] },
   { v: '3.36', d: '2026-12-17', items: ['Tickets : les numéros (#1, #2…) suivent l’ordre de création et sont les mêmes sur tous les appareils ; deux tickets ne peuvent plus avoir le même numéro. Les fichiers joints restent à leur place.'] },
   { v: '3.35', d: '2026-12-17', resout: [
     { t: 'Q14', m: 'Confirmé avec ta simulation Notafrais : primo-accédant à Paris = 4,50 %, soit 17 420 € de droits pour 300 000 €. Not’axe donne le même montant quand la case est cochée.' },
