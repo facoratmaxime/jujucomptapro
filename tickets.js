@@ -35,7 +35,7 @@ const tkWho = (a) => (a ? `<span class="tkwho tkw-${String(a).toLowerCase()}">${
 
 const Tickets = {
   async list() {
-    const all = (await Shared.all('tickets', 't:')).map((e) => e.v), fix = {};
+    const all = (await Shared.all('tickets', 't:')).map((e) => e.v), fix = {}, said = [];
     for (const t of all) {
       let ch = false;
       // Claude's questions stay questions (an older screen without this nature saved them as "Nouvelle fonctionnalité")
@@ -51,15 +51,16 @@ const Tickets = {
           : ref === t.id || (ref.length >= 8 && t.id.startsWith(ref)) || (t.qnum && ref === 'Q' + t.qnum);
         if (!hit || (t.resolu || {})[e.v]) continue;
         t.resolu = { ...(t.resolu || {}), [e.v]: true }; ch = true;
-        if (r.ouvert) { (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: note }); if (t.statut === 'nouveau') t.statut = 'encours'; t.maj = Date.now(); continue; }
+        if (r.ouvert) { (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: note }); said.push([t, note]); if (t.statut === 'nouveau') t.statut = 'encours'; t.maj = Date.now(); continue; }
         if (['termine', 'abandonne'].includes(t.statut)) continue;
         (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: `Résolu dans la version ${e.v}.${note ? ' ' + note : ''}` },
           { d: Date.now() + 1, a: 'Claude', t: `Statut : ${tkLabel(TK_STATUTS, t.statut)} → Terminé` });
-        t.statut = 'termine'; t.maj = Date.now();
+        t.statut = 'termine'; t.maj = Date.now(); said.push([t, `Terminé (version ${e.v}). ${note}`]);
       }
       if (ch) fix['t:' + t.id] = t;
     }
     if (Object.keys(fix).length) await Shared.setMany('tickets', fix).catch(() => {});
+    for (const [t, m] of said) tkNotify(t, m, 'Claude');
     return all.sort((a, b) => (b.maj || 0) - (a.maj || 0));
   },
   async get(id) { return Shared.get('tickets', 't:' + id); },
@@ -99,6 +100,21 @@ const Tickets = {
 function tkBadge(k) { return `<span class="tkst tk-${k}">${esc(tkLabel(TK_STATUTS, k))}</span>`; }
 function tkZone(z) { const k = z === 'Acte' ? 'acte' : z === 'Formalité' ? 'formalite' : ''; return `<span class="tkz ${k ? 'kb-' + k : ''}">${esc(z)}</span>`; }
 
+/* ---------- notifications through ntfy (https://ntfy.sh): Justine subscribes to the topic in the ntfy app ----------
+   The settings live in the shared "tickets" store, so every device of the office publishes to the same topic.
+   Changes made by Justine herself are not announced to her. */
+async function tkNtfyCfg() { return (await Shared.get('tickets', 'cfg:ntfy')) || { server: 'https://ntfy.sh', topic: '', on: false }; }
+async function tkNotify(t, what, who) {
+  try {
+    const c = await tkNtfyCfg();
+    if (!c.on || !c.topic || who === 'Justine') return;
+    const click = location.origin + location.pathname + '#ticket/' + encodeURIComponent(t.id);
+    await fetch(c.server.replace(/\/+$/, ''), { method: 'POST', body: JSON.stringify({
+      topic: c.topic, title: `Not’axe · #${tkNum(t)} ${t.titre}`.slice(0, 120), message: String(what).slice(0, 400),
+      tags: [who === 'Claude' ? 'robot' : 'ticket'], click }) });
+  } catch { /* offline or blocked: the change is still in the ticket */ }
+}
+
 async function viewTickets() {
   current = 'tickets'; renderNav(); rerender = () => viewTickets(); formDirty = false;
   const added = await tkImportQuestions().catch(() => 0);
@@ -108,7 +124,8 @@ async function viewTickets() {
   const shown = all.filter((t) => (f.st === 'ouverts' ? tkOpen(t) : f.st === 'tous' ? true : t.statut === f.st)
     && (!f.z || t.zone === f.z) && (!f.n || t.nature === f.n) && (!f.a || t.auteur === f.a) && (!f.q || (t.titre + ' ' + t.description).toLowerCase().includes(f.q.toLowerCase())));
   const cnt = (k) => all.filter((t) => t.statut === k).length;
-  $('#main').innerHTML = `<div class="hhead"><h2>🎫 Tickets <span class="muted">(${all.filter(tkOpen).length} ouvert(s))</span></h2><span class="row"><button class="sec" id="tkCopy" title="Télécharge un ZIP avec les réponses et les fichiers joints (et copie le texte), à joindre à la conversation avec Claude">📋 Réponses pour Claude</button><button id="tkNew">＋ Nouveau ticket</button></span></div>
+  $('#main').innerHTML = `<div class="hhead"><h2>🎫 Tickets <span class="muted">(${all.filter(tkOpen).length} ouvert(s))</span></h2><span class="row"><button class="sec" id="tkCopy" title="Télécharge un ZIP avec les réponses et les fichiers joints (et copie le texte), à joindre à la conversation avec Claude">📋 Réponses pour Claude</button><button class="sec" id="tkBell" title="Notifications des changements de tickets (application ntfy)">🔔</button><button id="tkNew">＋ Nouveau ticket</button></span></div>
+    <div id="tkNtfy"></div>
     <p class="muted">Idées, améliorations et erreurs à corriger dans Not’axe. Chaque ticket précise la partie concernée, une description, des fichiers (captures d’écran, PDF d’exemple…) et son statut.</p>
     <div class="card"><div class="tkfil">
       ${[['ouverts', `Ouverts (${all.filter(tkOpen).length})`], ...TK_STATUTS.map(([k, l]) => [k, `${l} (${cnt(k)})`]), ['tous', `Tous (${all.length})`]]
@@ -122,6 +139,27 @@ async function viewTickets() {
           <span class="tkr">${tkBadge(t.statut)}<span class="muted sm">${when(t.maj)}</span></span></button>`).join('')
         || `<p class="muted">${all.length ? 'Aucun ticket avec ces filtres.' : 'Aucun ticket pour l’instant. Crée le premier avec « Nouveau ticket ».'}</p>`}</div></div>`;
   $('#tkNew').onclick = () => viewTicket(null);
+  $('#tkBell').onclick = async () => {
+    const box = $('#tkNtfy'); if (box.innerHTML) { box.innerHTML = ''; return; }
+    const c = await tkNtfyCfg();
+    if (!c.topic) c.topic = 'notaxe-' + Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+    box.innerHTML = `<div class="card"><h3>🔔 Notifications des tickets</h3>
+      <p class="muted sm">Avec l’application gratuite <b>ntfy</b> (Android, iPhone), Justine reçoit une notification à chaque nouveau message, changement de statut ou ticket réglé par une version (pas pour ses propres changements). Dans ntfy : « + » puis le sujet ci-dessous. Le nom du sujet fait office de mot de passe : ne le diffuse pas, et les notifications ne reprennent que le titre et le message du ticket.</p>
+      <label class="row"><input type="checkbox" id="nfOn" ${c.on ? 'checked' : ''}> Envoyer les notifications</label>
+      <div class="ptrow"><div><label>Sujet ntfy</label><input type="text" id="nfTopic" value="${esc(c.topic)}"></div>
+        <div><label>Serveur</label><input type="text" id="nfSrv" value="${esc(c.server)}"></div></div>
+      <p><button id="nfSave">Enregistrer</button> <button class="sec" id="nfTest">Envoyer un test</button> <button class="sec" id="nfCopy">Copier le sujet</button></p></div>`;
+    const get = () => ({ on: $('#nfOn').checked, topic: $('#nfTopic').value.trim(), server: $('#nfSrv').value.trim() || 'https://ntfy.sh' });
+    $('#nfSave').onclick = async () => { await Shared.set('tickets', 'cfg:ntfy', get()); toast('Notifications enregistrées ✓ (partagées avec les autres appareils par le Drive)'); };
+    $('#nfCopy').onclick = async () => { try { await navigator.clipboard.writeText(get().topic); toast('Sujet copié ✓'); } catch { prompt('Sujet ntfy', get().topic); } };
+    $('#nfTest').onclick = async () => {
+      const g = get();
+      try {
+        const r = await fetch(g.server.replace(/\/+$/, ''), { method: 'POST', body: JSON.stringify({ topic: g.topic, title: 'Not’axe', message: 'Test : les notifications des tickets arrivent bien ✓', tags: ['ticket'] }) });
+        toast(r.ok ? 'Test envoyé ✓ : il doit arriver dans ntfy.' : 'Le serveur ntfy a refusé le test (' + r.status + ').', 5000);
+      } catch { toast('Impossible de joindre le serveur ntfy (hors ligne ?).', 5000); }
+    };
+  };
   $('#tkCopy').onclick = async () => {
     // everything Claude should read: answered or edited questions (whoever is shown as author, answers may sit in
     // the exchanges or straight in the question text) and the other tickets, with their text and exchanges
@@ -211,7 +249,10 @@ async function viewTicket(id) {
     if (isNew && v.auteur) localStorage.setItem('jcp.auteur', v.auteur);
     if (v.statut !== t.statut && !isNew) (v.echanges ||= []).push({ d: Date.now(), a: tkMe() || undefined, t: `Statut : ${tkLabel(TK_STATUTS, t.statut)} → ${tkLabel(TK_STATUTS, v.statut)}` });
     v.nfiles = (await Tickets.files(v)).length;
+    const was = t.statut;
     await Tickets.save(v); formDirty = false; Object.assign(t, v);
+    if (isNew) tkNotify(v, `Nouveau ticket${v.auteur ? ' de ' + v.auteur : ''} : ${v.description || ''}`, v.auteur || tkMe());
+    else if (v.statut !== was) tkNotify(v, `Statut : ${tkLabel(TK_STATUTS, was)} → ${tkLabel(TK_STATUTS, v.statut)}`, tkMe());
     if (!quiet) toast(isNew ? `Ticket #${v.num} créé ✓` : 'Ticket enregistré ✓');
     return true;
   };
@@ -251,7 +292,8 @@ async function viewTicket(id) {
     const who = $('#tkMsgA').value; localStorage.setItem('jcp.auteur', who);
     const cur = (await Tickets.get(t.id)) || t; (cur.echanges ||= []).push({ d: Date.now(), a: who, t: m });
     if (cur.statut === 'nouveau') { cur.statut = 'encours'; cur.echanges.push({ d: Date.now() + 1, a: who, t: 'Statut : Nouveau → En cours' }); } // answered: in progress
-    await Tickets.save({ ...cur, ...(formDirty ? read() : {}) }); formDirty = false; viewTicket(t.id);
+    await Tickets.save({ ...cur, ...(formDirty ? read() : {}) }); formDirty = false;
+    tkNotify(cur, `${who} : ${m}`, who); viewTicket(t.id);
   };
   if ($('#tkMsg')) $('#tkMsg').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#tkMsgOk').click(); };
   const th = $('.tkthread'); if (th) th.scrollTop = th.scrollHeight;

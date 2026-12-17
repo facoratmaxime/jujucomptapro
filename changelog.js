@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.26', d: '2026-12-17', items: [
+    'Tickets : notifications avec l’application ntfy (bouton 🔔 dans Tickets). Justine reçoit une notification à chaque nouveau ticket, message, changement de statut ou ticket réglé par une version — sauf pour ses propres changements. Toucher la notification ouvre le ticket.',
+  ] },
   { v: '3.25', d: '2026-12-17', resout: [
     { t: 'Q1', m: 'On commence par la vente dans l’ancien : c’est l’acte construit dans la pré-taxe.' },
     { t: 'Q6', m: 'Ton modèle de taxe (vente de lots de copropriété) est devenu les formalités par défaut de la pré-taxe : 25 lignes, 1 060,65 € HT. Pour une maison, coche les formalités dans la fiche de l’acte.' },
