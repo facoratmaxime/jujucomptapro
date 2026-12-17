@@ -1,5 +1,13 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.32', d: '2026-12-17', resout: [
+    { t: 'Q13', m: 'Merci pour les 3 pré-taxes : Not’axe retombe au centime sur chacune (24 139,66 €, 20 929,66 € avec les meubles, 596,14 € avec l’écrêtement). Les droits sont désormais arrondis à l’euro pour chaque part, comme dans Notafrais (18 956 € au lieu de 18 955,50 €). Le tableau d’écrêtement : oui, plafond à 10 % de la valeur du bien ; le partage entre deux notaires au prorata de leurs émoluments (60/40, 50/50) est noté pour plus tard.' },
+    { t: 'Q2', m: 'Les 3 pré-taxes de Q13 sont devenues des cas de test : chaque nouvelle version doit retomber sur leurs montants.' },
+  ], items: [
+    'Pré-taxe : droits de mutation arrondis à l’euro pour chaque part (département, commune, frais d’assiette), comme dans les pré-taxes de l’étude.',
+    'Trois pré-taxes réelles de l’étude (vente simple, meubles, écrêtement) servent de cas de test : Not’axe retombe au centime.',
+    'Nouvelles questions Q14 (primo-accédant) et Q15 (mise à jour du modèle de formalités).',
+  ] },
   { v: '3.31', d: '2026-12-17', items: ['Tickets : nouveau ticket de Maxime pour abonner le téléphone de Justine aux notifications ntfy (le sujet se copie depuis 🔔).'] },
   { v: '3.30', d: '2026-12-17', items: ['Notifications : ntfy.sh refusant les envois faits depuis une page web, Not’axe demande à GitHub d’envoyer la notification (comme FI-tools). Il suffit d’un jeton GitHub limité au dépôt, à saisir dans 🔔. Délai : 20 à 60 secondes.'] },
   { v: '3.29', d: '2026-12-17', items: ['Notifications : envoi vers ntfy sous la forme la plus simple (sujet dans l’adresse, texte brut), comme la commande curl qui fonctionne.'] },

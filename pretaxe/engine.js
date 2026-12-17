@@ -137,9 +137,11 @@ const PT = (() => {
         dpt = immeuble * tauxDept / 100; det.push(`Droit départemental : ${eur(immeuble)} × ${pct(tauxDept)} = ${eur(dpt)}`);
         if (v.primo) det.push('Primo-accédant : sans effet, le département n’applique pas le taux de 5 %.');
       }
-      const com = immeuble * 0.012, ass = dpt * 0.0237;
-      det.push(`Taxe communale : ${eur(immeuble)} × 1,20 % = ${eur(com)}`, `Frais d’assiette : ${eur(dpt)} × 2,37 % = ${eur(ass)}`);
-      droits = r2(dpt + com + ass);
+      // each part is rounded to the euro, as on the office's pre-taxes (Notafrais: 18 956 € for 300 000 € in Paris)
+      dpt = Math.round(dpt); det[det.length - 1] += ` → ${eur(dpt)}`;
+      const com = Math.round(immeuble * 0.012), ass = Math.round(dpt * 0.0237);
+      det.push(`Taxe communale : ${eur(immeuble)} × 1,20 % = ${eur(com)}`, `Frais d’assiette : ${eur(dpt)} × 2,37 % = ${eur(ass)}`, 'Chaque montant est arrondi à l’euro.');
+      droits = dpt + com + ass;
       if (v.acquereur === 'preneur') warn.push('Preneur en place (CGI, art. 1594 F quinquies) : le taux réduit n’est pas encore calculé, les droits affichés sont ceux du régime normal.');
       if (v.revente5) warn.push('Engagement de revendre dans les 5 ans (CGI, art. 1115) : le régime réduit n’est pas encore calculé, les droits affichés sont ceux du régime normal.');
     }

@@ -11,21 +11,21 @@ let r = PT.venteAncien({ ...F, prix: 300000, dept: '60' }, { dept: ptDept });
 eq('Notafrais — émoluments de vente', line(r, 'emol'), 2794.25);
 eq('Notafrais — TVA', line(r, 'tva'), 838.85);
 eq('Notafrais — CSI', line(r, 'csi'), 300);
-eq('Notafrais — droits (4,50 %)', line(r, 'droits'), 17419.95);
-eq('Notafrais — total', r.total, 23053.05);
+eq('Notafrais — droits (4,50 %)', line(r, 'droits'), 17420); // the online simulator shows 17 419,95 ; the office rounds each part to the euro
+eq('Notafrais — total', r.total, 23053.1);
 eq('Notafrais — part notaire', r.repartition.notaire, 4194.25);
-eq('Notafrais — part État', r.repartition.etat, 18558.8);
+eq('Notafrais — part État', r.repartition.etat, 18558.85);
 
 // 2. same sale in a department at 5 %: duties 6.31850 %
 r = PT.venteAncien({ ...F, prix: 300000, dept: '75' }, { dept: ptDept });
-eq('Paris 5 % — droits', line(r, 'droits'), 18955.5);
+eq('Paris 5 % — droits', line(r, 'droits'), 18956);
 // 3. first-time buyer in Paris: back to 4.50 %
 r = PT.venteAncien({ ...F, prix: 300000, dept: '75', primo: true }, { dept: ptDept });
-eq('Primo-accédant — droits', line(r, 'droits'), 17419.95);
+eq('Primo-accédant — droits', line(r, 'droits'), 17420);
 // 4. furniture excluded from duties and CSI
 r = PT.venteAncien({ ...F, prix: 300000, meubles: 10000, dept: '60' }, { dept: ptDept });
 eq('Meubles — CSI', line(r, 'csi'), 290);
-eq('Meubles — droits', line(r, 'droits'), r2(290000 * 0.0580665));
+eq('Meubles — droits', line(r, 'droits'), 16839);
 // 5. cap at 10 % of the value for a small sale (5 000 €): fees 193.50 + 1 400 > 500
 r = PT.venteAncien({ ...F, prix: 5000, dept: '60' }, { dept: ptDept });
 eq('Écrêtement — part notaire', r.repartition.notaire, 500);
@@ -53,6 +53,26 @@ eq('Modèle étude — total hors droits', r2(r.total - line(r, 'droits')), 154.
 // number of pages: quantity of the archiving copy (code 214)
 r = PT.venteAncien({ prix: 300000, dept: '75', pages: 40 }, { dept: ptDept });
 eq('Pages — formalités (40 pages)', line(r, 'formalites'), r2(1060.65 + 39 * 0.19));
+
+// Office pre-taxes of 17/12/2026 (Notafrais, Paris), with their own list of formalities; duties rounded to the euro
+const L = (total) => ({ formSource: 'pré-taxe de l’étude', formalitesListe: [{ code: '', libelle: 'Formalités de la pré-taxe', qte: 1, pu: total }] });
+r = PT.venteAncien({ ...L(1249.52), prix: 300000, dept: '75' }, { dept: ptDept });
+eq('Étude 300 000 € — émoluments', line(r, 'emol'), 2794.25);
+eq('Étude 300 000 € — TVA', line(r, 'tva'), 808.75);
+eq('Étude 300 000 € — droits', line(r, 'droits'), 18956);
+eq('Étude 300 000 € — CSI', line(r, 'csi'), 300);
+eq('Étude 300 000 € — total', r.total, 24139.66);
+r = PT.venteAncien({ ...L(1249.52), prix: 300000, meubles: 50000, dept: '75' }, { dept: ptDept });
+eq('Étude meubles 50 000 € — émoluments (prix total)', line(r, 'emol'), 2794.25);
+eq('Étude meubles 50 000 € — droits', line(r, 'droits'), 15796);
+eq('Étude meubles 50 000 € — CSI', line(r, 'csi'), 250);
+eq('Étude meubles 50 000 € — total', r.total, 20929.66);
+r = PT.venteAncien({ ...L(838.26), prix: 3000, dept: '75' }, { dept: ptDept });
+eq('Étude écrêtement 3 000 € — émoluments', line(r, 'emol'), 116.1);
+eq('Étude écrêtement 3 000 € — écrêtement', line(r, 'ecretement'), -654.36);
+eq('Étude écrêtement 3 000 € — TVA', line(r, 'tva'), 60);
+eq('Étude écrêtement 3 000 € — droits', line(r, 'droits'), 190);
+eq('Étude écrêtement 3 000 € — total', r.total, 596.14);
 
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);

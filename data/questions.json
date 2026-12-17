@@ -108,6 +108,24 @@
    "nature": "question",
    "auteur": "Claude",
    "cree": "2026-12-17"
+  },
+  {
+   "id": "q14",
+   "titre": "Primo-accédant : la case était-elle cochée dans Notafrais ?",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17",
+   "description": "Ta pré-taxe « primo-accédant » (300 000 €, Paris) a 18 956 € de droits : c'est le taux normal (5 % pour le département). Pour un primo-accédant qui achète sa résidence principale, la hausse de 0,5 point ne s'applique pas : le département reste à 4,50 %, soit 17 420 € de droits (1 536 € de moins). Not'axe calcule 17 420 € quand la case « primo-accédant » est cochée. La case était-elle cochée dans Notafrais ? Sinon, peux-tu refaire cette pré-taxe en la cochant ?"
+  },
+  {
+   "id": "q15",
+   "titre": "Faut-il mettre à jour le modèle de formalités de la vente ?",
+   "zone": "Formalité",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17",
+   "description": "Tes pré-taxes de décembre ont 3 différences avec le modèle de septembre (repris par défaut dans Not'axe) :\n- 187 Purge tout droit de préemption × 2 (75,46 €)\n- 204 Obtention documents – protection des parties (56,60 €)\n- 214 Copie d'archivage : 300 pages (57 €) au lieu de 1\nJe les ajoute au modèle par défaut ? Et 300 pages, c'est la valeur habituelle à proposer ?"
   }
  ],
  "tickets": [
