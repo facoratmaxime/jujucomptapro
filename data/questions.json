@@ -126,6 +126,51 @@
    "auteur": "Claude",
    "cree": "2026-12-17T11:47:05Z",
    "description": "Tes pré-taxes de décembre ont 3 différences avec le modèle de septembre (repris par défaut dans Not'axe) :\n- 187 Purge tout droit de préemption × 2 (75,46 €)\n- 204 Obtention documents – protection des parties (56,60 €)\n- 214 Copie d'archivage : 300 pages (57 €) au lieu de 1\nJe les ajoute au modèle par défaut ? Et 300 pages, c'est la valeur habituelle à proposer ?"
+  },
+  {
+   "id": "q16",
+   "titre": "Après la vente dans l'ancien : quels actes ensuite, dans quel ordre ?",
+   "description": "Pour la suite de la pré-taxe, classe par ordre de priorité les actes que tu taxes le plus souvent. Propositions : prêt hypothécaire (souvent dans le même dossier que la vente), donation, mainlevée, attestation immobilière, procuration, actes à émolument fixe. Mets aussi ceux qui manquent.",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17T11:57:10Z"
+  },
+  {
+   "id": "q17",
+   "titre": "Vente + prêt : une seule pré-taxe ou deux ?",
+   "description": "Quand l'acquéreur emprunte, fais-tu une pré-taxe commune (vente + prêt) ou deux pré-taxes séparées ? Si tu as une pré-taxe réelle de prêt (sans nom de client), joins-la : elle servira de cas de test, comme pour la vente.",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17T11:57:10Z"
+  },
+  {
+   "id": "q18",
+   "titre": "Vente d'une maison : quelles formalités et débours changent ?",
+   "description": "Ton modèle est celui d'une vente de lots de copropriété. Pour une maison, quelles lignes enlèves-tu (syndic, documents de copropriété, Carrez…) et lesquelles ajoutes-tu ? Une pré-taxe réelle de maison suffirait.",
+   "zone": "Formalité",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17T11:57:10Z"
+  },
+  {
+   "id": "q19",
+   "titre": "La pré-taxe imprimée doit-elle ressembler au « Projet de taxe » de Notafrais ?",
+   "description": "Aujourd'hui Not'axe imprime la pré-taxe avec son propre détail. Préfères-tu la même présentation que Notafrais (lignes code + libellé + base + montant, puis récapitulatif Trésor / Débours / Émoluments / TVA / Net à payer) ? Qui la reçoit : toi seule, le notaire, le client ?",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17T11:57:10Z"
+  },
+  {
+   "id": "q20",
+   "titre": "Droits d'enregistrement dans la fiche d'acte : quoi y mettre ?",
+   "description": "La 3e partie des fiches d'acte (« Droits d'enregistrement ») est vide. Pour chaque acte, faut-il y noter le taux ou le montant fixe des droits (ex. vente : taxe de publicité foncière ; donation : droits de donation ; acte fixe : 125 €), ou te suffit-il que la pré-taxe les calcule ?",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17T11:57:10Z"
   }
  ],
  "tickets": [

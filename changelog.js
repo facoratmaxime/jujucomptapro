@@ -1,5 +1,6 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.34', d: '2026-12-17', items: ['Tickets : nouvelles questions de Claude Q16 à Q20 pour la suite (actes suivants, vente + prêt, maison, présentation de la pré-taxe, droits dans la fiche d’acte).'] },
   { v: '3.33', d: '2026-12-17', items: ['Tickets : les questions de Claude affichent leur vraie heure de création (elles apparaissaient à 01:00).'] },
   { v: '3.32', d: '2026-12-17', resout: [
     { t: 'Q13', m: 'Merci pour les 3 pré-taxes : Not’axe retombe au centime sur chacune (24 139,66 €, 20 929,66 € avec les meubles, 596,14 € avec l’écrêtement). Les droits sont désormais arrondis à l’euro pour chaque part, comme dans Notafrais (18 956 € au lieu de 18 955,50 €). Le tableau d’écrêtement : oui, plafond à 10 % de la valeur du bien ; le partage entre deux notaires au prorata de leurs émoluments (60/40, 50/50) est noté pour plus tard.' },
