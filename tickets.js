@@ -44,12 +44,18 @@ async function tkImportQuestions() {
   return Object.keys(add).length;
 }
 const tkMsgs = (t) => (t.echanges || []).filter((m) => !/^Statut :/.test(m.t || '') && String(m.t || '').trim());
-const tkNum = (t) => (t.qnum ? 'Q' + t.qnum : t.num);
+// shown number: Claude's questions Q1, Q2…; the other tickets are numbered by creation date, so every device shows the
+// same numbers once synced (a number stored on one device could repeat one given on another before the sync)
+const tkNum = (t) => (t.qnum ? 'Q' + t.qnum : t.rang || t.num);
+const tkNumStored = (t) => (t.qnum ? 'Q' + t.qnum : t.num); // used in the files folder name, which must not change
+const tkBare = (t) => { const { rang, ...x } = t; return x; };
 const tkWho = (a) => (a ? `<span class="tkwho tkw-${String(a).toLowerCase()}">${a === 'Claude' ? '🤖 ' : ''}${esc(a)}</span>` : '');
 
 const Tickets = {
   async list() {
-    const all = (await Shared.all('tickets', 't:')).map((e) => e.v), fix = {}, said = [];
+    const all = (await Shared.all('tickets', 't:')).map((e) => ({ ...e.v })), fix = {}, said = []; // copies: the shown number is not stored
+    all.filter((t) => !t.qnum && !/^claude-/.test(t.id || '')).sort((a, b) => (a.cree || 0) - (b.cree || 0) || String(a.id).localeCompare(String(b.id)))
+      .forEach((t, i) => (t.rang = i + 1));
     for (const t of all) {
       let ch = false;
       // Claude's questions stay questions (an older screen without this nature saved them as "Nouvelle fonctionnalité")
@@ -61,7 +67,7 @@ const Tickets = {
         // by unique id (or its first 8+ characters); Claude's questions also by Q number, which is unique
         // r.ouvert: a reply from Claude that leaves the ticket open; r.num + r.titre: a ticket whose id is not known yet
         const ref = String(r.t || r).replace(/^#/, ''), note = r.m || '';
-        const hit = r.num ? +t.num === +r.num && !t.qnum && (t.titre || '').trim() === r.titre
+        const hit = r.num ? +(t.rang || t.num) === +r.num && !t.qnum && (t.titre || '').trim() === r.titre
           : ref === t.id || (ref.length >= 8 && t.id.startsWith(ref)) || (t.qnum && ref === 'Q' + t.qnum);
         if (!hit || (t.resolu || {})[e.v]) continue;
         t.resolu = { ...(t.resolu || {}), [e.v]: true }; ch = true;
@@ -71,14 +77,14 @@ const Tickets = {
           { d: Date.now() + 1, a: 'Claude', t: `Statut : ${tkLabel(TK_STATUTS, t.statut)} → Terminé` });
         t.statut = 'termine'; t.maj = Date.now(); said.push([t, `Terminé (version ${e.v}). ${note}`]);
       }
-      if (ch) fix['t:' + t.id] = t;
+      if (ch) fix['t:' + t.id] = tkBare(t);
     }
     if (Object.keys(fix).length) await Shared.setMany('tickets', fix).catch(() => {});
     for (const [t, m] of said) tkNotify(t, m, 'Claude');
     return all.sort((a, b) => (b.maj || 0) - (a.maj || 0));
   },
-  async get(id) { return Shared.get('tickets', 't:' + id); },
-  async save(t) { t.maj = Date.now(); await Shared.set('tickets', 't:' + t.id, t); },
+  async get(id) { return (await Tickets.list()).find((t) => t.id === id) || null; },
+  async save(t) { t.maj = Date.now(); await Shared.set('tickets', 't:' + t.id, tkBare(t)); },
   async remove(t) {
     await Shared.set('tickets', 't:' + t.id, null);
     const d = await Tickets.dir(t, false); if (d) await FS.remove(d);
@@ -86,8 +92,8 @@ const Tickets = {
   // folder of the ticket's files: Tickets/<number> <id>. Older versions used other names ("#undefined claude-q",
   // "#Q2 claude-q"), all looked up here so files attached with them stay visible.
   names(t) {
-    const short = t.id.slice(0, 8), own = `#${tkNum(t)} ${/^claude-/.test(t.id) ? t.id : short}`;
-    const legacy = [...new Set([`#${tkNum(t)} ${short}`, `#${t.num} ${short}`])].filter((n) => n !== own);
+    const short = t.id.slice(0, 8), own = `#${tkNumStored(t)} ${/^claude-/.test(t.id) ? t.id : short}`;
+    const legacy = [...new Set([`#${tkNumStored(t)} ${short}`, `#${t.num} ${short}`])].filter((n) => n !== own);
     // "#undefined claude-q" was shared by all of Claude's questions: read from, never written to
     return { own, legacy: legacy.filter((n) => !n.startsWith('#undefined')), shared: legacy.filter((n) => n.startsWith('#undefined')) };
   },
@@ -280,7 +286,7 @@ async function viewTicket(id) {
     await Tickets.save(v); formDirty = false; Object.assign(t, v);
     if (isNew) tkNotify(v, `Nouveau ticket${v.auteur ? ' de ' + v.auteur : ''} : ${v.description || ''}`, v.auteur || tkMe());
     else if (v.statut !== was) tkNotify(v, `Statut : ${tkLabel(TK_STATUTS, was)} → ${tkLabel(TK_STATUTS, v.statut)}`, tkMe());
-    if (!quiet) toast(isNew ? `Ticket #${v.num} créé ✓` : 'Ticket enregistré ✓');
+    if (!quiet) toast(isNew ? "Ticket créé ✓" : 'Ticket enregistré ✓');
     return true;
   };
   $('#tkSave').onclick = async () => { if (await save()) viewTicket(t.id); };
