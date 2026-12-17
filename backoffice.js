@@ -34,7 +34,7 @@ async function viewBackoffice() {
   const etudes = await Params.etudes(), actif = Params.actif(), cur = etudes.find((e) => e.id === actif) || etudes[0];
   $('#main').innerHTML = `<h2>⚙️ Backoffice</h2>
     <p class="muted">Réglages des études et administration de l’appli. Ce qui est réglé ici s’applique sur tous les appareils (synchronisé par Google Drive).</p>
-    <div class="card bo-etude"><h3>Étude active : ${esc(cur.nom)}</h3>
+    <div class="card bo-etude"><h3>Étude active : ${esc(cur.nom)} <button class="sec small" id="boRename" title="Changer le nom de l’étude">✏️ Renommer</button></h3>
       <p class="muted sm">Chaque étude cliente a ses propres paramètres (modèles de formalités, débours, forfaits, identité). L’étude TEST est le premier client : Justine y peaufine les modèles, qui serviront de base aux suivantes.</p>
       <div class="bo-etudes">${etudes.map((e) => `<button class="${e.id === cur.id ? '' : 'sec'} small" data-e="${esc(e.id)}">${esc(e.nom)}</button>`).join('')}
         <button class="sec small" id="boNewEtude">＋ Nouvelle étude</button></div></div>
@@ -48,6 +48,14 @@ async function viewBackoffice() {
       <details><summary>Dernières nouveautés</summary><ul class="bo-log">${(self.CHANGELOG || []).slice(0, 8).map((e) => `<li><b>${esc(e.v)}</b> — ${(e.items || []).map(esc).join(' ')}</li>`).join('')}</ul></details></div>`;
   $('#boParam').onclick = () => viewParametres();
   $('#main').querySelectorAll('.bo-etudes [data-e]').forEach((b) => (b.onclick = async () => { Params.setActif(b.dataset.e); await Params.apply(); toast('Étude active : ' + b.textContent); viewBackoffice(); }));
+  // renaming changes the name only: the study keeps its settings (they are stored under its id)
+  $('#boRename').onclick = async () => {
+    const nom = (prompt('Nouveau nom de l’étude :', cur.nom) || '').trim();
+    if (!nom || nom === cur.nom) return;
+    if (etudes.some((e) => e.id !== cur.id && e.nom.toLowerCase() === nom.toLowerCase())) { toast('Une autre étude porte déjà ce nom.'); return; }
+    await Shared.set('parametres', 'etudes', etudes.map((e) => (e.id === cur.id ? { ...e, nom } : e)));
+    await Params.chip(); toast(`Étude renommée « ${nom} » ✓`); viewBackoffice();
+  };
   $('#boNewEtude').onclick = async () => {
     const nom = (prompt('Nom de la nouvelle étude (client) :') || '').trim(); if (!nom) return;
     const id = nom.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'etude';
