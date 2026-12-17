@@ -14,6 +14,12 @@ const tkOpen = (t) => t.statut !== 'termine' && t.statut !== 'abandonne';
 
 /* Claude's questions are published in the repository (data/questions.json) and become tickets "Q1, Q2…"
    the first time the list is opened; answers and status then live in tickets.json like any ticket. */
+// tickets imported with a date only (shown at 01:00, midnight UTC) get the real time once it is known
+function tkFixDate(e, x, add, key) {
+  const t = e?.v ?? null, at = Date.parse(x.cree);
+  if (!t || !/T/.test(x.cree || '') || !at || t.cree === at || t.cree % 86400000) return;
+  add[key] = { ...t, cree: at, ...(t.maj === t.cree ? { maj: at } : {}) };
+}
 async function tkImportQuestions() {
   let q = null;
   try { const r = await fetch('data/questions.json', { cache: 'no-cache' }); if (r.ok) { q = await r.json(); await kvSet('questions', q); } } catch { /* offline */ }
@@ -22,7 +28,7 @@ async function tkImportQuestions() {
   const data = await Shared.load('tickets'), add = {};
   for (const x of q.questions) {
     const key = 't:claude-' + x.id;
-    if (key in data) continue; // already imported (or deleted on purpose)
+    if (key in data) { tkFixDate(data[key], x, add, key); continue; } // already imported (or deleted on purpose)
     add[key] = { id: 'claude-' + x.id, qnum: x.id.replace(/^q/i, ''), titre: x.titre, description: x.description, zone: x.zone || 'Général', nature: 'question',
       statut: 'nouveau', auteur: x.auteur || 'Claude', cree: Date.parse(x.cree) || Date.now(), maj: Date.parse(x.cree) || Date.now(), echanges: [] };
   }
@@ -30,7 +36,7 @@ async function tkImportQuestions() {
   let n = Math.max(0, ...Object.values(data).map((e) => +(e?.v ?? e)?.num || 0));
   for (const x of q.tickets || []) {
     const key = 't:' + x.id;
-    if (key in data) continue;
+    if (key in data) { tkFixDate(data[key], x, add, key); continue; }
     add[key] = { id: x.id, num: ++n, titre: x.titre, description: x.description, zone: x.zone || 'Général', nature: x.nature || 'fonction',
       statut: 'nouveau', auteur: x.auteur || 'Claude', cree: Date.parse(x.cree) || Date.now(), maj: Date.now(), echanges: [] };
   }

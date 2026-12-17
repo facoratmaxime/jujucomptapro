@@ -8,7 +8,7 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q2",
@@ -17,7 +17,7 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q4",
@@ -26,7 +26,7 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q5",
@@ -35,7 +35,7 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q6",
@@ -44,7 +44,7 @@
    "zone": "Formalité",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q7",
@@ -53,7 +53,7 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q8",
@@ -62,7 +62,7 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q9",
@@ -71,7 +71,7 @@
    "zone": "Général",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q10",
@@ -80,7 +80,7 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q11",
@@ -89,7 +89,7 @@
    "zone": "Synchronisation Google Drive",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q12",
@@ -98,7 +98,7 @@
    "zone": "Formalité",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T10:12:01Z"
   },
   {
    "id": "q13",
@@ -107,7 +107,7 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17"
+   "cree": "2026-12-17T11:11:47Z"
   },
   {
    "id": "q14",
@@ -115,7 +115,7 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17",
+   "cree": "2026-12-17T11:47:05Z",
    "description": "Ta pré-taxe « primo-accédant » (300 000 €, Paris) a 18 956 € de droits : c'est le taux normal (5 % pour le département). Pour un primo-accédant qui achète sa résidence principale, la hausse de 0,5 point ne s'applique pas : le département reste à 4,50 %, soit 17 420 € de droits (1 536 € de moins). Not'axe calcule 17 420 € quand la case « primo-accédant » est cochée. La case était-elle cochée dans Notafrais ? Sinon, peux-tu refaire cette pré-taxe en la cochant ?"
   },
   {
@@ -124,7 +124,7 @@
    "zone": "Formalité",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17",
+   "cree": "2026-12-17T11:47:05Z",
    "description": "Tes pré-taxes de décembre ont 3 différences avec le modèle de septembre (repris par défaut dans Not'axe) :\n- 187 Purge tout droit de préemption × 2 (75,46 €)\n- 204 Obtention documents – protection des parties (56,60 €)\n- 214 Copie d'archivage : 300 pages (57 €) au lieu de 1\nJe les ajoute au modèle par défaut ? Et 300 pages, c'est la valeur habituelle à proposer ?"
   }
  ],
@@ -135,7 +135,7 @@
    "auteur": "Maxime",
    "zone": "Général",
    "nature": "fonction",
-   "cree": "2026-12-17",
+   "cree": "2026-12-17T11:44:46Z",
    "description": "Pour recevoir les notifications des tickets sur ton téléphone :\n1. Installe l'application gratuite « ntfy » (Play Store ou App Store).\n2. Dans Not'axe : Tickets › 🔔 › « Copier le sujet ».\n3. Dans ntfy : « + », colle le sujet, laisse le serveur par défaut (ntfy.sh), puis « Subscribe ».\n4. Préviens Maxime : il enverra un test depuis Not'axe.\nSur iPhone, autorise les notifications de ntfy quand il le demande.\n(Le sujet n'est pas écrit ici exprès : il sert de mot de passe.)"
   }
  ]
