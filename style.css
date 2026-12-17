@@ -328,29 +328,44 @@ b.late{color:#b42318}
 /* ---------- menu: a bar under the header on a computer (drop-down groups), a drawer on a phone ---------- */
 .only-mobile-block{display:none}
 .nav .ngt{cursor:pointer;user-select:none}
-@media(min-width:801px){
+@media(min-width:1241px){
  .layout{display:block;min-height:0}
- .nav{width:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px 18px;position:sticky;top:var(--hh,57px);z-index:4;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+ .top{gap:10px;padding:8px 18px}
+ .top h1{margin-right:6px}
+ .nav{flex:1;min-width:0;width:auto;background:none;border:0;padding:0;box-shadow:none}
  .nav .version{display:none}
- .nbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;max-width:1400px;margin:0 auto}
- .nav button{width:auto;display:inline-flex;align-items:center;gap:6px;border-left:0;border-bottom:2px solid transparent;border-radius:4px;padding:7px 12px;white-space:nowrap;font-weight:500;color:var(--head)}
+ .nbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+ .nav button{width:auto;display:inline-flex;align-items:center;gap:5px;border-left:0;border-bottom:2px solid transparent;border-radius:4px;padding:6px 7px;white-space:nowrap;font-weight:500;font-size:14px;color:var(--head)}
  .nav button.on{background:none;border-bottom-color:var(--brand);color:var(--brand-ink)}
- .nav .navtarif{flex-direction:row;gap:4px;margin:0 6px}
- .nav button.nk{padding:6px 12px;border-radius:999px;font-weight:600}
+ .nav .navtarif{flex-direction:row;gap:3px;margin:0 2px}
+ .nav button.nk{padding:5px 9px;border-radius:999px;font-weight:600}
  .nav button.nk.on{box-shadow:inset 0 0 0 2px currentColor}
- .nav .nk .nki{font-size:15px}
+ .nav .nk .nki{font-size:14px}
  .ng{position:relative}
- .nav .ngt{margin:0;padding:7px 12px;font:500 15px/1.5 Roboto,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--head);border-radius:4px;border-bottom:2px solid transparent;white-space:nowrap}
- .nav .ngt::after{content:'▾';margin-left:6px;font-size:11px;color:var(--mute)}
+ .nav .ngt{margin:0;padding:6px 7px;font:500 14px/1.5 Roboto,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--head);border-radius:4px;border-bottom:2px solid transparent;white-space:nowrap}
+ .nav .ngt::after{content:'▾';margin-left:5px;font-size:11px;color:var(--mute)}
  .ng:hover .ngt,.ng.open .ngt{background:var(--tint);color:var(--brand-ink)}
  .ng.on .ngt{border-bottom-color:var(--brand);color:var(--brand-ink)}
  .ngm{display:none;position:absolute;top:100%;left:0;min-width:250px;background:#fff;border-radius:6px;box-shadow:0 6px 30px rgba(68,88,144,.2);padding:6px;z-index:6}
  .ng:last-child .ngm{left:auto;right:0}
  .ng:hover .ngm,.ng.open .ngm,.ng:focus-within .ngm{display:block}
- .ngm button{display:block;width:100%;text-align:left;border-bottom:0;padding:8px 12px;font-weight:400;color:var(--ink)}
+ .ngm button{display:block;width:100%;text-align:left;border-bottom:0;padding:8px 12px;font-weight:400;font-size:15px;color:var(--ink)}
  .ngm button:hover{background:var(--tint);color:var(--brand-ink)}
  .ngm button.on{background:var(--tint);color:var(--brand-ink);font-weight:600}
+ /* compact search that widens when used, so everything fits on one line */
+ .gs{flex:0 1 150px;margin-left:0;transition:flex-basis .2s}.gs:focus-within{flex-basis:300px}
+ .status{max-width:190px}
  .main{max-width:1400px;margin:0 auto}
+ .top .nav .dk-hide{display:none}.top .nav .dk-only{display:inline}
+}
+.nav .dk-only{display:none}
+/* between a phone and a wide screen: the menu stays in the ☰ drawer, the header keeps one line */
+@media(min-width:801px) and (max-width:1240px){
+ #menuBtn{display:inline-block}
+ .nav{position:fixed;top:var(--hh,57px);bottom:0;left:0;width:290px;z-index:4;transform:translateX(-100%);transition:.2s;overflow-y:auto;box-shadow:none}
+ .nav.open{transform:none;box-shadow:4px 0 20px rgba(0,0,0,.2)}
+ .only-mobile-block{display:block}
+ .layout{display:block}
 }
 @media(max-width:800px){
  .only-mobile-block{display:block}

@@ -168,11 +168,11 @@ function renderNav() {
   const inGroup = (ids) => ids.includes(current) || ids.includes(current?.id);
   const ref = SECTIONS.filter((s) => !s.kind && s.type !== 'files'), docs = SECTIONS.filter((s) => s.type === 'files');
   const group = (title, ids, inner) => `<div class="ng${inGroup(ids) ? ' on' : ''}"><h2 class="ngt" tabindex="0">${title}</h2><div class="ngm">${inner}</div></div>`;
-  $('#nav').innerHTML = `<div class="nbar"><button id="home" class="${current === 'home' ? 'on' : ''}">🏠 Accueil</button>
-    <button id="todoNav" class="${current === 'taches' ? 'on' : ''}">✅ À faire <span id="todoCount" class="ncount" hidden></span></button>
+  $('#nav').innerHTML = `<div class="nbar"><button id="home" class="${current === 'home' ? 'on' : ''}"><span class="dk-hide">🏠 </span>Accueil</button>
+    <button id="todoNav" class="${current === 'taches' ? 'on' : ''}"><span class="dk-hide">✅ </span>À faire <span id="todoCount" class="ncount" hidden></span></button>
     <h2 class="only-mobile-block">Tarif</h2><div class="navtarif"><button id="ptNav" class="nk nk-pretaxe ${current === 'pretaxe' ? 'on' : ''}"><span class="nki">🧮</span>Pré-taxe</button>${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}"><span class="nki">${s.icon}</span>${esc(s.nom)}</button>`).join('')}</div>
     <h2 class="only-mobile-block">Suivi</h2><button id="tkNav" class="${current === 'tickets' ? 'on' : ''}">🎫 Tickets <span id="tkCount" class="ncount" hidden></span></button>
-    ${group('Textes de référence', ref.map((s) => s.id), ref.map(secBtn).join(''))}
+    ${group('<span class="dk-hide">Textes de référence</span><span class="dk-only">Textes</span>', ref.map((s) => s.id), ref.map(secBtn).join(''))}
     ${group('Documents', docs.map((s) => s.id), docs.map(secBtn).join(''))}
     ${group('Outils', ['glossaire', 'controle', 'paie', 'data'], `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>
       <button id="ctlNav" class="${current === 'controle' ? 'on' : ''}">Contrôler une taxe</button>
