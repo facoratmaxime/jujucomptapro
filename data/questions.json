@@ -109,5 +109,16 @@
    "auteur": "Claude",
    "cree": "2026-12-17"
   }
+ ],
+ "tickets": [
+  {
+   "id": "maxime-ntfy-justine",
+   "titre": "Abonner le téléphone de Justine aux notifications ntfy",
+   "auteur": "Maxime",
+   "zone": "Général",
+   "nature": "fonction",
+   "cree": "2026-12-17",
+   "description": "Pour recevoir les notifications des tickets sur ton téléphone :\n1. Installe l'application gratuite « ntfy » (Play Store ou App Store).\n2. Dans Not'axe : Tickets › 🔔 › « Copier le sujet ».\n3. Dans ntfy : « + », colle le sujet, laisse le serveur par défaut (ntfy.sh), puis « Subscribe ».\n4. Préviens Maxime : il enverra un test depuis Not'axe.\nSur iPhone, autorise les notifications de ntfy quand il le demande.\n(Le sujet n'est pas écrit ici exprès : il sert de mot de passe.)"
+  }
  ]
 }

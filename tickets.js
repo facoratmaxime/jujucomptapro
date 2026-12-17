@@ -26,6 +26,14 @@ async function tkImportQuestions() {
     add[key] = { id: 'claude-' + x.id, qnum: x.id.replace(/^q/i, ''), titre: x.titre, description: x.description, zone: x.zone || 'Général', nature: 'question',
       statut: 'nouveau', auteur: x.auteur || 'Claude', cree: Date.parse(x.cree) || Date.now(), maj: Date.parse(x.cree) || Date.now(), echanges: [] };
   }
+  // other tickets written on behalf of someone (data/questions.json › tickets): their own id, numbered after the existing ones
+  let n = Math.max(0, ...Object.values(data).map((e) => +(e?.v ?? e)?.num || 0));
+  for (const x of q.tickets || []) {
+    const key = 't:' + x.id;
+    if (key in data) continue;
+    add[key] = { id: x.id, num: ++n, titre: x.titre, description: x.description, zone: x.zone || 'Général', nature: x.nature || 'fonction',
+      statut: 'nouveau', auteur: x.auteur || 'Claude', cree: Date.parse(x.cree) || Date.now(), maj: Date.now(), echanges: [] };
+  }
   if (Object.keys(add).length) await Shared.setMany('tickets', add);
   return Object.keys(add).length;
 }

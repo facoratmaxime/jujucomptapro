@@ -1,5 +1,6 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.31', d: '2026-12-17', items: ['Tickets : nouveau ticket de Maxime pour abonner le téléphone de Justine aux notifications ntfy (le sujet se copie depuis 🔔).'] },
   { v: '3.30', d: '2026-12-17', items: ['Notifications : ntfy.sh refusant les envois faits depuis une page web, Not’axe demande à GitHub d’envoyer la notification (comme FI-tools). Il suffit d’un jeton GitHub limité au dépôt, à saisir dans 🔔. Délai : 20 à 60 secondes.'] },
   { v: '3.29', d: '2026-12-17', items: ['Notifications : envoi vers ntfy sous la forme la plus simple (sujet dans l’adresse, texte brut), comme la commande curl qui fonctionne.'] },
   { v: '3.28', d: '2026-12-17', items: ['Notifications : envoi vers ntfy identique à celui de FI-tools (format JSON déclaré).'] },
