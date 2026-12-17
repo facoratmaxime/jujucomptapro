@@ -53,14 +53,31 @@ const Tickets = {
     await Shared.set('tickets', 't:' + t.id, null);
     const d = await Tickets.dir(t, false); if (d) await FS.remove(d);
   },
-  // folder of the ticket's files: Tickets/<number> <id>
+  // folder of the ticket's files: Tickets/<number> <id>. Older versions used other names ("#undefined claude-q",
+  // "#Q2 claude-q"), all looked up here so files attached with them stay visible.
+  names(t) {
+    const short = t.id.slice(0, 8), own = `#${tkNum(t)} ${/^claude-/.test(t.id) ? t.id : short}`;
+    const legacy = [...new Set([`#${tkNum(t)} ${short}`, `#${t.num} ${short}`])].filter((n) => n !== own);
+    // "#undefined claude-q" was shared by all of Claude's questions: read from, never written to
+    return { own, legacy: legacy.filter((n) => !n.startsWith('#undefined')), shared: legacy.filter((n) => n.startsWith('#undefined')) };
+  },
   async dir(t, create = true) {
     try {
       const td = await FS.dir(await FS.root(), 'Tickets', create);
-      return await FS.dir(td, `#${tkNum(t)} ${t.id.slice(0, 8)}`, create);
+      const { own, legacy } = Tickets.names(t);
+      for (const n of [own, ...legacy]) { const d = await FS.find(td, n); if (d && d.kind === 'directory') return d; }
+      return create ? await FS.dir(td, own, true) : null;
     } catch (e) { if (!create && e.name === 'NotFoundError') return null; throw e; }
   },
-  async files(t) { const d = await Tickets.dir(t, false); return d ? (await FS.list(d)).filter((n) => n.kind === 'file') : []; },
+  async files(t) {
+    const out = [], d = await Tickets.dir(t, false);
+    if (d) out.push(...(await FS.list(d)));
+    try {
+      const td = await FS.dir(await FS.root(), 'Tickets', false);
+      for (const n of Tickets.names(t).shared) { const x = await FS.find(td, n); if (x && x.kind === 'directory') out.push(...(await FS.list(x))); }
+    } catch { /* no Tickets folder yet */ }
+    return out.filter((n) => n.kind === 'file');
+  },
   async count() { if (!Tickets.imp) { Tickets.imp = true; await tkImportQuestions().catch(() => 0); } return (await Tickets.list()).filter(tkOpen).length; },
 };
 

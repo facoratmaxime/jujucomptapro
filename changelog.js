@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.22', d: '2026-12-17', items: [
+    'Tickets : les fichiers joints avec une ancienne version de l’appli (📎 affiché mais aucun fichier dans le ticket) réapparaissent. Les questions de Claude ont maintenant chacune leur propre dossier de fichiers.',
+  ] },
   { v: '3.21', d: '2026-12-17', items: [
     'Pré-taxe : prise en compte des réponses de Justine — « contrat en mains » = mêmes frais payés par le vendeur ; les remises sont signalées comme rares.',
   ] },
