@@ -8,7 +8,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q2",
@@ -17,7 +18,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q4",
@@ -26,7 +28,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q5",
@@ -35,7 +38,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q6",
@@ -44,7 +48,8 @@
    "zone": "Formalité",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q7",
@@ -53,7 +58,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q8",
@@ -62,7 +68,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q9",
@@ -71,7 +78,8 @@
    "zone": "Général",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q10",
@@ -80,7 +88,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q11",
@@ -89,7 +98,8 @@
    "zone": "Synchronisation Google Drive",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q12",
@@ -98,7 +108,8 @@
    "zone": "Formalité",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T10:12:01Z"
+   "cree": "2026-12-17T10:12:01Z",
+   "pour": "Justine"
   },
   {
    "id": "q13",
@@ -107,7 +118,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T11:11:47Z"
+   "cree": "2026-12-17T11:11:47Z",
+   "pour": "Justine"
   },
   {
    "id": "q14",
@@ -116,7 +128,8 @@
    "nature": "question",
    "auteur": "Claude",
    "cree": "2026-12-17T11:47:05Z",
-   "description": "Ta pré-taxe « primo-accédant » (300 000 €, Paris) a 18 956 € de droits : c'est le taux normal (5 % pour le département). Pour un primo-accédant qui achète sa résidence principale, la hausse de 0,5 point ne s'applique pas : le département reste à 4,50 %, soit 17 420 € de droits (1 536 € de moins). Not'axe calcule 17 420 € quand la case « primo-accédant » est cochée. La case était-elle cochée dans Notafrais ? Sinon, peux-tu refaire cette pré-taxe en la cochant ?"
+   "description": "Ta pré-taxe « primo-accédant » (300 000 €, Paris) a 18 956 € de droits : c'est le taux normal (5 % pour le département). Pour un primo-accédant qui achète sa résidence principale, la hausse de 0,5 point ne s'applique pas : le département reste à 4,50 %, soit 17 420 € de droits (1 536 € de moins). Not'axe calcule 17 420 € quand la case « primo-accédant » est cochée. La case était-elle cochée dans Notafrais ? Sinon, peux-tu refaire cette pré-taxe en la cochant ?",
+   "pour": "Justine"
   },
   {
    "id": "q15",
@@ -125,7 +138,8 @@
    "nature": "question",
    "auteur": "Claude",
    "cree": "2026-12-17T11:47:05Z",
-   "description": "Tes pré-taxes de décembre ont 3 différences avec le modèle de septembre (repris par défaut dans Not'axe) :\n- 187 Purge tout droit de préemption × 2 (75,46 €)\n- 204 Obtention documents – protection des parties (56,60 €)\n- 214 Copie d'archivage : 300 pages (57 €) au lieu de 1\nJe les ajoute au modèle par défaut ? Et 300 pages, c'est la valeur habituelle à proposer ?"
+   "description": "Tes pré-taxes de décembre ont 3 différences avec le modèle de septembre (repris par défaut dans Not'axe) :\n- 187 Purge tout droit de préemption × 2 (75,46 €)\n- 204 Obtention documents – protection des parties (56,60 €)\n- 214 Copie d'archivage : 300 pages (57 €) au lieu de 1\nJe les ajoute au modèle par défaut ? Et 300 pages, c'est la valeur habituelle à proposer ?",
+   "pour": "Justine"
   },
   {
    "id": "q16",
@@ -134,7 +148,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T11:57:10Z"
+   "cree": "2026-12-17T11:57:10Z",
+   "pour": "Justine"
   },
   {
    "id": "q17",
@@ -143,7 +158,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T11:57:10Z"
+   "cree": "2026-12-17T11:57:10Z",
+   "pour": "Justine"
   },
   {
    "id": "q18",
@@ -152,7 +168,8 @@
    "zone": "Formalité",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T11:57:10Z"
+   "cree": "2026-12-17T11:57:10Z",
+   "pour": "Justine"
   },
   {
    "id": "q19",
@@ -161,7 +178,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T11:57:10Z"
+   "cree": "2026-12-17T11:57:10Z",
+   "pour": "Justine"
   },
   {
    "id": "q20",
@@ -170,7 +188,8 @@
    "zone": "Acte",
    "nature": "question",
    "auteur": "Claude",
-   "cree": "2026-12-17T11:57:10Z"
+   "cree": "2026-12-17T11:57:10Z",
+   "pour": "Justine"
   },
   {
    "id": "q21",
@@ -179,7 +198,8 @@
    "nature": "question",
    "auteur": "Claude",
    "cree": "2026-12-17T13:50:40Z",
-   "description": "La pré-taxe sait maintenant calculer un prêt dans l'acte de vente avec hypothèque conventionnelle (TPF 0,715 % + CSI 0,10 % sur le prêt + 20 % d'accessoires) : elle retombe au centime sur ta pré-taxe vente + prêt (27 388,33 €). Pour aller plus loin :\n1. Prêt professionnel / prêt particulier : qu'est-ce qui change dans le calcul (émolument, taxes, TVA…) ?\n2. Sans hypothèque conventionnelle (privilège de prêteur de deniers / hypothèque légale spéciale, caution…) : quelles taxes restent (CSI à 0,05 % ?) ?\n3. Dans quels cas prends-tu 15 % d'accessoires au lieu de 20 % ?\n4. La provision de 400 € sur débours du prêt est-elle toujours la même ?"
+   "description": "La pré-taxe sait maintenant calculer un prêt dans l'acte de vente avec hypothèque conventionnelle (TPF 0,715 % + CSI 0,10 % sur le prêt + 20 % d'accessoires) : elle retombe au centime sur ta pré-taxe vente + prêt (27 388,33 €). Pour aller plus loin :\n1. Prêt professionnel / prêt particulier : qu'est-ce qui change dans le calcul (émolument, taxes, TVA…) ?\n2. Sans hypothèque conventionnelle (privilège de prêteur de deniers / hypothèque légale spéciale, caution…) : quelles taxes restent (CSI à 0,05 % ?) ?\n3. Dans quels cas prends-tu 15 % d'accessoires au lieu de 20 % ?\n4. La provision de 400 € sur débours du prêt est-elle toujours la même ?",
+   "pour": "Justine"
   },
   {
    "id": "q22",
@@ -188,7 +208,8 @@
    "nature": "question",
    "auteur": "Claude",
    "cree": "2026-12-17T14:19:12Z",
-   "description": "Tu m'as dit que le prêt professionnel n'a pas le même tarif que le prêt particulier. Pour le prêt particulier, la pré-taxe applique le barème du prêt (A. 444-143 : 1,290 % / 0,532 % / 0,355 % / 0,266 %). Pour le prêt professionnel, peux-tu joindre ici une pré-taxe Notafrais (sans nom de client) avec un prêt professionnel ? Je verrai dans ses lignes quel tarif il applique, et elle servira de cas de test."
+   "description": "Tu m'as dit que le prêt professionnel n'a pas le même tarif que le prêt particulier. Pour le prêt particulier, la pré-taxe applique le barème du prêt (A. 444-143 : 1,290 % / 0,532 % / 0,355 % / 0,266 %). Pour le prêt professionnel, peux-tu joindre ici une pré-taxe Notafrais (sans nom de client) avec un prêt professionnel ? Je verrai dans ses lignes quel tarif il applique, et elle servira de cas de test.",
+   "pour": "Justine"
   },
   {
    "id": "q23",
@@ -197,7 +218,8 @@
    "nature": "question",
    "auteur": "Claude",
    "cree": "2026-12-17T16:30:37Z",
-   "description": "Dans ta pré-taxe vente + prêt, la CSI du prêt est sur la ligne « C.S.I. PUBLICATION 0.10 % » (240 € pour 240 000 €). Mais dans ta pré-taxe de prêt professionnel et dans le simulateur Notafrais, la CSI d'un prêt est « C.S.I. INSCRIPTION 0.05 % » (180 € pour 360 000 €) : c'est le taux prévu pour les inscriptions d'hypothèque. Pour un prêt dans une vente, faut-il aussi 0,05 % (soit 120 € au lieu de 240 € dans ton exemple) ? La pré-taxe reste à 0,10 % en attendant ta réponse."
+   "description": "Dans ta pré-taxe vente + prêt, la CSI du prêt est sur la ligne « C.S.I. PUBLICATION 0.10 % » (240 € pour 240 000 €). Mais dans ta pré-taxe de prêt professionnel et dans le simulateur Notafrais, la CSI d'un prêt est « C.S.I. INSCRIPTION 0.05 % » (180 € pour 360 000 €) : c'est le taux prévu pour les inscriptions d'hypothèque. Pour un prêt dans une vente, faut-il aussi 0,05 % (soit 120 € au lieu de 240 € dans ton exemple) ? La pré-taxe reste à 0,10 % en attendant ta réponse.",
+   "pour": "Justine"
   },
   {
    "id": "q24",
@@ -206,7 +228,8 @@
    "nature": "question",
    "auteur": "Claude",
    "cree": "2026-12-17T17:55:01Z",
-   "description": "Tes deux pré-taxes de prêt professionnel (n° 4990, 300 000 €, et n° 59408, 110 000 € avec caution) diffèrent sur 3 points. Laquelle suivre par défaut ?\n1. Taxe de publicité foncière : 25 € dans la n° 4990, absente de la n° 59408. Sans hypothèque conventionnelle, faut-il les 25 € ou rien ?\n2. Consultation Infogreffe (219, 11,32 €) : présente dans la n° 4990, absente de la n° 59408. Toujours pour un prêt pro, ou seulement quand l'emprunteur est une société ?\n3. Débours : la n° 59408 n'a pas « état sur formalités » ni « état hors formalités » (24 €), seulement MICEN + des débours prévisionnels de 198,26 €. Les états sont-ils à garder par défaut ?\nEt s'il y a plusieurs cautions : un quart des émoluments du prêt pour chacune ?"
+   "description": "Tes deux pré-taxes de prêt professionnel (n° 4990, 300 000 €, et n° 59408, 110 000 € avec caution) diffèrent sur 3 points. Laquelle suivre par défaut ?\n1. Taxe de publicité foncière : 25 € dans la n° 4990, absente de la n° 59408. Sans hypothèque conventionnelle, faut-il les 25 € ou rien ?\n2. Consultation Infogreffe (219, 11,32 €) : présente dans la n° 4990, absente de la n° 59408. Toujours pour un prêt pro, ou seulement quand l'emprunteur est une société ?\n3. Débours : la n° 59408 n'a pas « état sur formalités » ni « état hors formalités » (24 €), seulement MICEN + des débours prévisionnels de 198,26 €. Les états sont-ils à garder par défaut ?\nEt s'il y a plusieurs cautions : un quart des émoluments du prêt pour chacune ?",
+   "pour": "Justine"
   },
   {
    "id": "q25",
@@ -215,7 +238,8 @@
    "nature": "question",
    "auteur": "Claude",
    "cree": "2026-12-17T20:05:00Z",
-   "description": "Pour estimer la place à prévoir par étude sur le futur serveur Not'axe :\n1. Environ combien de pré-taxes (ou de dossiers taxés) fais-tu par an ? Un ordre de grandeur suffit (500, 1 000, 2 000…).\n2. Faut-il garder une copie PDF de chaque Projet de taxe envoyé, ou la pré-taxe enregistrée dans Not'axe suffit-elle (on peut toujours la réimprimer) ?\n3. Ajoutes-tu d'habitude des pièces à une pré-taxe (PDF Notafrais, courriers) ? Si oui, combien par dossier environ ?"
+   "description": "Pour estimer la place à prévoir par étude sur le futur serveur Not'axe :\n1. Environ combien de pré-taxes (ou de dossiers taxés) fais-tu par an ? Un ordre de grandeur suffit (500, 1 000, 2 000…).\n2. Faut-il garder une copie PDF de chaque Projet de taxe envoyé, ou la pré-taxe enregistrée dans Not'axe suffit-elle (on peut toujours la réimprimer) ?\n3. Ajoutes-tu d'habitude des pièces à une pré-taxe (PDF Notafrais, courriers) ? Si oui, combien par dossier environ ?",
+   "pour": "Justine"
   }
  ],
  "tickets": [
@@ -226,7 +250,8 @@
    "zone": "Général",
    "nature": "fonction",
    "cree": "2026-12-17T11:44:46Z",
-   "description": "Pour recevoir les notifications des tickets sur ton téléphone :\n1. Installe l'application gratuite « ntfy » (Play Store ou App Store).\n2. Dans Not'axe : Tickets › 🔔 › « Copier le sujet ».\n3. Dans ntfy : « + », colle le sujet, laisse le serveur par défaut (ntfy.sh), puis « Subscribe ».\n4. Préviens Maxime : il enverra un test depuis Not'axe.\nSur iPhone, autorise les notifications de ntfy quand il le demande.\n(Le sujet n'est pas écrit ici exprès : il sert de mot de passe.)"
+   "description": "Pour recevoir les notifications des tickets sur ton téléphone :\n1. Installe l'application gratuite « ntfy » (Play Store ou App Store).\n2. Dans Not'axe : Tickets › 🔔 › « Copier le sujet ».\n3. Dans ntfy : « + », colle le sujet, laisse le serveur par défaut (ntfy.sh), puis « Subscribe ».\n4. Préviens Maxime : il enverra un test depuis Not'axe.\nSur iPhone, autorise les notifications de ntfy quand il le demande.\n(Le sujet n'est pas écrit ici exprès : il sert de mot de passe.)",
+   "pour": "Maxime"
   },
   {
    "id": "cl-actes-fixes",
@@ -235,7 +260,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T13:56:10Z"
+   "cree": "2026-12-17T13:56:10Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-pret-garanties",
@@ -244,7 +270,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T13:56:11Z"
+   "cree": "2026-12-17T13:56:11Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-terrain",
@@ -253,7 +280,8 @@
    "zone": "Formalité",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T13:56:12Z"
+   "cree": "2026-12-17T13:56:12Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-droits-reduits",
@@ -262,7 +290,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T13:56:13Z"
+   "cree": "2026-12-17T13:56:13Z",
+   "pour": "Justine"
   },
   {
    "id": "cl-ancien-tarif",
@@ -271,7 +300,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T13:56:14Z"
+   "cree": "2026-12-17T13:56:14Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-ecretement-2-notaires",
@@ -280,7 +310,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T13:56:15Z"
+   "cree": "2026-12-17T13:56:15Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-decomptes",
@@ -289,7 +320,8 @@
    "zone": "Acte",
    "nature": "amelioration",
    "auteur": "Claude",
-   "cree": "2026-12-17T13:56:16Z"
+   "cree": "2026-12-17T13:56:16Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-echeances",
@@ -298,7 +330,8 @@
    "zone": "Accueil",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T13:56:17Z"
+   "cree": "2026-12-17T13:56:17Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-caution",
@@ -307,7 +340,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T16:30:37Z"
+   "cree": "2026-12-17T16:30:37Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-catalogue",
@@ -316,7 +350,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T18:59:28Z"
+   "cree": "2026-12-17T18:59:28Z",
+   "pour": "Justine"
   },
   {
    "id": "cl-double-saisie",
@@ -325,7 +360,8 @@
    "zone": "Acte",
    "nature": "amelioration",
    "auteur": "Claude",
-   "cree": "2026-12-17T18:59:29Z"
+   "cree": "2026-12-17T18:59:29Z",
+   "pour": "Justine"
   },
   {
    "id": "cl-taux-dept",
@@ -334,7 +370,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T18:59:30Z"
+   "cree": "2026-12-17T18:59:30Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-baremes",
@@ -343,7 +380,8 @@
    "zone": "Acte",
    "nature": "amelioration",
    "auteur": "Claude",
-   "cree": "2026-12-17T18:59:31Z"
+   "cree": "2026-12-17T18:59:31Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-jeton-github",
@@ -352,7 +390,8 @@
    "zone": "Général",
    "nature": "amelioration",
    "auteur": "Maxime",
-   "cree": "2026-12-17T18:59:32Z"
+   "cree": "2026-12-17T18:59:32Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-pdf-dossier",
@@ -361,7 +400,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T18:59:33Z"
+   "cree": "2026-12-17T18:59:33Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-parametres-etude",
@@ -370,7 +410,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Maxime",
-   "cree": "2026-12-17T19:14:11Z"
+   "cree": "2026-12-17T19:14:11Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-import-pretaxe",
@@ -379,7 +420,8 @@
    "zone": "Acte",
    "nature": "fonction",
    "auteur": "Maxime",
-   "cree": "2026-12-17T19:14:12Z"
+   "cree": "2026-12-17T19:14:12Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-serveur-synchro",
@@ -388,7 +430,8 @@
    "zone": "Synchronisation Google Drive",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T20:06:00Z"
+   "cree": "2026-12-17T20:06:00Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-comptes-etude",
@@ -397,7 +440,8 @@
    "zone": "Général",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T20:07:00Z"
+   "cree": "2026-12-17T20:07:00Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-sauvegardes",
@@ -406,7 +450,8 @@
    "zone": "Général",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T20:08:00Z"
+   "cree": "2026-12-17T20:08:00Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-espace-etude",
@@ -415,7 +460,8 @@
    "zone": "Général",
    "nature": "amelioration",
    "auteur": "Claude",
-   "cree": "2026-12-17T20:09:00Z"
+   "cree": "2026-12-17T20:09:00Z",
+   "pour": "Claude"
   },
   {
    "id": "cl-migration-test",
@@ -424,7 +470,8 @@
    "zone": "Synchronisation Google Drive",
    "nature": "fonction",
    "auteur": "Claude",
-   "cree": "2026-12-17T20:10:00Z"
+   "cree": "2026-12-17T20:10:00Z",
+   "pour": "Claude"
   },
   {
    "id": "maxime-serveur",
@@ -433,7 +480,8 @@
    "zone": "Général",
    "nature": "fonction",
    "auteur": "Maxime",
-   "cree": "2026-12-17T20:11:00Z"
+   "cree": "2026-12-17T20:11:00Z",
+   "pour": "Maxime"
   },
   {
    "id": "maxime-rgpd",
@@ -442,7 +490,8 @@
    "zone": "Général",
    "nature": "fonction",
    "auteur": "Maxime",
-   "cree": "2026-12-17T20:12:00Z"
+   "cree": "2026-12-17T20:12:00Z",
+   "pour": "Maxime"
   }
  ]
 }

@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.53', d: '2026-12-17', items: [
+    'Tickets : chaque ticket a un destinataire, la personne qui doit agir (Justine, Claude ou Maxime). Il s’affiche à côté de l’auteur (Claude → Justine), se change dans les détails du ticket et sert de filtre.',
+    'En haut de la liste, « À traiter par Justine / Claude / Maxime » compte les tickets ouverts qui attendent chacun ; un clic n’affiche que ceux-là.',
+    'Quand le destinataire répond, le ticket repart vers son auteur (par exemple : Justine répond à une question de Claude, le ticket passe pour Claude). Le changement apparaît dans la discussion et dans la notification.',
+  ] },
   { v: '3.52', d: '2026-12-17', items: ['Tickets : question Q25 (nombre de pré-taxes par an, archivage des Projets de taxe) et 7 tickets pour héberger Not’axe sur un serveur : synchronisation avec le serveur, comptes par étude, sauvegardes, espace utilisé, passage de l’étude TEST, commande du serveur, RGPD et conditions d’utilisation.'] },
   { v: '3.51', d: '2026-12-17', items: [
     'Google Drive : un dossier par étude. Le dossier Not’axe contient maintenant « Études » (un sous-dossier par étude : TEST pour l’instant, avec ses actes, formalités, tâches, pré-taxes et tickets) et « Commun » (textes de référence partagés : dispositions générales, règlements, code de déontologie, circulaires, ainsi que la liste des études et leurs paramètres).',

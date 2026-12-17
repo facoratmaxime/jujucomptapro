@@ -7,6 +7,21 @@ const TK_STATUTS = [['nouveau', 'Nouveau'], ['preciser', 'À préciser'], ['enco
 const TK_NATURES = [['fonction', 'Nouvelle fonctionnalité'], ['amelioration', 'Amélioration'], ['bug', 'Bug / erreur'], ['question', 'Question']];
 const TK_AUTEURS = ['Justine', 'Maxime', 'Claude'];
 const tkMe = () => localStorage.getItem('jcp.auteur') || '';
+// who has to act on the ticket next ("destinataire"): stored as t.pour; older tickets get a sensible default
+function tkPourDef(t) {
+  const base = /^maxime-/.test(t.id || '') ? 'Maxime' : t.nature === 'question' && (t.auteur || 'Claude') === 'Claude' ? 'Justine' : 'Claude';
+  // already answered by that person: the ticket is back with whoever asked
+  const last = (t.echanges || []).filter((m) => m.a && !tkSysRe.test(m.t || '') && String(m.t || '').trim()).pop()?.a;
+  return last && last === base && t.auteur && t.auteur !== last ? t.auteur : base;
+}
+const tkPour = (t) => t.pour || tkPourDef(t);
+const tkSysRe = /^(Statut|Pour) :/; // status and recipient changes: small lines in the discussion, not answers
+// after a reply from the person the ticket was for, it goes back to whoever asked
+function tkHandOff(t, who) {
+  const p = tkPour(t);
+  if (p !== who || !t.auteur || t.auteur === who) return false;
+  t.pour = t.auteur; (t.echanges ||= []).push({ d: Date.now() + 2, a: who, t: `Pour : ${p} → ${t.auteur}` }); return true;
+}
 const TK_ZONES = ['Acte', 'Formalité', 'Textes de référence', 'Documents', 'Accueil', 'Recherche', 'Glossaire', 'Contrôle de taxe', 'Fiche de paie (RH)',
   'À faire et agenda', 'Synchronisation Google Drive', 'Légifrance', 'Général'];
 const tkLabel = (list, k) => (list.find((x) => x[0] === k) || [k, k])[1];
@@ -16,7 +31,10 @@ const tkOpen = (t) => t.statut !== 'termine' && t.statut !== 'abandonne';
    the first time the list is opened; answers and status then live in tickets.json like any ticket. */
 // tickets imported with a date only (shown at 01:00, midnight UTC) get the real time once it is known
 function tkFixDate(e, x, add, key) {
-  const t = e?.v ?? null, at = Date.parse(x.cree);
+  const t0 = e?.v ?? null;
+  // recipient given in data/questions.json for a ticket imported before the field existed (set once, then the ticket's own)
+  if (t0 && !t0.pour && x.pour && !(t0.echanges || []).length) add[key] = { ...t0, pour: x.pour };
+  const t = add[key] || t0, at = Date.parse(x.cree);
   if (!t || !/T/.test(x.cree || '') || !at || t.cree === at || t.cree % 86400000) return;
   add[key] = { ...t, cree: at, ...(t.maj === t.cree ? { maj: at } : {}) };
 }
@@ -31,7 +49,7 @@ async function tkImportQuestions() {
     const key = 't:claude-' + x.id;
     if (key in data) { tkFixDate(data[key], x, add, key); continue; } // already imported (or deleted on purpose)
     add[key] = { id: 'claude-' + x.id, qnum: x.id.replace(/^q/i, ''), titre: x.titre, description: x.description, zone: x.zone || 'Général', nature: 'question',
-      statut: 'nouveau', auteur: x.auteur || 'Claude', cree: Date.parse(x.cree) || Date.now(), maj: Date.parse(x.cree) || Date.now(), echanges: [] };
+      statut: 'nouveau', auteur: x.auteur || 'Claude', pour: x.pour || 'Justine', cree: Date.parse(x.cree) || Date.now(), maj: Date.parse(x.cree) || Date.now(), echanges: [] };
   }
   // other tickets written on behalf of someone (data/questions.json › tickets): their own id, numbered after the existing ones
   let n = Math.max(0, ...Object.values(data).map((e) => +(e?.v ?? e)?.num || 0));
@@ -39,12 +57,12 @@ async function tkImportQuestions() {
     const key = 't:' + x.id;
     if (key in data) { tkFixDate(data[key], x, add, key); continue; }
     add[key] = { id: x.id, num: ++n, titre: x.titre, description: x.description, zone: x.zone || 'Général', nature: x.nature || 'fonction',
-      statut: 'nouveau', auteur: x.auteur || 'Claude', cree: Date.parse(x.cree) || Date.now(), maj: Date.now(), echanges: [] };
+      statut: 'nouveau', auteur: x.auteur || 'Claude', ...(x.pour ? { pour: x.pour } : {}), cree: Date.parse(x.cree) || Date.now(), maj: Date.now(), echanges: [] };
   }
   if (Object.keys(add).length) await Shared.setMany('tickets', add);
   return Object.keys(add).length;
 }
-const tkMsgs = (t) => (t.echanges || []).filter((m) => !/^Statut :/.test(m.t || '') && String(m.t || '').trim());
+const tkMsgs = (t) => (t.echanges || []).filter((m) => !tkSysRe.test(m.t || '') && String(m.t || '').trim());
 // shown number: Claude's questions Q1, Q2…; the other tickets are numbered by creation date, so every device shows the
 // same numbers once synced (a number stored on one device could repeat one given on another before the sync)
 const tkNum = (t) => (t.qnum ? 'Q' + t.qnum : t.rang || t.num);
@@ -72,7 +90,7 @@ const Tickets = {
           : ref === t.id || (ref.length >= 8 && t.id.startsWith(ref)) || (t.qnum && ref === 'Q' + t.qnum);
         if (!hit || (t.resolu || {})[e.v]) continue;
         t.resolu = { ...(t.resolu || {}), [e.v]: true }; ch = true;
-        if (r.ouvert) { (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: note }); said.push([t, note]); if (t.statut === 'nouveau') t.statut = 'encours'; t.maj = Date.now(); continue; }
+        if (r.ouvert) { (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: note }); tkHandOff(t, 'Claude'); said.push([t, note]); if (t.statut === 'nouveau') t.statut = 'encours'; t.maj = Date.now(); continue; }
         if (['termine', 'abandonne'].includes(t.statut)) continue;
         (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: `Résolu dans la version ${e.v}.${note ? ' ' + note : ''}` },
           { d: Date.now() + 1, a: 'Claude', t: `Statut : ${tkLabel(TK_STATUTS, t.statut)} → Terminé` });
@@ -142,7 +160,7 @@ async function tkNotify(t, what, who) {
     const c = await tkNtfyCfg();
     if (!c.on || !c.topic || who === 'Justine') return;
     const click = location.origin + location.pathname + '#ticket/' + encodeURIComponent(t.id);
-    await tkNtfyPost(c, `Not’axe · #${tkNum(t)} ${t.titre}`.slice(0, 120), String(what).slice(0, 400), [who === 'Claude' ? 'robot' : 'ticket'], click);
+    await tkNtfyPost(c, `Not’axe · pour ${tkPour(t)} · #${tkNum(t)} ${t.titre}`.slice(0, 120), String(what).slice(0, 400), [who === 'Claude' ? 'robot' : 'ticket'], click);
   } catch { /* offline or blocked: the change is still in the ticket */ }
 }
 
@@ -151,12 +169,14 @@ async function viewTickets() {
   const added = await tkImportQuestions().catch(() => 0);
   if (added) toast(`${added} nouvelle(s) question(s) de Claude dans les tickets`, 4000);
   const all = await Tickets.list();
-  const f = viewTickets.f || { st: 'ouverts', z: '', q: '', n: '', a: '' };
+  const f = viewTickets.f || { st: 'ouverts', z: '', q: '', n: '', a: '', p: '' };
   const shown = all.filter((t) => (f.st === 'ouverts' ? tkOpen(t) : f.st === 'tous' ? true : t.statut === f.st)
-    && (!f.z || t.zone === f.z) && (!f.n || t.nature === f.n) && (!f.a || t.auteur === f.a) && (!f.q || (t.titre + ' ' + t.description).toLowerCase().includes(f.q.toLowerCase())));
+    && (!f.z || t.zone === f.z) && (!f.n || t.nature === f.n) && (!f.a || t.auteur === f.a) && (!f.p || tkPour(t) === f.p) && (!f.q || (t.titre + ' ' + t.description).toLowerCase().includes(f.q.toLowerCase())));
   const cnt = (k) => all.filter((t) => t.statut === k).length;
   $('#main').innerHTML = `<div class="hhead"><h2>🎫 Tickets <span class="muted">(${all.filter(tkOpen).length} ouvert(s))</span></h2><span class="row"><button class="sec" id="tkCopy" title="Télécharge un ZIP avec les réponses et les fichiers joints (et copie le texte), à joindre à la conversation avec Claude">📋 Réponses pour Claude</button><button class="sec" id="tkBell" title="Notifications des changements de tickets (application ntfy)">🔔</button><button id="tkNew">＋ Nouveau ticket</button></span></div>
     <div id="tkNtfy"></div>
+    <div class="tkpour">${TK_AUTEURS.map((a) => { const n = all.filter((t) => tkOpen(t) && tkPour(t) === a).length;
+      return `<button class="chip ${f.p === a ? 'princ' : ''}" data-po="${a}" title="Tickets ouverts qui attendent ${a}">À traiter par ${a} <b>${n}</b></button>`; }).join('')}</div>
     <p class="muted">Idées, améliorations et erreurs à corriger dans Not’axe. Chaque ticket précise la partie concernée, une description, des fichiers (captures d’écran, PDF d’exemple…) et son statut.</p>
     <div class="card"><div class="tkfil">
       ${[['ouverts', `Ouverts (${all.filter(tkOpen).length})`], ...TK_STATUTS.map(([k, l]) => [k, `${l} (${cnt(k)})`]), ['tous', `Tous (${all.length})`]]
@@ -164,9 +184,10 @@ async function viewTickets() {
       <div class="row"><select id="tkZ"><option value="">Toutes les parties</option>${TK_ZONES.map((z) => `<option ${f.z === z ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select>
         <select id="tkNa"><option value="">Toutes natures</option>${TK_NATURES.map(([k, l]) => `<option value="${k}" ${f.n === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <select id="tkAu"><option value="">Tous les auteurs</option>${TK_AUTEURS.map((a) => `<option ${f.a === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+        <select id="tkPo"><option value="">Tous les destinataires</option>${TK_AUTEURS.map((a) => `<option value="${a}" ${f.p === a ? 'selected' : ''}>Pour ${a}</option>`).join('')}</select>
         <input type="search" id="tkQ" class="grow" placeholder="Rechercher dans les tickets…" value="${esc(f.q)}"></div>
       <div class="list">${shown.map((t) => `<button class="item tkrow" data-t="${esc(t.id)}"><span class="t"><b>#${tkNum(t)}</b> ${esc(t.titre)}
-          <br><span class="tkmeta">${tkWho(t.auteur)} ${tkZone(t.zone)} <span class="muted sm">${esc(tkLabel(TK_NATURES, t.nature))}${t.nfiles ? ` · 📎 ${t.nfiles}` : ''}${(t.echanges || []).length ? ` · 💬 ${t.echanges.length}` : ''}</span></span></span>
+          <br><span class="tkmeta">${tkWho(t.auteur)}<span class="tkto">→</span>${tkWho(tkPour(t))} ${tkZone(t.zone)} <span class="muted sm">${esc(tkLabel(TK_NATURES, t.nature))}${t.nfiles ? ` · 📎 ${t.nfiles}` : ''}${(t.echanges || []).length ? ` · 💬 ${t.echanges.length}` : ''}</span></span></span>
           <span class="tkr">${tkBadge(t.statut)}<span class="muted sm">${when(t.maj)}</span></span></button>`).join('')
         || `<p class="muted">${all.length ? 'Aucun ticket avec ces filtres.' : 'Aucun ticket pour l’instant. Crée le premier avec « Nouveau ticket ».'}</p>`}</div></div>`;
   $('#tkNew').onclick = () => viewTicket(null);
@@ -204,7 +225,7 @@ async function viewTickets() {
       .sort((x, y) => (x.qnum ? 0 : 1) - (y.qnum ? 0 : 1) || (+x.qnum || +x.num || 0) - (+y.qnum || +y.num || 0));
     const fn = {}; for (const t of qs) if (t.nfiles) fn[t.id] = (await Tickets.files(t)).map((n) => n.name).join(', ');
     if (!qs.length) { toast('Aucune réponse ni modification dans les tickets pour l’instant.'); return; }
-    const txt = 'Tickets Not’axe (' + new Date().toLocaleString('fr-FR') + ')\n\n' + qs.map((t) => `#${tkNum(t)} ${t.titre}\nID : ${t.id} · Nature : ${tkLabel(TK_NATURES, t.nature)} · Statut : ${tkLabel(TK_STATUTS, t.statut)}${t.auteur ? ' · Auteur : ' + t.auteur : ''}\n`
+    const txt = 'Tickets Not’axe (' + new Date().toLocaleString('fr-FR') + ')\n\n' + qs.map((t) => `#${tkNum(t)} ${t.titre}\nID : ${t.id} · Nature : ${tkLabel(TK_NATURES, t.nature)} · Statut : ${tkLabel(TK_STATUTS, t.statut)}${t.auteur ? ' · Auteur : ' + t.auteur : ''} · Pour : ${tkPour(t)}\n`
       + (t.nature !== 'question' || edited(t) ? `Texte${edited(t) ? ' (modifié)' : ''} : ${(t.description || '').trim() || '—'}\n` : '')
       + (t.nfiles ? `Fichiers joints : ${fn[t.id] || t.nfiles} (dans le ZIP)\n` : '')
       + msgs(t).map((m) => `- ${m.a || '?'} (${new Date(m.d).toLocaleDateString('fr-FR')}) : ${m.t}`).join('\n')).join('\n\n');
@@ -225,6 +246,8 @@ async function viewTickets() {
   $('#tkZ').onchange = (e) => { viewTickets.f = { ...f, z: e.target.value }; viewTickets(); };
   $('#tkNa').onchange = (e) => { viewTickets.f = { ...f, n: e.target.value }; viewTickets(); };
   $('#tkAu').onchange = (e) => { viewTickets.f = { ...f, a: e.target.value }; viewTickets(); };
+  $('#tkPo').onchange = (e) => { viewTickets.f = { ...f, p: e.target.value }; viewTickets(); };
+  $('#main').querySelectorAll('[data-po]').forEach((b) => (b.onclick = () => { viewTickets.f = { ...f, p: f.p === b.dataset.po ? '' : b.dataset.po }; viewTickets(); }));
   $('#tkQ').oninput = (e) => { clearTimeout(viewTickets.tm); viewTickets.tm = setTimeout(() => { viewTickets.f = { ...f, q: e.target.value }; viewTickets().then(() => { const q = $('#tkQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }); }, 250); };
   $('#main').querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => viewTicket(b.dataset.t)));
 }
@@ -237,13 +260,14 @@ function tkForm(t, rows, fold) {
         <div><label for="tkZo">Partie concernée</label><select id="tkZo">${TK_ZONES.map((z) => `<option ${t.zone === z ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select></div>
         <div><label for="tkN">Nature</label><select id="tkN">${TK_NATURES.map(([k, l]) => `<option value="${k}" ${t.nature === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         <div><label for="tkA">Auteur</label><select id="tkA"><option value="">—</option>${TK_AUTEURS.map((a) => `<option ${t.auteur === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+        <div><label for="tkPr">Pour (destinataire)</label><select id="tkPr">${TK_AUTEURS.map((a) => `<option ${tkPour(t) === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
         <div><label for="tkS">Statut</label><select id="tkS">${TK_STATUTS.map(([k, l]) => `<option value="${k}" ${t.statut === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       </div>${fold ? `<details class="tkedit"><summary>✎ Modifier le texte ${t.nature === 'question' ? 'de la question' : 'de la demande'}</summary>${d}</details>` : d}`;
 }
 // one message of the discussion: mine on the right, the others on the left, status changes as a small line
 function tkBubble(m, first, label) {
   const at = new Date(m.d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-  if (!first && /^Statut :/.test(m.t)) return `<div class="tksys">${esc(m.t)}${m.a ? ' · ' + esc(m.a) : ''} · ${at}</div>`;
+  if (!first && tkSysRe.test(m.t)) return `<div class="tksys">${esc(m.t)}${m.a ? ' · ' + esc(m.a) : ''} · ${at}</div>`;
   const a = m.a || '', side = a && a === tkMe() ? 'me' : 'them';
   return `<div class="${first ? 'tkbub tkq' : 'jent tkbub'} ${side} tka-${(a || 'x').toLowerCase()}">
       <div class="tkbh">${a ? `<b>${esc(a)}</b>` : '<b>?</b>'}${label ? ` <span class="tkql">${label}</span>` : ''} <span class="muted sm">${at}</span></div>
@@ -266,7 +290,7 @@ async function viewTicket(id) {
   const files = isNew ? [] : await Tickets.files(t);
   const img = (n) => /\.(png|jpe?g|gif|webp)$/i.test(n.name);
   $('#main').innerHTML = `<div class="ftop"><button class="sec" id="tkBack">← Tickets</button>
-      <div class="fttl"><h2>${isNew ? 'Nouveau ticket' : `#${tkNum(t)} ${esc(t.titre)}`}</h2>${isNew ? '' : `<div class="fmeta">${tkBadge(t.statut)} ${tkWho(t.auteur)} <span class="muted sm">créé ${when(t.cree)} · modifié ${when(t.maj)} · ID <code class="tkid">${esc(t.id)}</code></span></div>`}</div>
+      <div class="fttl"><h2>${isNew ? 'Nouveau ticket' : `#${tkNum(t)} ${esc(t.titre)}`}</h2>${isNew ? '' : `<div class="fmeta">${tkBadge(t.statut)} ${tkWho(t.auteur)}<span class="tkto">→</span>${tkWho(tkPour(t))} <span class="muted sm">créé ${when(t.cree)} · modifié ${when(t.maj)} · ID <code class="tkid">${esc(t.id)}</code></span></div>`}</div>
       <div class="factions">${isNew ? '' : '<button class="sec small" id="tkLnk" title="Copier le lien de ce ticket">🔗 Lien</button><button class="sec small" id="tkDel">🗑 Supprimer</button>'}<button id="tkSave">${isNew ? 'Créer le ticket' : 'Enregistrer'}</button></div></div>
     <div class="fgrid two">${isNew ? `<div class="fcol"><div class="card">${tkForm(t, 10)}</div></div>` : `<div class="fcol"><div class="card tkchat"><h3>${t.nature === 'question' ? 'Question et réponses' : 'Discussion'}</h3>
         <div class="tkthread">${tkBubble({ d: t.cree, a: t.auteur, t: t.description || '(pas de texte)' }, true, t.nature === 'question' ? 'Question' : 'Demande')}
@@ -281,17 +305,19 @@ async function viewTicket(id) {
         <p><label class="btn sec">Ajouter des fichiers<input type="file" id="tkAdd" multiple hidden></label> <span class="muted sm">ou colle une capture d’écran dans le texte ou la réponse. Ta réponse en cours est gardée.</span></p></div>
     </div></div>`;
   const dirty = () => { formDirty = true; $('#tkSave').classList.add('dirty'); };
-  ['#tkT', '#tkD'].forEach((s) => ($(s).oninput = dirty)); ['#tkZo', '#tkN', '#tkS', '#tkA'].forEach((s) => ($(s).onchange = dirty));
-  const read = () => ({ ...t, titre: $('#tkT').value.trim(), zone: $('#tkZo').value, nature: $('#tkN').value, statut: $('#tkS').value, auteur: $('#tkA').value, description: $('#tkD').value });
+  ['#tkT', '#tkD'].forEach((s) => ($(s).oninput = dirty)); ['#tkZo', '#tkN', '#tkS', '#tkA', '#tkPr'].forEach((s) => ($(s).onchange = dirty));
+  const read = () => ({ ...t, titre: $('#tkT').value.trim(), zone: $('#tkZo').value, nature: $('#tkN').value, statut: $('#tkS').value, auteur: $('#tkA').value, pour: $('#tkPr').value, description: $('#tkD').value });
   const save = async (quiet) => {
     const v = read();
     if (!v.titre) { toast('Donne un titre au ticket.'); $('#tkT').focus(); return false; }
     if (isNew && v.auteur) localStorage.setItem('jcp.auteur', v.auteur);
+    if (!isNew && v.pour !== tkPour(t)) (v.echanges ||= []).push({ d: Date.now() - 1, a: tkMe() || undefined, t: `Pour : ${tkPour(t)} → ${v.pour}` });
     if (v.statut !== t.statut && !isNew) (v.echanges ||= []).push({ d: Date.now(), a: tkMe() || undefined, t: `Statut : ${tkLabel(TK_STATUTS, t.statut)} → ${tkLabel(TK_STATUTS, v.statut)}` });
     v.nfiles = (await Tickets.files(v)).length;
-    const was = t.statut;
+    const was = t.statut, wasPour = tkPour(t);
     await Tickets.save(v); formDirty = false; Object.assign(t, v);
     if (isNew) tkNotify(v, `Nouveau ticket${v.auteur ? ' de ' + v.auteur : ''} : ${v.description || ''}`, v.auteur || tkMe());
+    else if (v.pour !== wasPour && v.statut === was) tkNotify(v, `Ticket pour ${v.pour}`, tkMe());
     else if (v.statut !== was) tkNotify(v, `Statut : ${tkLabel(TK_STATUTS, was)} → ${tkLabel(TK_STATUTS, v.statut)}`, tkMe());
     if (!quiet) toast(isNew ? "Ticket créé ✓" : 'Ticket enregistré ✓');
     return true;
@@ -341,7 +367,8 @@ async function viewTicket(id) {
     const who = $('#tkMsgA').value; localStorage.setItem('jcp.auteur', who);
     const cur = (await Tickets.get(t.id)) || t; (cur.echanges ||= []).push({ d: Date.now(), a: who, t: m });
     if (cur.statut === 'nouveau') { cur.statut = 'encours'; cur.echanges.push({ d: Date.now() + 1, a: who, t: 'Statut : Nouveau → En cours' }); } // answered: in progress
-    await Tickets.save({ ...cur, ...(formDirty ? read() : {}) }); formDirty = false;
+    const v = { ...cur, ...(formDirty ? read() : {}) }; tkHandOff(v, who);
+    await Tickets.save(v); formDirty = false;
     tkDraft(t.id, ''); tkNotify(cur, `${who} : ${m}`, who); viewTicket(t.id);
   };
   if ($('#tkMsg')) $('#tkMsg').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#tkMsgOk').click(); };
