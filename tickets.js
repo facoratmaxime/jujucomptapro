@@ -29,11 +29,24 @@ async function tkImportQuestions() {
   if (Object.keys(add).length) await Shared.setMany('tickets', add);
   return Object.keys(add).length;
 }
+const tkMsgs = (t) => (t.echanges || []).filter((m) => !/^Statut :/.test(m.t || '') && String(m.t || '').trim());
 const tkNum = (t) => (t.qnum ? 'Q' + t.qnum : t.num);
 const tkWho = (a) => (a ? `<span class="tkwho tkw-${String(a).toLowerCase()}">${a === 'Claude' ? '🤖 ' : ''}${esc(a)}</span>` : '');
 
 const Tickets = {
-  async list() { return (await Shared.all('tickets', 't:')).map((e) => e.v).sort((a, b) => (b.maj || 0) - (a.maj || 0)); },
+  async list() {
+    const all = (await Shared.all('tickets', 't:')).map((e) => e.v), fix = {};
+    for (const t of all) {
+      let ch = false;
+      // Claude's questions stay questions (an older screen without this nature saved them as "Nouvelle fonctionnalité")
+      if ((t.qnum || /^claude-/.test(t.id || '')) && t.nature !== 'question') { t.nature = 'question'; ch = true; }
+      // as soon as there is an answer (message, or a file on a question), the ticket is in progress
+      if (t.statut === 'nouveau' && (tkMsgs(t).length || (t.nature === 'question' && t.nfiles))) { t.statut = 'encours'; ch = true; }
+      if (ch) fix['t:' + t.id] = t;
+    }
+    if (Object.keys(fix).length) await Shared.setMany('tickets', fix).catch(() => {});
+    return all.sort((a, b) => (b.maj || 0) - (a.maj || 0));
+  },
   async get(id) { return Shared.get('tickets', 't:' + id); },
   async save(t) { t.maj = Date.now(); await Shared.set('tickets', 't:' + t.id, t); },
   async remove(t) {
@@ -78,12 +91,20 @@ async function viewTickets() {
         || `<p class="muted">${all.length ? 'Aucun ticket avec ces filtres.' : 'Aucun ticket pour l’instant. Crée le premier avec « Nouveau ticket ».'}</p>`}</div></div>`;
   $('#tkNew').onclick = () => viewTicket(null);
   $('#tkCopy').onclick = async () => {
-    // questions answered since the last copy (or all answered ones), as plain text
-    const qs = all.filter((t) => t.nature === 'question' && (t.echanges || []).some((m) => m.a !== 'Claude' && !/^Statut :/.test(m.t)));
-    if (!qs.length) { toast('Aucune réponse aux questions pour l’instant.'); return; }
-    const txt = 'Réponses aux questions (Not’axe, ' + new Date().toLocaleString('fr-FR') + ')\n\n' + qs.map((t) => `#${tkNum(t)} ${t.titre}\nStatut : ${tkLabel(TK_STATUTS, t.statut)}\n`
-      + (t.echanges || []).filter((m) => !/^Statut :/.test(m.t)).map((m) => `- ${m.a || '?'} (${new Date(m.d).toLocaleDateString('fr-FR')}) : ${m.t}`).join('\n')).join('\n\n');
-    try { await navigator.clipboard.writeText(txt); toast(`${qs.length} question(s) copiée(s) : colle-les dans la conversation avec Claude ✓`, 5000); }
+    // everything Claude should read: answered or edited questions (whoever is shown as author, answers may sit in
+    // the exchanges or straight in the question text) and the other tickets, with their text and exchanges
+    const orig = {}; ((await kvGet('questions'))?.questions || []).forEach((x) => (orig['claude-' + x.id] = (x.description || '').trim()));
+    const msgs = tkMsgs;
+    const edited = (t) => t.id in orig && (t.description || '').trim() !== orig[t.id];
+    const qs = all.filter((t) => t.nature !== 'question' || msgs(t).length || edited(t) || t.nfiles || t.statut !== 'nouveau')
+      .sort((x, y) => (x.qnum ? 0 : 1) - (y.qnum ? 0 : 1) || (+x.qnum || +x.num || 0) - (+y.qnum || +y.num || 0));
+    const fn = {}; for (const t of qs) if (t.nfiles) fn[t.id] = (await Tickets.files(t)).map((n) => n.name).join(', ');
+    if (!qs.length) { toast('Aucune réponse ni modification dans les tickets pour l’instant.'); return; }
+    const txt = 'Tickets Not’axe (' + new Date().toLocaleString('fr-FR') + ')\n\n' + qs.map((t) => `#${tkNum(t)} ${t.titre}\nNature : ${tkLabel(TK_NATURES, t.nature)} · Statut : ${tkLabel(TK_STATUTS, t.statut)}${t.auteur ? ' · Auteur : ' + t.auteur : ''}\n`
+      + (t.nature !== 'question' || edited(t) ? `Texte${edited(t) ? ' (modifié)' : ''} : ${(t.description || '').trim() || '—'}\n` : '')
+      + (t.nfiles ? `Fichiers joints : ${fn[t.id] || t.nfiles} (à m’envoyer en pièce jointe)\n` : '')
+      + msgs(t).map((m) => `- ${m.a || '?'} (${new Date(m.d).toLocaleDateString('fr-FR')}) : ${m.t}`).join('\n')).join('\n\n');
+    try { await navigator.clipboard.writeText(txt); toast(`${qs.length} ticket(s) copié(s) : colle-les dans la conversation avec Claude ✓`, 5000); }
     catch { const w = printPage('Réponses pour Claude'); if (w) w(`<pre style="white-space:pre-wrap">${esc(txt)}</pre>`); }
   };
   $('#main').querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { viewTickets.f = { ...f, st: b.dataset.st }; viewTickets(); }));
@@ -165,7 +186,7 @@ async function viewTicket(id) {
     if (isNew || formDirty) { if (!(await save(true))) return; }
     const d = await Tickets.dir(t);
     for (const f of list) { try { await FS.copyInto(d, await memCopy(f)); } catch (e) { toast(`${f.name} : ${e.message}`, 5000); } }
-    t.nfiles = (await Tickets.files(t)).length; await Tickets.save(t);
+    t.nfiles = (await Tickets.files(t)).length; if (t.nature === 'question' && t.statut === 'nouveau') t.statut = 'encours'; await Tickets.save(t);
     toast(`${list.length} fichier(s) ajouté(s) ✓`); viewTicket(t.id);
   };
   $('#tkAdd').onchange = (e) => addFiles([...e.target.files]);
@@ -187,7 +208,7 @@ async function viewTicket(id) {
     const m = $('#tkMsg').value.trim(); if (!m) return $('#tkMsg').focus();
     const who = $('#tkMsgA').value; localStorage.setItem('jcp.auteur', who);
     const cur = (await Tickets.get(t.id)) || t; (cur.echanges ||= []).push({ d: Date.now(), a: who, t: m });
-    if (cur.nature === 'question' && who !== 'Claude' && cur.statut === 'nouveau') cur.statut = 'encours'; // answered, for Claude to take into account
+    if (cur.statut === 'nouveau') { cur.statut = 'encours'; cur.echanges.push({ d: Date.now() + 1, a: who, t: 'Statut : Nouveau → En cours' }); } // answered: in progress
     await Tickets.save({ ...cur, ...(formDirty ? read() : {}) }); formDirty = false; viewTicket(t.id);
   };
   if ($('#tkMsg')) $('#tkMsg').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#tkMsgOk').click(); };

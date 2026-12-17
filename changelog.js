@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.20', d: '2026-12-17', items: [
+    'Tickets : dès qu’il y a une réponse (message, ou fichier joint à une question), le ticket passe automatiquement « En cours ». Les tickets déjà répondus sont corrigés à l’ouverture.',
+    'Les questions de Claude enregistrées par erreur en « Nouvelle fonctionnalité » redeviennent des « Question ».',
+    '« 📋 Réponses pour Claude » copie désormais toutes les réponses, quel que soit l’auteur choisi, les textes de question modifiés, les noms des fichiers joints et les autres tickets.',
+  ] },
   { v: '3.19', d: '2026-12-17', items: [
     'Adresses directes : chaque écran a sa propre adresse (ex. …/#fiche/actes/Vente, #ticket/claude-q4, #pretaxe). Copie-la depuis la barre d’adresse ou avec le bouton « 🔗 Lien » (fiche, ticket, pré-taxe) et colle-la pour y revenir directement.',
     'Recharger la page reste sur l’écran en cours au lieu de revenir à l’accueil.',
