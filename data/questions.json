@@ -180,6 +180,15 @@
    "auteur": "Claude",
    "cree": "2026-12-17T13:50:40Z",
    "description": "La pré-taxe sait maintenant calculer un prêt dans l'acte de vente avec hypothèque conventionnelle (TPF 0,715 % + CSI 0,10 % sur le prêt + 20 % d'accessoires) : elle retombe au centime sur ta pré-taxe vente + prêt (27 388,33 €). Pour aller plus loin :\n1. Prêt professionnel / prêt particulier : qu'est-ce qui change dans le calcul (émolument, taxes, TVA…) ?\n2. Sans hypothèque conventionnelle (privilège de prêteur de deniers / hypothèque légale spéciale, caution…) : quelles taxes restent (CSI à 0,05 % ?) ?\n3. Dans quels cas prends-tu 15 % d'accessoires au lieu de 20 % ?\n4. La provision de 400 € sur débours du prêt est-elle toujours la même ?"
+  },
+  {
+   "id": "q22",
+   "titre": "Prêt professionnel : quel tarif applique Notafrais ?",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17T14:19:12Z",
+   "description": "Tu m'as dit que le prêt professionnel n'a pas le même tarif que le prêt particulier. Pour le prêt particulier, la pré-taxe applique le barème du prêt (A. 444-143 : 1,290 % / 0,532 % / 0,355 % / 0,266 %). Pour le prêt professionnel, peux-tu joindre ici une pré-taxe Notafrais (sans nom de client) avec un prêt professionnel ? Je verrai dans ses lignes quel tarif il applique, et elle servira de cas de test."
   }
  ],
  "tickets": [

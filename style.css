@@ -371,3 +371,4 @@ b.late{color:#b42318}
  .only-mobile-block{display:block}
  .nav .ngt::after{content:''}
 }
+.ptarr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-4px 0 12px;padding:8px 14px;border:1px dashed var(--brand);border-radius:8px;font-size:14px;color:var(--brand-ink)}.ptarr b{font-size:18px}

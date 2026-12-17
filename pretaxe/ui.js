@@ -15,8 +15,8 @@ const PT_AIDE = {
   meubles: 'La valeur des meubles vendus avec le bien est retirée de l’assiette des droits de mutation et de la CSI. Elle doit correspondre à des meubles réels, listés et estimés.',
   avant: 'Un avant-contrat authentique est un acte distinct, avec son propre émolument. Un avant-contrat sous seing privé rédigé par l’étude donne lieu à des honoraires libres, soumis à TVA.',
   remise: 'Rare à l’étude. Le notaire peut consentir une remise de 20 % au plus sur la part de l’émolument calculée sur les tranches à partir de 100 000 € (article A. 444-174).',
-  pret: 'Prêt signé dans le même acte que la vente (A. 444-143). Avec une hypothèque conventionnelle, la taxe de publicité foncière (0,715 %) et la CSI (0,10 %) se calculent sur le prêt plus les accessoires (20 % en général, parfois 15 %). La provision sur débours du prêt (400 € dans le modèle de l’étude) est modifiable.',
-  forfaits: 'Par défaut, les formalités et débours du modèle de taxe de l’étude (vente de lots de copropriété). Tu peux choisir à la place les formalités cochées dans une fiche d’acte (Actes › fiche › « 2. Émoluments de formalités ») ou un forfait. Le nombre de pages fixe la quantité de la copie d’archivage numérisé (code 214, 0,19 € par page). Laisse « Débours » vide pour reprendre ceux du modèle (31,14 €).',
+  pret: 'Prêt signé dans le même acte que la vente (A. 444-143). Avec une hypothèque conventionnelle : taxe de publicité foncière (0,715 %) et CSI (0,10 %) sur le prêt plus les accessoires ; sans hypothèque conventionnelle : CSI seule, sur la même base. Le taux des accessoires dépend de l’offre de prêt (20 % par défaut).',
+  forfaits: 'Par défaut, les formalités et débours du modèle de taxe de l’étude (copropriété ou maison selon le type de bien). Tu peux choisir à la place les formalités cochées dans une fiche d’acte ou un forfait. Le nombre de pages fixe la quantité de la copie d’archivage (code 214, 0,19 € par page). « Débours » vide reprend ceux du modèle (31,14 €). La provision sur débours (400 € par défaut) s’ajoute pour ne pas les oublier ; le total est ensuite arrondi à la centaine supérieure pour la provision à demander.',
 };
 
 const ptH = (k) => `<button type="button" class="pth" data-h="${k}" title="Aide">?</button>`;
@@ -87,16 +87,16 @@ async function viewPretaxeActe(acteId, savedId) {
       <fieldset><legend>Prêt dans l’acte ${ptH('pret')}</legend>${ptAide('pret')}
         <div class="ptrow"><div><label>Montant du prêt (€)</label><input type="text" name="pret" inputmode="decimal" value="${esc(v.pret)}" placeholder="vide = pas de prêt"></div>
           <div data-if="pret"><label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></div></div>
-        <div data-if="pret">${ptRadio('garantie', [['hypotheque', 'Hypothèque conventionnelle (TPF 0,715 % + CSI)'], ['sans', 'Sans hypothèque conventionnelle']], v.garantie)}
-          <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesPret" inputmode="numeric" value="${esc(v.pagesPret)}" placeholder="50 (modèle)"></div>
-            <div><label>Provision sur débours du prêt (€)</label><input type="text" name="provisionPret" inputmode="decimal" value="${esc(v.provisionPret)}"></div></div></div></fieldset>
+        <div data-if="pret">${ptRadio('garantie', [['hypotheque', 'Hypothèque conventionnelle (TPF 0,715 % + CSI)'], ['sans', 'Sans hypothèque conventionnelle (CSI seule)']], v.garantie)}
+          <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesPret" inputmode="numeric" value="${esc(v.pagesPret)}" placeholder="50 (modèle)"></div></div></div></fieldset>
       <fieldset><legend>Formalités et débours ${ptH('forfaits')}</legend>${ptAide('forfaits')}
         <label>Émoluments de formalités</label>
         <select name="formSource"><option value="">Modèle de l’étude selon le type de bien (copropriété ou maison)</option>${sources.map((x) => `<option value="${esc(x.nom)}" ${v.formSource === x.nom ? 'selected' : ''}>Formalités cochées dans la fiche « ${esc(x.nom)} » (${x.liste.length})</option>`).join('')}<option value="__forfait" ${v.formSource === '__forfait' ? 'selected' : ''}>Forfait (montant ci-dessous)</option></select>
         ${sources.length ? '' : '<p class="muted sm">Coche les formalités d’un acte dans Actes › fiche de l’acte › « 2. Émoluments de formalités » pour les reprendre ici.</p>'}
         <div class="ptrow"><div><label>Nombre de pages de l’acte</label><input type="text" name="pages" inputmode="numeric" value="${esc(v.pages)}" placeholder="300 (modèle) — copie d’archivage (214)"></div>
           <div data-if="forfait"><label>Forfait de formalités HT (€)</label><input type="text" name="formalites" inputmode="decimal" value="${esc(v.formalites)}"></div>
-          <div><label>Débours (€)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}" placeholder="31,14 (modèle de l’étude)"></div></div></fieldset>
+          <div><label>Débours (€)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}" placeholder="31,14 (modèle de l’étude)"></div>
+          <div><label>Provision sur débours (€)</label><input type="text" name="provision" inputmode="decimal" value="${esc(v.provision ?? v.provisionPret ?? 400)}"></div></div></fieldset>
       <fieldset><legend>Références</legend><input type="text" name="ref" value="${esc(v.ref)}" placeholder="ex. Dossier 2026-148, vente Martin"></fieldset>
     </form>
     <div class="ptres card" id="ptRes"></div></div>`;
@@ -175,7 +175,7 @@ function ptPrintHtml(A, inp, r) {
     ['Bien', { copro: 'lots de copropriété', maison: 'maison individuelle', terrain: 'terrain' }[inp.bien] || '—'], ['Département', d ? esc(d.code + ' · ' + d.nom) + `, ${PT.pct(r.tauxDept)}${inp.primo ? ' (primo-accédant)' : ''}` : '—'],
     ...(PT.num(inp.pret) ? [['Prêt', E(PT.num(inp.pret)) + (inp.garantie === 'hypotheque' ? `, hypothèque conventionnelle (accessoires ${PT.num(inp.accessoires)} %)` : '')]] : [])];
   const rec = [['Émoluments d’acte', emA], ['Émoluments de formalités', emF], ...(ecr ? [['Écrêtement', ecr]] : []), ...(hon ? [['Honoraires', hon]] : []),
-    ['Total HT', ht, 'b'], ['TVA 20 %', tva], ['Trésor public', tr], ['Débours', db], ['Total à prévoir', r.total, 'tot']];
+    ['Total HT', ht, 'b'], ['TVA 20 %', tva], ['Trésor public', tr], ['Débours', db], ['Total des frais', r.total, 'b'], ['Provision à demander (arrondie)', r.arrondi, 'tot']];
   return `<style>
     .pt-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0ABAB5;padding-bottom:6px;margin-bottom:10px}
     .pt-h h1{margin:0;font-size:22px}.pt-meta{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;margin:8px 0 14px}
@@ -204,6 +204,7 @@ function ptResultHtml(A, inp, r, print = false) {
   return `<h3>Pré-taxe ${print ? '' : '<span class="muted sm">mise à jour en direct</span>'}</h3>
     <div class="ptdata muted sm">${data.map((x) => `<div>${x}</div>`).join('')}</div>
     <div class="pttotal"><span>Total des frais</span><b>${PT.eur(r.total)}</b></div>
+    <div class="ptarr"><span>Provision à demander (arrondie à la centaine supérieure)</span><b>${PT.eur(r.arrondi)}</b></div>
     <div class="ptlines">${r.lines.map((l) => `<div class="ptl ${l.montant < 0 ? 'neg' : ''} ${print ? 'open' : ''}" data-k="${l.k}"><div class="ptlh"><span>${esc(l.lib)}${l.provisoire ? ' <span class="ptprov">provisoire</span>' : ''}${l.art && !print ? ` <a href="${ptLexUrl(l.art)}" target="_blank" rel="noopener" class="lf" onclick="event.stopPropagation()">${l.art.replace(/^A(\d{3})/, 'A. $1')} ↗</a>` : ''}</span><b>${PT.eur(l.montant)}</b></div>
       ${(l.detail || []).length ? `<div class="ptld">${l.detail.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}</div>`).join('')}</div>
     <h4>Répartition</h4><table class="stats"><tr><td>Notaire (émoluments et honoraires HT)</td><td class="r">${PT.eur(R.notaire)}</td><td class="r muted">${share(R.notaire)}</td></tr>

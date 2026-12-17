@@ -3,7 +3,7 @@ const PT = require('../pretaxe/engine.js');
 const { ptDept } = require('../pretaxe/departements.js');
 let fails = 0;
 const eq = (name, got, want) => { const ok = Math.abs(got - want) < 0.005; if (!ok) fails++; console.log((ok ? 'OK   ' : 'FAIL ') + name + ` : ${got} (attendu ${want})`); };
-const F = { formSource: '__forfait', formalites: 1400, debours: 300 }; // lump sums of the Notafrais example
+const F = { formSource: '__forfait', formalites: 1400, debours: 300, provision: 0 }; // lump sums of the Notafrais example
 const line = (r, k) => (r.lines.find((l) => l.k === k) || {}).montant || 0;
 
 // 1. Notafrais example: flat in co-ownership, 300 000 €, department at 4.50 %, total 23 053 €
@@ -42,7 +42,7 @@ eq('TVA avec formalités de la fiche', line(r, 'tva'), r2((2794.25 + 420.99) * 0
 function r2(x) { return Math.round(x * 100) / 100; }
 
 // Justine's model (pré-taxe n° 59011, vente de lots de copropriété): price set so that the sale fee is 19,73 €
-r = PT.venteAncien({ prix: 509.8, dept: '75' }, { dept: ptDept });
+r = PT.venteAncien({ prix: 509.8, dept: '75', provision: 0 }, { dept: ptDept });
 eq('Modèle étude — émoluments d’acte', line(r, 'emol'), 19.73);
 eq('Modèle étude — émoluments de formalités', line(r, 'formalites'), 1249.52);
 eq('Modèle étude — écrêtement', line(r, 'ecretement'), -1179.25);
@@ -55,7 +55,7 @@ r = PT.venteAncien({ prix: 300000, dept: '75', pages: 40 }, { dept: ptDept });
 eq('Pages — formalités (40 pages)', line(r, 'formalites'), r2(1249.52 - 260 * 0.19));
 
 // Office pre-taxes of 17/12/2026 (Notafrais, Paris), with their own list of formalities; duties rounded to the euro
-const L = (total) => ({ formSource: 'pré-taxe de l’étude', formalitesListe: [{ code: '', libelle: 'Formalités de la pré-taxe', qte: 1, pu: total }] });
+const L = (total) => ({ provision: 0, formSource: 'pré-taxe de l’étude', formalitesListe: [{ code: '', libelle: 'Formalités de la pré-taxe', qte: 1, pu: total }] });
 r = PT.venteAncien({ ...L(1249.52), prix: 300000, dept: '75' }, { dept: ptDept });
 eq('Étude 300 000 € — émoluments', line(r, 'emol'), 2794.25);
 eq('Étude 300 000 € — TVA', line(r, 'tva'), 808.75);
@@ -75,7 +75,7 @@ eq('Étude écrêtement 3 000 € — droits', line(r, 'droits'), 190);
 eq('Étude écrêtement 3 000 € — total', r.total, 596.14);
 
 // Office model for a house (bien individuel), same fictitious price as the co-ownership model
-r = PT.venteAncien({ prix: 509.8, dept: '75', bien: 'maison' }, { dept: ptDept });
+r = PT.venteAncien({ prix: 509.8, dept: '75', bien: 'maison', provision: 0 }, { dept: ptDept });
 eq('Maison — émoluments de formalités', line(r, 'formalites'), 1136.33);
 eq('Maison — écrêtement', line(r, 'ecretement'), -1066.06);
 eq('Maison — total hors droits', r2(r.total - line(r, 'droits')), 154.14);
@@ -86,8 +86,19 @@ eq('Vente + prêt — formalités du prêt', line(r, 'formPret'), 79.13);
 eq('Vente + prêt — TVA', line(r, 'tva'), 957.53);
 eq('Vente + prêt — TPF du prêt', line(r, 'tpfPret'), 1716);
 eq('Vente + prêt — CSI du prêt', line(r, 'csiPret'), 240);
-eq('Vente + prêt — débours', r2(line(r, 'debours') + line(r, 'provPret')), 431.14);
+eq('Vente + prêt — débours', r2(line(r, 'debours') + line(r, 'provision')), 431.14);
 eq('Vente + prêt — total', r.total, 27388.33);
+
+// Q21: loan without a conventional mortgage = CSI only on loan + accessories; default provision 400 €; total rounded up
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, garantie: 'sans' }, { dept: ptDept });
+eq('Prêt sans hypothèque — pas de TPF', line(r, 'tpfPret'), 0);
+eq('Prêt sans hypothèque — CSI sur 240 000 €', line(r, 'csiPret'), 240);
+eq('Prêt sans hypothèque — total', r.total, r2(27388.33 - 1716));
+eq('Arrondi à la centaine supérieure', r.arrondi, 25700);
+r = PT.venteAncien({ prix: 300000, dept: '75' }, { dept: ptDept });
+eq('Provision de 400 € par défaut (vente seule)', line(r, 'provision'), 400);
+eq('Vente seule avec provision — total', r.total, r2(24139.66 + 400));
+eq('Vente seule — arrondi', r.arrondi, 24600);
 
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);

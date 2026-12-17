@@ -90,10 +90,11 @@ const PT = (() => {
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
     dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: 4.5, tarif: '2021', acquereur: 'aucun', bien: 'copro',
-    revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provisionPret: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
+    revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   function venteAncien(input, ctx = {}) {
     const v = { ...VENTE_DEFAUTS, ...input };
+    if (input && input.provision === undefined && input.provisionPret !== undefined) v.provision = input.provisionPret; // saved before 3.41
     const prix = num(v.prix), meubles = Math.min(num(v.meubles), prix), immeuble = prix - meubles;
     const warn = [], lines = [];
     if (!prix) return { ok: false, warn: ['Saisis le prix de vente.'], lines: [] };
@@ -153,7 +154,12 @@ const PT = (() => {
         pretEtat = [{ k: 'tpfPret', cat: 'etat', lib: 'Taxe de publicité foncière du prêt (0,715 %)', montant: tpf,
           detail: [`Hypothèque conventionnelle : ${eur(pret)} + ${pct(acc)} d’accessoires = ${eur(base)}`, `${eur(base)} × 0,715 % = ${eur(tpf)} (arrondi à l’euro)`] },
         { k: 'csiPret', cat: 'etat', lib: 'Contribution de sécurité immobilière du prêt', montant: csiP, detail: [`0,10 % × ${eur(base)}`] }];
-      } else warn.push('Prêt sans hypothèque conventionnelle : ni taxe de publicité foncière ni CSI pour le prêt (à confirmer selon la garantie).');
+      } else {
+        // without a conventional mortgage: only the CSI, still on the loan plus accessories (Justine, Q21)
+        const csiP = r2(base * 0.001);
+        pretEtat = [{ k: 'csiPret', cat: 'etat', lib: 'Contribution de sécurité immobilière du prêt', montant: csiP,
+          detail: [`Sans hypothèque conventionnelle : pas de taxe de publicité foncière`, `0,10 % × (${eur(pret)} + ${pct(acc)} d’accessoires = ${eur(base)})`] }];
+      }
     }
     // 4. private pre-contract drafted by the office: fees excl. VAT
     const hon = v.avant === 'ssp' ? r2(num(v.honoraires)) : 0;
@@ -198,14 +204,17 @@ const PT = (() => {
     lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: deb,
       items: debModele ? DEBOURS_MODELE.map(([l, m]) => ({ code: '', libelle: l, qte: 1, pu: m, montant: m })) : null,
       detail: debModele ? ['Modèle de l’étude :', ...DEBOURS_MODELE.map(([l, m]) => `${l} : ${eur(m)}`)] : ['Montant saisi à la main.'] });
-    const prov = pret > 0 ? r2(num(v.provisionPret)) : 0;
-    if (prov) lines.push({ k: 'provPret', cat: 'debours', lib: 'Provision sur débours du prêt', montant: prov, detail: ['Prévisionnel de l’étude pour le prêt, modifiable.'] });
+    // provision on disbursements, for every deed so they are not forgotten (400 € by default, Justine, Q21)
+    const prov = r2(num(v.provision));
+    if (prov) lines.push({ k: 'provision', cat: 'debours', lib: 'Provision sur débours', montant: prov, detail: ['Prévisionnel de l’étude, modifiable (400 € par défaut).'] });
     if (v.contratEnMains) warn.push('Vente « contrat en mains » : mêmes frais, payés par le vendeur (le décompte vendeur / acquéreur viendra plus tard).');
     if (meubles && meubles > prix * 0.15) warn.push('Les meubles dépassent 15 % du prix : vérifie que leur valeur est justifiée.');
 
     const part = (c) => r2(lines.filter((l) => l.cat === c).reduce((s, l) => s + l.montant, 0));
     const notaire = part('notaire'), etat = part('etat'), debours = part('debours'), total = r2(notaire + etat + debours);
-    return { ok: true, lines, total, repartition: { notaire, etat, debours }, warn, tauxDept, dept: dep };
+    // the amount asked of the client: the total rounded up to the next hundred euros (Justine, Q21)
+    const arrondi = Math.ceil(total / 100 - 1e-9) * 100;
+    return { ok: true, lines, total, arrondi, repartition: { notaire, etat, debours }, warn, tauxDept, dept: dep };
   }
 
   const ACTES = { 'vente-ancien': { titre: 'Vente dans l’ancien', compute: venteAncien, defauts: VENTE_DEFAUTS } };

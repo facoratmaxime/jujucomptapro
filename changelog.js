@@ -1,5 +1,13 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.41', d: '2026-12-17', resout: [
+    { t: 'Q21', m: 'Pris en compte : 1) prêt professionnel : suite en Q22 (il me faut une pré-taxe pour voir son tarif) ; 2) sans hypothèque conventionnelle, la pré-taxe ne met plus que la CSI à 0,10 % sur le prêt + accessoires ; 3) la case « Accessoires (%) » est à 20 % par défaut et modifiable selon l’offre de prêt ; 4) une case « Provision sur débours » (400 € par défaut) s’applique à toutes les pré-taxes, et le total est arrondi à la centaine d’euros supérieure (« Provision à demander »).' },
+    { t: 'cl-pret-garanties', ouvert: true, m: 'Le prêt sans hypothèque conventionnelle (CSI seule) et le taux d’accessoires modifiable sont faits. Reste le prêt professionnel : en attente d’une pré-taxe (question Q22).' },
+  ], items: [
+    'Pré-taxe : une « Provision sur débours » de 400 € par défaut s’ajoute à toutes les pré-taxes, et la provision à demander est arrondie à la centaine d’euros supérieure (aussi sur le Projet de taxe imprimé).',
+    'Pré-taxe : prêt sans hypothèque conventionnelle = CSI seule (0,10 % du prêt + accessoires).',
+    'Nouvelle question Q22 sur le prêt professionnel.',
+  ] },
   { v: '3.40', d: '2026-12-17', items: ['Menu intégré à la barre du haut : logo, menu, recherche et Drive tiennent sur une seule ligne. Sur un écran moyen (tablette, petit portable), le menu passe dans le bouton ☰.'] },
   { v: '3.39', d: '2026-12-17', items: ['Nouveau thème : couleur bleu Tiffany, menu en haut de l’écran (Accueil, À faire, Pré-taxe, Actes, Formalités, Tickets, puis menus déroulants Textes de référence, Documents, Outils) ; sur téléphone, le menu ☰ reste latéral. Barre du haut blanche, cartes aérées avec ombre douce, titres en Raleway et texte en Roboto (polices intégrées, disponibles hors ligne). La pré-taxe imprimée suit les mêmes couleurs.', 'Tickets : les messages de Claude apparaissent dans l’ordre des versions.'] },
   { v: '3.38', d: '2026-12-17', resout: [
