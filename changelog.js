@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.38', d: '2026-12-17', resout: [
+    { t: 'b4ca71ba-1005-45bd-b558-a7b0ace71582', m: 'La vente dans l’ancien est faite (modèles copropriété et maison, nombre de pages, prêt, Projet de taxe imprimable). La suite, les actes à émolument fixe, se poursuit dans le ticket « Pré-taxe des actes à émolument fixe » et la question Q16.' },
+  ], items: ['Tickets : le ticket « Prétaxe » de Justine est clos, sa suite est suivie dans le ticket des actes à émolument fixe.'] },
   { v: '3.37', d: '2026-12-17', items: ['Tickets : la liste des travaux à venir est maintenant dans les tickets (actes à émolument fixe, prêts, terrain, droits réduits, ancien tarif, écrêtement entre deux notaires, décomptes, échéances légales).'] },
   { v: '3.36', d: '2026-12-17', items: ['Tickets : les numéros (#1, #2…) suivent l’ordre de création et sont les mêmes sur tous les appareils ; deux tickets ne peuvent plus avoir le même numéro. Les fichiers joints restent à leur place.'] },
   { v: '3.35', d: '2026-12-17', resout: [
