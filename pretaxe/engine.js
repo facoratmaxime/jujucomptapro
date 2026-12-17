@@ -36,13 +36,13 @@ const PT = (() => {
 
   /* ---------- catalogue (as in Notafrais; only the acts marked ok can be computed) ---------- */
   const CATALOGUE = [
-    { rub: 'Immobilier', sous: 'Ventes', actes: [['vente-ancien', 'Vente dans l’ancien (bien achevé depuis plus de 5 ans)', true], ['vente-ancien-pret', 'Vente dans l’ancien avec prêt hypothécaire'], ['vente-neuf', 'Vente bien achevé depuis moins de 5 ans'], ['vefa', 'Vente en l’état futur d’achèvement'], ['terrain', 'Terrain à bâtir'], ['viager', 'Vente en viager'], ['echange', 'Échange de biens immobiliers']] },
-    { rub: 'Immobilier', sous: 'Prêts', actes: [['pret', 'Prêt hypothécaire (normal ou pro)'], ['pret-nantissement', 'Prêt avec nantissement']] },
+    { rub: 'Immobilier', sous: 'Ventes', actes: [['vente-ancien', 'Vente dans l’ancien (bien achevé depuis plus de 5 ans), avec ou sans prêt', true], ['vente-neuf', 'Vente bien achevé depuis moins de 5 ans'], ['vefa', 'Vente en l’état futur d’achèvement'], ['terrain', 'Terrain à bâtir'], ['viager', 'Vente en viager'], ['echange', 'Échange de biens immobiliers']] },
+    { rub: 'Immobilier', sous: 'Prêts', actes: [['pret', 'Prêt hypothécaire (particulier ou professionnel)', true], ['pret-nantissement', 'Prêt avec nantissement']] },
     { rub: 'Immobilier', sous: 'Mainlevée', actes: [['mainlevee', 'Mainlevée hypothécaire'], ['mainlevee-greffe', 'Mainlevée au greffe']] },
     { rub: 'Famille', sous: 'Succession', actes: [['attestation', 'Attestation immobilière'], ['declaration-succession', 'Déclaration de succession']] },
     { rub: 'Famille', sous: 'Donation, partage', actes: [['donation-immo', 'Donation immobilière'], ['donation-partage', 'Donation-partage'], ['donation-especes', 'Donation de créances, d’espèces, de parts sociales'], ['partage', 'Partage immobilier ou de biens indivis'], ['divorce', 'Divorce'], ['licitation', 'Licitation']] },
     { rub: 'Droits de mutation', sous: '', actes: [['droits-donation', 'Droits de donation'], ['droits-succession', 'Droits de succession']] },
-    { rub: 'Petits actes', sous: '', actes: [['dee', 'Donation entre époux'], ['procuration', 'Procuration'], ['contrat-mariage', 'Contrat de mariage'], ['testament', 'Testament authentique'], ['pacs', 'PACS']] },
+    { rub: 'Petits actes', sous: '', actes: [['actes-fixes', 'Actes à émolument fixe : donation entre époux, testament, PACS, contrat de mariage…', true], ['procuration', 'Procuration']] },
     { rub: 'Sociétés et baux', sous: '', actes: [['apport-sci', 'Apport à SCI'], ['cession-parts', 'Cession de parts ou actions'], ['bail-rural', 'Bail rural à long terme']] },
     { rub: 'Divers', sous: '', actes: [['decomptes', 'Décomptes acquéreur et vendeur'], ['prorata', 'Prorata de charges et de taxe foncière'], ['usufruit', 'Usufruit fiscal'], ['plus-values', 'Plus-values immobilières'], ['echeancier', 'Échéancier de prêt']] },
   ];
@@ -79,18 +79,30 @@ const PT = (() => {
     ['204', 'Obtention documents — protection des parties', 1, 56.60], ['204', 'Obtention tout document — gel des avoirs', 2, 56.60],
     ['204', 'Obtention tout document — LCB-FT', 2, 56.60],
   ]);
+  const MODELE_TERRAIN = F([
+    ['181-1', 'Vérification casier judiciaire', 1, 37.73], ['214', 'Copie archivage numérisé des actes (pages)', 300, 0.19],
+    ['188', 'Réquisition de publication (publicité foncière)', 1, 18.87], ['194', 'Formalités forfaitaires', 1, 339.58],
+    ['206', 'Imposition des plus-values', 1, 56.60], ['187', 'Purge droit de préemption urbain', 1, 37.73],
+    ['204', 'Obtention documents relatifs à l’urbanisme', 1, 56.60], ['221F', 'État des risques naturels et technologiques (ERNT)', 1, 15.09],
+    ['195', 'Transmission CSN informations mutations immobilières', 1, 15.31], ['219', 'Consultation base de données Géorisques', 1, 11.32],
+    ['219', 'Consultation base de données BODACC', 1, 11.32], ['219', 'Consultation gel des avoirs', 2, 11.32],
+    ['216', 'Purge loi SRU', 1, 15.09], ['204', 'Obtention tout document — LCB-FT', 2, 56.60],
+  ]);
   // loan in the same deed (A. 444-143) and its formalities; the copy for enforcement is counted in pages
   const BAREME_PRET = [[0, 6500, 1.290], [6500, 17000, 0.532], [17000, 60000, 0.355], [60000, Infinity, 0.266]];
+  // mortgage loan financing a professional activity (A. 444-139)
+  const BAREME_PRET_PRO = [[0, 6500, 2.128], [6500, 17000, 0.878], [17000, 60000, 0.585], [60000, Infinity, 0.439]];
   const FORMALITES_PRET = F([
     ['212', 'Copie exécutoire (pages)', 50, 1.13], ['216', 'Notification compagnie d’assurance', 1, 15.09],
     ['191', 'Bordereau d’inscription suite immédiate acte', 1, 7.54],
   ]);
   const DEBOURS_MODELE = [['État sur formalités', 12], ['État hors formalités', 12], ['ADSN – MICEN', 7.14]];
+  const DEBOURS_TERRAIN = [['État sur formalités', 12], ['État hors formalités', 12]];
 
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
     dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: 4.5, tarif: '2021', acquereur: 'aucun', bien: 'copro',
-    revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
+    revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   function venteAncien(input, ctx = {}) {
     const v = { ...VENTE_DEFAUTS, ...input };
@@ -116,17 +128,16 @@ const PT = (() => {
     const pages = num(v.pages) || 0;
     const withPages = (l) => l.map((f) => (pages && String(f.code).trim() === '214' ? { ...f, qte: pages } : f));
     const fromSheet = Array.isArray(v.formalitesListe) && v.formSource && v.formSource !== '__forfait';
-    const modele = v.bien === 'maison' ? MODELE_MAISON : MODELE_COPRO;
+    const modele = v.bien === 'maison' ? MODELE_MAISON : v.bien === 'terrain' ? MODELE_TERRAIN : MODELE_COPRO;
     const liste = fromSheet ? withPages(v.formalitesListe) : v.formSource === '__forfait' ? null : withPages(modele);
     let form;
     if (liste) {
       form = r2(liste.reduce((a, f) => a + (num(f.qte) || 0) * (num(f.pu) || 0), 0));
       lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form,
         items: liste.map((f) => ({ code: f.code, libelle: f.libelle, qte: num(f.qte) || 0, pu: num(f.pu), montant: r2((num(f.qte) || 0) * num(f.pu)) })),
-        detail: [fromSheet ? `D’après la fiche d’acte « ${v.formSource} » :` : `Modèle de l’étude — vente ${v.bien === 'maison' ? 'd’une maison (bien individuel)' : 'de lots de copropriété'} :`,
+        detail: [fromSheet ? `D’après la fiche d’acte « ${v.formSource} » :` : `Modèle de l’étude — vente ${v.bien === 'maison' ? 'd’une maison (bien individuel)' : v.bien === 'terrain' ? 'd’un terrain' : 'de lots de copropriété'} :`,
           ...liste.map((f) => `${f.code ? f.code + ' · ' : ''}${f.libelle} : ${num(f.qte) || 0} × ${num(f.pu) != null ? eur(num(f.pu)) : '? €'}`)] });
       if (liste.some((f) => num(f.pu) == null)) warn.push('Certaines formalités cochées n’ont pas de montant : complète leur base dans la rubrique Formalités.');
-      if (!fromSheet && v.bien === 'terrain') warn.push('Pas encore de modèle de formalités pour un terrain : le modèle copropriété est appliqué, adapte-le (fiche d’acte).');
     } else {
       form = r2(num(v.formalites));
       lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form, provisoire: true,
@@ -139,9 +150,9 @@ const PT = (() => {
     // 3 bis. loan in the same deed: fee, formalities, and (with a mortgage) land registration tax + CSI on loan + accessories
     const pret = num(v.pret); let pretHT = 0, pretEtat = [];
     if (pret > 0) {
-      const ep = tranches(pret, BAREME_PRET);
-      lines.push({ k: 'emolPret', cat: 'notaire', lib: 'Émoluments du prêt', montant: r2(ep.total), base: pret,
-        detail: ep.det.map((d) => `${eur(d.a - d.de)} × ${pct(d.taux)} = ${eur(d.montant)}`), art: 'A444-143' });
+      const pro = v.typePret === 'pro', ep = tranches(pret, pro ? BAREME_PRET_PRO : BAREME_PRET);
+      lines.push({ k: 'emolPret', cat: 'notaire', lib: pro ? 'Émoluments du prêt professionnel' : 'Émoluments du prêt', montant: r2(ep.total), base: pret,
+        detail: ep.det.map((d) => `${eur(d.a - d.de)} × ${pct(d.taux)} = ${eur(d.montant)}`), art: pro ? 'A444-139' : 'A444-143' });
       const pp = num(v.pagesPret) || 0, lp = FORMALITES_PRET.map((f) => (pp && f.code === '212' ? { ...f, qte: pp } : f));
       const fp = r2(lp.reduce((a, f) => a + f.qte * f.pu, 0));
       lines.push({ k: 'formPret', cat: 'notaire', lib: 'Émoluments de formalités du prêt', montant: fp,
@@ -200,10 +211,11 @@ const PT = (() => {
     lines.push(...pretEtat);
     // 8. disbursements: provisional lump sum
     const debModele = v.debours === '' || v.debours == null;
-    const deb = debModele ? r2(DEBOURS_MODELE.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
+    const debListe = v.bien === 'terrain' ? DEBOURS_TERRAIN : DEBOURS_MODELE;
+    const deb = debModele ? r2(debListe.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
     lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: deb,
-      items: debModele ? DEBOURS_MODELE.map(([l, m]) => ({ code: '', libelle: l, qte: 1, pu: m, montant: m })) : null,
-      detail: debModele ? ['Modèle de l’étude :', ...DEBOURS_MODELE.map(([l, m]) => `${l} : ${eur(m)}`)] : ['Montant saisi à la main.'] });
+      items: debModele ? debListe.map(([l, m]) => ({ code: '', libelle: l, qte: 1, pu: m, montant: m })) : null,
+      detail: debModele ? ['Modèle de l’étude :', ...debListe.map(([l, m]) => `${l} : ${eur(m)}`)] : ['Montant saisi à la main.'] });
     // provision on disbursements, for every deed so they are not forgotten (400 € by default, Justine, Q21)
     const prov = r2(num(v.provision));
     if (prov) lines.push({ k: 'provision', cat: 'debours', lib: 'Provision sur débours', montant: prov, detail: ['Prévisionnel de l’étude, modifiable (400 € par défaut).'] });
@@ -217,8 +229,83 @@ const PT = (() => {
     return { ok: true, lines, total, arrondi, repartition: { notaire, etat, debours }, warn, tauxDept, dept: dep };
   }
 
-  const ACTES = { 'vente-ancien': { titre: 'Vente dans l’ancien', compute: venteAncien, defauts: VENTE_DEFAUTS } };
-  return { CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
+
+  /* ---------- mortgage loan on its own (office's pre-tax n° 4990 and Notafrais simulator, December 2026) ---------- */
+  const FORMALITES_PRET_SEUL = F([
+    ['196', 'Actes d’état civil (demande)', 1, 11.24], ['212', 'Copie exécutoire (pages)', 50, 1.13],
+    ['216', 'Notification compagnie d’assurance', 1, 15.09], ['191', 'Bordereau d’inscription suite immédiate acte', 1, 7.54],
+    ['193', 'Demande d’état (par réquisition)', 2, 3.77], ['214', 'Copie archivage numérisé des actes (pages)', 50, 0.19],
+    ['204', 'Obtention tout document — gel des avoirs', 1, 56.60], ['204', 'Obtention tout document — LCB-FT', 1, 56.60],
+    ['219', 'Consultation Infogreffe', 1, 11.32],
+  ]);
+  const PRET_DEFAUTS = { montant: '', typePret: 'particulier', garantie: 'hlpd', montantHC: '', accessoires: 20, pagesCopie: '', pages: '', debours: '', provision: 400, ref: '' };
+  function pretSeul(input) {
+    const v = { ...PRET_DEFAUTS, ...input }, warn = [], lines = [];
+    const m = num(v.montant); if (!m) return { ok: false, warn: ['Saisis le montant du prêt.'], lines: [] };
+    const pro = v.typePret === 'pro', ep = tranches(m, pro ? BAREME_PRET_PRO : BAREME_PRET);
+    lines.push({ k: 'emolPret', cat: 'notaire', lib: pro ? 'Émoluments du prêt professionnel' : 'Émoluments du prêt', montant: r2(ep.total), base: m,
+      detail: ep.det.map((d) => `${eur(d.a - d.de)} × ${pct(d.taux)} = ${eur(d.montant)}`), art: pro ? 'A444-139' : 'A444-143' });
+    const pc = num(v.pagesCopie) || 0, pa = num(v.pages) || 0;
+    const liste = FORMALITES_PRET_SEUL.map((f) => (pc && f.code === '212' ? { ...f, qte: pc } : pa && f.code === '214' ? { ...f, qte: pa } : f));
+    const form = r2(liste.reduce((a, f) => a + f.qte * f.pu, 0));
+    lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form,
+      items: liste.map((f) => ({ ...f, montant: r2(f.qte * f.pu) })), detail: ['Modèle de l’étude — prêt :', ...liste.map((f) => `${f.code} · ${f.libelle} : ${f.qte} × ${eur(f.pu)}`)] });
+    const ht = r2(ep.total) + form, tva = r2(ht * 0.2);
+    lines.push({ k: 'tva', cat: 'etat', lib: 'TVA sur émoluments (20 %)', montant: tva, detail: [`20 % × ${eur(ht)}`] });
+    // registration of a loan deed: fixed duty paid on statement
+    lines.push({ k: 'enreg', cat: 'etat', lib: 'Enregistrement sur état (droit fixe)', montant: 125, detail: ['Droit fixe de 125 € payé sur état.'] });
+    const acc = num(v.accessoires) || 0, k = 1 + acc / 100;
+    const hc = v.garantie === 'hc' ? m : v.garantie === 'mixte' ? Math.min(num(v.montantHC), m) : 0;
+    const inscrit = v.garantie === 'aucune' ? 0 : m;
+    if (inscrit) {
+      // conventional mortgage: land registration tax 0.715 % on its part + accessories, at least 25 €
+      const tpf = Math.max(Math.round(hc * k * 0.00715), 25);
+      lines.push({ k: 'tpf', cat: 'etat', lib: 'Taxe de publicité foncière (0,715 %)', montant: tpf,
+        detail: hc ? [`Hypothèque conventionnelle : ${eur(hc)} + ${pct(acc)} = ${eur(r2(hc * k))}`, `× 0,715 % = ${eur(Math.round(hc * k * 0.00715))} (minimum 25 €, arrondi à l’euro)`]
+          : ['Pas d’hypothèque conventionnelle : perception minimale de 25 €.'] });
+      // security contribution on registrations: 0.05 % of everything registered (privilege/legal mortgage and conventional mortgage) + accessories
+      const csi = r2(inscrit * k * 0.0005);
+      lines.push({ k: 'csi', cat: 'etat', lib: 'Contribution de sécurité immobilière (inscription 0,05 %)', montant: csi, detail: [`0,05 % × (${eur(inscrit)} + ${pct(acc)} = ${eur(r2(inscrit * k))})`] });
+    } else warn.push('Prêt sans inscription (caution…) : ni taxe de publicité foncière ni CSI. Les émoluments de caution viendront plus tard.');
+    const debModele = v.debours === '' || v.debours == null;
+    const deb = debModele ? r2(DEBOURS_MODELE.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
+    lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: deb,
+      items: debModele ? DEBOURS_MODELE.map(([l, mm]) => ({ code: '', libelle: l, qte: 1, pu: mm, montant: mm })) : null,
+      detail: debModele ? ['Modèle de l’étude :', ...DEBOURS_MODELE.map(([l, mm]) => `${l} : ${eur(mm)}`)] : ['Montant saisi à la main.'] });
+    const prov = r2(num(v.provision));
+    if (prov) lines.push({ k: 'provision', cat: 'debours', lib: 'Provision sur débours', montant: prov, detail: ['Prévisionnel de l’étude, modifiable (400 € par défaut).'] });
+    const part = (c) => r2(lines.filter((l) => l.cat === c).reduce((a, l) => a + l.montant, 0));
+    const notaire = part('notaire'), etat = part('etat'), debours = part('debours'), total = r2(notaire + etat + debours);
+    return { ok: true, lines, total, arrondi: Math.ceil(total / 100 - 1e-9) * 100, repartition: { notaire, etat, debours }, warn };
+  }
+
+  /* ---------- acts with a fixed fee: the office's all-in amounts to ask (Justine's list, September 2026) ---------- */
+  const FORFAITS_FIXES = [
+    ['dee', 'Donation entre époux', 399], ['testament', 'Testament authentique', 205.73], ['mandat', 'Mandat de protection future', 328.28],
+    ['carence', 'PV de carence', 261.30], ['pacs', 'PACS', 343.65], ['contrat-mariage', 'Contrat de mariage', 274.86],
+    ['depot-testament', 'Dépôt de testament', 263.22], ['adoption', 'Adoption simple', 288.61], ['loi-applicable', 'Déclaration de loi applicable', 279.38],
+    ['pma', 'PMA : consentement à adoption', 167.04], ['pma-reco', 'PMA : consentement + reconnaissance anticipée de filiation', 329.56],
+    ['divorce', 'Dépôt de convention de divorce', 49.44],
+  ];
+  const FIXE_DEFAUTS = { acte: 'dee', ecFrance: '', ecEtranger: '', autres: '', ref: '' };
+  function acteFixe(input) {
+    const v = { ...FIXE_DEFAUTS, ...input }, f = FORFAITS_FIXES.find((x) => x[0] === v.acte) || FORFAITS_FIXES[0], lines = [];
+    lines.push({ k: 'forfait', cat: 'notaire', lib: f[1], montant: f[2], detail: ['Forfait de l’étude : émoluments, TVA, formalités et débours habituels compris.'] });
+    const nf = num(v.ecFrance) || 0, ne = num(v.ecEtranger) || 0;
+    if (nf) lines.push({ k: 'ecFrance', cat: 'debours', lib: 'Demandes d’état civil en France', montant: r2(nf * 3.84), detail: [`${nf} × 3,84 €`] });
+    if (ne) lines.push({ k: 'ecEtranger', cat: 'debours', lib: 'Demandes d’état civil à l’étranger', montant: r2(ne * 0.66), detail: [`${ne} × 0,66 €`] });
+    const au = r2(num(v.autres)); if (au) lines.push({ k: 'autres', cat: 'debours', lib: 'Autres frais', montant: au, detail: ['Saisis à la main.'] });
+    const part = (c) => r2(lines.filter((l) => l.cat === c).reduce((a, l) => a + l.montant, 0));
+    const notaire = part('notaire'), debours = part('debours'), total = r2(notaire + debours);
+    return { ok: true, lines, total, arrondi: total, repartition: { notaire, etat: 0, debours }, warn: [] };
+  }
+
+  const ACTES = {
+    'vente-ancien': { titre: 'Vente dans l’ancien', compute: venteAncien, defauts: VENTE_DEFAUTS },
+    pret: { titre: 'Prêt hypothécaire', compute: pretSeul, defauts: PRET_DEFAUTS, requis: 'le montant du prêt' },
+    'actes-fixes': { titre: 'Acte à émolument fixe', compute: acteFixe, defauts: FIXE_DEFAUTS, requis: 'l’acte' },
+  };
+  return { CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, BAREME_PRET_PRO, FORFAITS_FIXES, MODELE_TERRAIN, pretSeul, acteFixe, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
 })();
 
 if (typeof module !== 'undefined') module.exports = PT;

@@ -15,6 +15,7 @@ const PT_AIDE = {
   meubles: 'La valeur des meubles vendus avec le bien est retirée de l’assiette des droits de mutation et de la CSI. Elle doit correspondre à des meubles réels, listés et estimés.',
   avant: 'Un avant-contrat authentique est un acte distinct, avec son propre émolument. Un avant-contrat sous seing privé rédigé par l’étude donne lieu à des honoraires libres, soumis à TVA.',
   remise: 'Rare à l’étude. Le notaire peut consentir une remise de 20 % au plus sur la part de l’émolument calculée sur les tranches à partir de 100 000 € (article A. 444-174).',
+  pretSeul: 'Acte de prêt seul. Émolument : barème du prêt (A. 444-143) ou du prêt professionnel (A. 444-139). Droit fixe d’enregistrement de 125 €. Inscription : CSI de 0,05 % sur tout le prêt inscrit + accessoires ; taxe de publicité foncière de 0,715 % sur la part en hypothèque conventionnelle + accessoires (25 € au minimum).',
   pret: 'Prêt signé dans le même acte que la vente (A. 444-143). Avec une hypothèque conventionnelle : taxe de publicité foncière (0,715 %) et CSI (0,10 %) sur le prêt plus les accessoires ; sans hypothèque conventionnelle : CSI seule, sur la même base. Le taux des accessoires dépend de l’offre de prêt (20 % par défaut).',
   forfaits: 'Par défaut, les formalités et débours du modèle de taxe de l’étude (copropriété ou maison selon le type de bien). Tu peux choisir à la place les formalités cochées dans une fiche d’acte ou un forfait. Le nombre de pages fixe la quantité de la copie d’archivage (code 214, 0,19 € par page). « Débours » vide reprend ceux du modèle (31,14 €). La provision sur débours (400 € par défaut) s’ajoute pour ne pas les oublier ; le total est ensuite arrondi à la centaine supérieure pour la provision à demander.',
 };
@@ -60,8 +61,8 @@ async function viewPretaxeActe(acteId, savedId) {
   $('#main').innerHTML = `<div class="ftop"><button class="sec" id="ptBack">← Pré-taxe</button>
       <div class="fttl"><h2><span class="kbadge kb-acte">📜 Acte</span>${esc(A.titre)}</h2><div class="fmeta muted sm">${saved ? `Enregistrée ${when(saved.maj)}` : 'Nouvelle pré-taxe'}</div></div>
       <div class="factions">${saved ? '<button class="sec small" id="ptLnk" title="Copier le lien de cette pré-taxe">🔗 Lien</button>' : ''}<button class="sec small" id="ptPrint">🖨️ PDF</button>${saved ? '<button class="sec small" id="ptDup">Dupliquer</button><button class="sec small" id="ptDel">🗑 Supprimer</button>' : ''}<button id="ptSave">Enregistrer</button></div></div>
-    <p class="ptv0">Version 0, non validée : formalités et débours sont des forfaits provisoires.${conforme === false ? ' <b>Attention : le barème de l’article A. 444-91 sur Légifrance ne correspond plus à celui du calcul.</b>' : conforme ? ' Barème de l’article A. 444-91 conforme à Légifrance.' : ''}</p>
-    <div class="ptgrid"><form class="ptform" id="ptForm" autocomplete="off">
+    ${acteId === 'vente-ancien' ? `<p class="ptv0">Calcul vérifié au centime sur les pré-taxes réelles de l’étude.${conforme === false ? ' <b>Attention : le barème de l’article A. 444-91 sur Légifrance ne correspond plus à celui du calcul.</b>' : conforme ? ' Barème de l’article A. 444-91 conforme à Légifrance.' : ''}</p>` : ''}
+    <div class="ptgrid"><form class="ptform" id="ptForm" autocomplete="off">${acteId === 'pret' ? ptFormPret(v) : acteId === 'actes-fixes' ? ptFormFixe(v) : `
       <fieldset><legend>Département</legend>
         <label>Département du bien ${ptH('dept')}</label>${ptAide('dept')}
         <select name="dept">${PT_DEPTS.map((d) => `<option value="${d.code}" ${v.dept === d.code ? 'selected' : ''}>${d.code} · ${esc(d.nom)} (${PT.pct(d.taux)})</option>`).join('')}</select>
@@ -71,8 +72,6 @@ async function viewPretaxeActe(acteId, savedId) {
         <div class="ptsub" data-if="primo"><label>Quote-part du prix pour le primo-accédant (%)</label><input type="text" name="quotePrimo" inputmode="decimal" value="${esc(v.quotePrimo)}">
           <label>Taux voté pour les primo-accédants (%)</label><input type="text" name="tauxPrimo" inputmode="decimal" value="${esc(v.tauxPrimo)}"></div>
       </fieldset>
-      <fieldset><legend>Tarif</legend><label>Tarif à appliquer ${ptH('tarif')}</label>${ptAide('tarif')}
-        ${ptRadio('tarif', [['2021', 'Tarif en vigueur (arrêté du 28/02/2020, taux depuis le 01/01/2021)'], ['2016', 'Ancien tarif (arrêté du 26/02/2016) · bientôt', true]], v.tarif)}</fieldset>
       <fieldset><legend>Données</legend>
         <label>Acquéreur ${ptH('acquereur')}</label>${ptAide('acquereur')}${ptRadio('acquereur', [['aucun', 'Aucune particularité'], ['safer', 'SAFER (ou substitution par la SAFER)'], ['public', 'État, département, commune…'], ['preneur', 'Preneur en place (immeuble rural)']], v.acquereur)}
         <label>Type de bien ${ptH('bien')}</label>${ptAide('bien')}${ptRadio('bien', [['copro', 'Appartement, cave, garage… en copropriété'], ['maison', 'Maison individuelle'], ['terrain', 'Terrain (autre que terrain à bâtir)']], v.bien)}
@@ -87,7 +86,7 @@ async function viewPretaxeActe(acteId, savedId) {
       <fieldset><legend>Prêt dans l’acte ${ptH('pret')}</legend>${ptAide('pret')}
         <div class="ptrow"><div><label>Montant du prêt (€)</label><input type="text" name="pret" inputmode="decimal" value="${esc(v.pret)}" placeholder="vide = pas de prêt"></div>
           <div data-if="pret"><label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></div></div>
-        <div data-if="pret">${ptRadio('garantie', [['hypotheque', 'Hypothèque conventionnelle (TPF 0,715 % + CSI)'], ['sans', 'Sans hypothèque conventionnelle (CSI seule)']], v.garantie)}
+        <div data-if="pret">${ptRadio('typePret', [['particulier', 'Prêt particulier (A. 444-143)'], ['pro', 'Prêt professionnel (A. 444-139)']], v.typePret)}${ptRadio('garantie', [['hypotheque', 'Hypothèque conventionnelle (TPF 0,715 % + CSI)'], ['sans', 'Sans hypothèque conventionnelle (CSI seule)']], v.garantie)}
           <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesPret" inputmode="numeric" value="${esc(v.pagesPret)}" placeholder="50 (modèle)"></div></div></div></fieldset>
       <fieldset><legend>Formalités et débours ${ptH('forfaits')}</legend>${ptAide('forfaits')}
         <label>Émoluments de formalités</label>
@@ -96,14 +95,14 @@ async function viewPretaxeActe(acteId, savedId) {
         <div class="ptrow"><div><label>Nombre de pages de l’acte</label><input type="text" name="pages" inputmode="numeric" value="${esc(v.pages)}" placeholder="300 (modèle) — copie d’archivage (214)"></div>
           <div data-if="forfait"><label>Forfait de formalités HT (€)</label><input type="text" name="formalites" inputmode="decimal" value="${esc(v.formalites)}"></div>
           <div><label>Débours (€)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}" placeholder="31,14 (modèle de l’étude)"></div>
-          <div><label>Provision sur débours (€)</label><input type="text" name="provision" inputmode="decimal" value="${esc(v.provision ?? v.provisionPret ?? 400)}"></div></div></fieldset>
+          <div><label>Provision sur débours (€)</label><input type="text" name="provision" inputmode="decimal" value="${esc(v.provision ?? v.provisionPret ?? 400)}"></div></div></fieldset>`}
       <fieldset><legend>Références</legend><input type="text" name="ref" value="${esc(v.ref)}" placeholder="ex. Dossier 2026-148, vente Martin"></fieldset>
     </form>
     <div class="ptres card" id="ptRes"></div></div>`;
   const form = $('#ptForm');
   const read = () => {
     const o = {}; for (const el of form.elements) { if (!el.name) continue; if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else o[el.name] = el.value; }
-    for (const b of ['primo', 'revente5', 'contratEnMains']) o[b] = o[b] === 'true';
+    for (const b of ['primo', 'revente5', 'contratEnMains']) if (b in o) o[b] = o[b] === 'true';
     // the list is copied at the time of the pre-tax, so a saved pre-tax does not change when the sheet does
     const src = sources.find((x) => x.nom === o.formSource);
     o.formalitesListe = src ? src.liste : o.formSource && saved?.inputs?.formSource === o.formSource ? saved.inputs.formalitesListe : null;
@@ -116,10 +115,9 @@ async function viewPretaxeActe(acteId, savedId) {
     const inp = read(), key = JSON.stringify(inp);
     if (key === lastKey) return; // a "change" after the same "input": nothing new (and a redraw would swallow a click)
     lastKey = key;
-    form.querySelector('[data-if="primo"]').hidden = !inp.primo;
-    form.querySelectorAll('[data-if="pret"]').forEach((el) => (el.hidden = !(PT.num(inp.pret) > 0)));
-    form.querySelector('[data-if="ssp"]').hidden = inp.avant !== 'ssp';
-    form.querySelector('[data-if="forfait"]').hidden = inp.formSource !== '__forfait';
+    const show = (sel, on) => form.querySelectorAll(`[data-if="${sel}"]`).forEach((el) => (el.hidden = !on));
+    show('primo', inp.primo); show('pret', PT.num(inp.pret) > 0); show('ssp', inp.avant === 'ssp');
+    show('forfait', inp.formSource === '__forfait'); show('mixte', inp.garantie === 'mixte');
     const r = last = A.compute(inp, { dept: ptDept });
     $('#ptRes').innerHTML = ptResultHtml(A, inp, r);
     // lines opened by the user stay open when the pre-tax is redrawn
@@ -135,7 +133,7 @@ async function viewPretaxeActe(acteId, savedId) {
   if ($('#ptLnk')) $('#ptLnk').onclick = copyLink;
   $('#ptBack').onclick = () => { if (leave()) viewPretaxe(); };
   const save = async (id) => {
-    if (!last?.ok) { toast('Saisis au moins le prix de vente.'); return null; }
+    if (!last?.ok) { toast(`Saisis au moins ${A.requis || 'le prix de vente'}.`); return null; }
     const inp = read(), rec = { id, acte: acteId, inputs: inp, total: last.total, ref: inp.ref, maj: Date.now(), cree: saved?.cree || Date.now() };
     await Shared.set('pretaxes', 'p:' + id, rec); formDirty = false; return rec;
   };
@@ -143,11 +141,36 @@ async function viewPretaxeActe(acteId, savedId) {
   if ($('#ptDup')) $('#ptDup').onclick = async () => { const rec = await save(uid()); if (rec) { toast('Copie créée ✓'); viewPretaxeActe(acteId, rec.id); } };
   if ($('#ptDel')) $('#ptDel').onclick = async () => { if (!confirm('Supprimer cette pré-taxe ?')) return; await Shared.set('pretaxes', 'p:' + saved.id, null); formDirty = false; toast('Pré-taxe supprimée'); viewPretaxe(); };
   $('#ptPrint').onclick = () => {
-    if (!last?.ok) { toast('Saisis au moins le prix de vente.'); return; }
+    if (!last?.ok) { toast(`Saisis au moins ${A.requis || 'le prix de vente'}.`); return; }
     const inp = read(), fill = printPage(`Pré-taxe ${inp.ref || A.titre}`); if (!fill) return;
     fill(ptPrintHtml(A, inp, last));
   };
   draw();
+}
+
+// standalone mortgage loan (office's pre-tax n° 4990, Notafrais simulator)
+function ptFormPret(v) {
+  return `<fieldset><legend>Prêt ${ptH('pretSeul')}</legend>${ptAide('pretSeul')}
+      <label>Montant du prêt (€)</label><input type="text" name="montant" inputmode="decimal" value="${esc(v.montant)}" placeholder="ex. 300 000">
+      ${ptRadio('typePret', [['particulier', 'Prêt particulier (A. 444-143)'], ['pro', 'Prêt destiné à financer une activité professionnelle (A. 444-139)']], v.typePret)}
+      <label>Garantie</label>${ptRadio('garantie', [['hlpd', 'Hypothèque légale du prêteur de deniers (privilège) seule'], ['hc', 'Hypothèque conventionnelle seule'], ['mixte', 'Les deux : hypothèque légale + hypothèque conventionnelle'], ['aucune', 'Sans inscription (caution…)']], v.garantie)}
+      <div class="ptsub" data-if="mixte"><label>Part garantie par l’hypothèque conventionnelle (€)</label><input type="text" name="montantHC" inputmode="decimal" value="${esc(v.montantHC)}"></div>
+      <label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></fieldset>
+    <fieldset><legend>Formalités et débours</legend>
+      <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesCopie" inputmode="numeric" value="${esc(v.pagesCopie)}" placeholder="50 (modèle)"></div>
+        <div><label>Pages de l’acte (copie d’archivage)</label><input type="text" name="pages" inputmode="numeric" value="${esc(v.pages)}" placeholder="50 (modèle)"></div></div>
+      <div class="ptrow"><div><label>Débours (€)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}" placeholder="31,14 (modèle de l’étude)"></div>
+        <div><label>Provision sur débours (€)</label><input type="text" name="provision" inputmode="decimal" value="${esc(v.provision)}"></div></div></fieldset>`;
+}
+// acts with a fixed fee: the office's amounts to ask
+function ptFormFixe(v) {
+  return `<fieldset><legend>Acte</legend>
+      <select name="acte">${PT.FORFAITS_FIXES.map(([id, nom, m]) => `<option value="${id}" ${v.acte === id ? 'selected' : ''}>${esc(nom)} — ${PT.eur(m)}</option>`).join('')}</select>
+      <p class="muted sm">Montants à demander de la liste de l’étude (septembre 2026) : émoluments, TVA, formalités et débours habituels compris.</p></fieldset>
+    <fieldset><legend>Frais en plus</legend>
+      <div class="ptrow"><div><label>Demandes d’état civil en France (3,84 € chacune)</label><input type="text" name="ecFrance" inputmode="numeric" value="${esc(v.ecFrance)}" placeholder="0"></div>
+        <div><label>Demandes d’état civil à l’étranger (0,66 € chacune)</label><input type="text" name="ecEtranger" inputmode="numeric" value="${esc(v.ecEtranger)}" placeholder="0"></div></div>
+      <label>Autres frais éventuels (€)</label><input type="text" name="autres" inputmode="decimal" value="${esc(v.autres)}" placeholder="0"></fieldset>`;
 }
 
 // printed pre-tax, laid out like the office's "Projet de taxe": detailed lines, then a summary (fees, VAT, Treasury, disbursements)
@@ -158,20 +181,23 @@ function ptPrintHtml(A, inp, r) {
   const sub = (t) => `<tr class="sub"><td colspan="4">${t}</td></tr>`;
   const items = (l) => (l.items || []).map((f) => row(`${f.code ? esc(f.code) + ' · ' : ''}${esc(f.libelle)}`, n(f.qte), n(f.pu), n(f.montant), 'it')).join('');
   let body = sub('Émoluments du notaire');
+  const emP = (l) => row(`<b>${esc(l.lib)}</b> (A. ${l.art.slice(1)})`, n(l.base), '', `<b>${n(l.montant)}</b>`), seul = !L('emol').length;
+  if (seul) for (const l of L('emolPret')) body += emP(l); // a loan on its own: its fee first
   for (const l of L('emol')) body += row(`<b>Vente</b> (A. 444-91)`, n(l.base), '', `<b>${n(l.montant)}</b>`);
   for (const l of L('remise')) body += row(esc(l.lib), '', '', n(l.montant));
   for (const l of L('formalites')) body += row('<b>Émoluments de formalités</b>', '', '', `<b>${n(l.montant)}</b>`) + items(l);
   for (const l of L('ecretement')) body += row(esc(l.lib), '', '', n(l.montant));
-  for (const l of L('emolPret')) body += row('<b>Prêt</b> (A. 444-143)', n(l.base), '', `<b>${n(l.montant)}</b>`);
+  if (!seul) for (const l of L('emolPret')) body += emP(l);
+  for (const l of L('forfait')) body += row(`<b>${esc(l.lib)}</b> — forfait de l’étude`, '', '', `<b>${n(l.montant)}</b>`);
   for (const l of L('formPret')) body += row('<b>Formalités du prêt</b>', '', '', `<b>${n(l.montant)}</b>`) + items(l);
   for (const l of L('honoraires')) body += row(esc(l.lib), '', '', n(l.montant));
   const tresor = r.lines.filter((l) => l.cat === 'etat' && l.k !== 'tva');
   body += sub('Trésor public') + tresor.map((l) => row(esc(l.lib), '', '', n(l.montant))).join('');
   const deb = r.lines.filter((l) => l.cat === 'debours');
   body += sub('Débours') + deb.map((l) => (l.items ? l.items.map((f) => row(esc(f.libelle), '', '', n(f.montant))).join('') : row(esc(l.lib), '', '', n(l.montant)))).join('');
-  const emA = sum(['emol', 'remise', 'emolPret']), emF = sum(['formalites', 'formPret']), ecr = sum(['ecretement']), hon = sum(['honoraires']);
+  const emA = sum(['emol', 'remise', 'emolPret', 'forfait']), emF = sum(['formalites', 'formPret']), ecr = sum(['ecretement']), hon = sum(['honoraires']);
   const ht = emA + emF + ecr + hon, tva = sum(['tva']), tr = tresor.reduce((a, l) => a + l.montant, 0), db = deb.reduce((a, l) => a + l.montant, 0);
-  const d = r.dept, meta = [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ['Prix', E(PT.num(inp.prix)) + (PT.num(inp.meubles) ? ` dont meubles ${E(PT.num(inp.meubles))}` : '')],
+  const d = r.dept, meta = A.compute !== PT.ACTES['vente-ancien'].compute ? [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ...(inp.montant ? [['Prêt', E(PT.num(inp.montant)) + (inp.typePret === 'pro' ? ', professionnel' : '')]] : [])] : [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ['Prix', E(PT.num(inp.prix)) + (PT.num(inp.meubles) ? ` dont meubles ${E(PT.num(inp.meubles))}` : '')],
     ['Bien', { copro: 'lots de copropriété', maison: 'maison individuelle', terrain: 'terrain' }[inp.bien] || '—'], ['Département', d ? esc(d.code + ' · ' + d.nom) + `, ${PT.pct(r.tauxDept)}${inp.primo ? ' (primo-accédant)' : ''}` : '—'],
     ...(PT.num(inp.pret) ? [['Prêt', E(PT.num(inp.pret)) + (inp.garantie === 'hypotheque' ? `, hypothèque conventionnelle (accessoires ${PT.num(inp.accessoires)} %)` : '')]] : [])];
   const rec = [['Émoluments d’acte', emA], ['Émoluments de formalités', emF], ...(ecr ? [['Écrêtement', ecr]] : []), ...(hon ? [['Honoraires', hon]] : []),

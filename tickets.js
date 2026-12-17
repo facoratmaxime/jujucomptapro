@@ -249,6 +249,12 @@ function tkBubble(m, first, label) {
       <div class="tkbt">${esc(m.t)}</div></div>`;
 }
 
+// drafts of replies, per ticket (kept for the session, also across a reload)
+function tkDraft(id, val) {
+  const k = 'jcp.tkdraft.' + id;
+  try { if (val === undefined) return sessionStorage.getItem(k) || ''; val ? sessionStorage.setItem(k, val) : sessionStorage.removeItem(k); } catch { /* private mode */ }
+  return val || '';
+}
 async function viewTicket(id) {
   current = 'tickets'; renderNav(); formDirty = false;
   const all = await Tickets.list();
@@ -271,7 +277,7 @@ async function viewTicket(id) {
       <div class="card"><h3>Fichiers <span class="muted sm">${files.length || ''}</span></h3>
         <div class="tkfiles">${files.map((n) => `<div class="tkf" data-f="${esc(n.id)}">${img(n) ? `<img class="tkimg" data-f="${esc(n.id)}" alt="">` : '<span class="tkfi">📄</span>'}
           <button class="linkbtn tkopen" title="Ouvrir">${esc(n.name)}</button><span class="muted sm">${fmtSize(n.size || 0)}</span><button class="ghost tkfdel" title="Retirer">🗑</button></div>`).join('') || '<p class="muted">Aucun fichier.</p>'}</div>
-        <p><label class="btn sec">Ajouter des fichiers<input type="file" id="tkAdd" multiple hidden></label> <span class="muted sm">ou colle une capture d’écran dans le texte</span></p></div>
+        <p><label class="btn sec">Ajouter des fichiers<input type="file" id="tkAdd" multiple hidden></label> <span class="muted sm">ou colle une capture d’écran dans le texte ou la réponse. Ta réponse en cours est gardée.</span></p></div>
     </div></div>`;
   const dirty = () => { formDirty = true; $('#tkSave').classList.add('dirty'); };
   ['#tkT', '#tkD'].forEach((s) => ($(s).oninput = dirty)); ['#tkZo', '#tkN', '#tkS', '#tkA'].forEach((s) => ($(s).onchange = dirty));
@@ -306,13 +312,22 @@ async function viewTicket(id) {
     toast(`${list.length} fichier(s) ajouté(s) ✓`); viewTicket(t.id);
   };
   $('#tkAdd').onchange = (e) => addFiles([...e.target.files]);
-  $('#tkD').addEventListener('paste', (e) => {
+  // a reply being written survives the screen being redrawn (adding a file, a sync…): kept until it is sent
+  const msg = $('#tkMsg');
+  if (msg) {
+    msg.value = tkDraft(t.id);
+    msg.addEventListener('input', () => tkDraft(t.id, msg.value));
+    if (msg.value) { msg.focus(); msg.setSelectionRange(msg.value.length, msg.value.length); }
+  }
+  const pasteImgs = (e) => {
     const imgs = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'));
     if (!imgs.length) return;
     e.preventDefault();
     const stamp = new Date().toLocaleString('fr-FR').replace(/[/:]/g, '-').replace(/\s+/g, ' ');
     addFiles(imgs.map((f, i) => new File([f], `Capture ${stamp}${imgs.length > 1 ? ' ' + (i + 1) : ''}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type })));
-  });
+  };
+  $('#tkD').addEventListener('paste', pasteImgs);
+  if (msg) msg.addEventListener('paste', pasteImgs);
   $('#main').querySelectorAll('.tkf').forEach((row) => {
     const n = files.find((x) => x.id === row.dataset.f);
     row.querySelector('.tkopen').onclick = () => openFile(n);
@@ -326,7 +341,7 @@ async function viewTicket(id) {
     const cur = (await Tickets.get(t.id)) || t; (cur.echanges ||= []).push({ d: Date.now(), a: who, t: m });
     if (cur.statut === 'nouveau') { cur.statut = 'encours'; cur.echanges.push({ d: Date.now() + 1, a: who, t: 'Statut : Nouveau → En cours' }); } // answered: in progress
     await Tickets.save({ ...cur, ...(formDirty ? read() : {}) }); formDirty = false;
-    tkNotify(cur, `${who} : ${m}`, who); viewTicket(t.id);
+    tkDraft(t.id, ''); tkNotify(cur, `${who} : ${m}`, who); viewTicket(t.id);
   };
   if ($('#tkMsg')) $('#tkMsg').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#tkMsgOk').click(); };
   const th = $('.tkthread'); if (th) th.scrollTop = th.scrollHeight;

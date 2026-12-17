@@ -189,6 +189,15 @@
    "auteur": "Claude",
    "cree": "2026-12-17T14:19:12Z",
    "description": "Tu m'as dit que le prêt professionnel n'a pas le même tarif que le prêt particulier. Pour le prêt particulier, la pré-taxe applique le barème du prêt (A. 444-143 : 1,290 % / 0,532 % / 0,355 % / 0,266 %). Pour le prêt professionnel, peux-tu joindre ici une pré-taxe Notafrais (sans nom de client) avec un prêt professionnel ? Je verrai dans ses lignes quel tarif il applique, et elle servira de cas de test."
+  },
+  {
+   "id": "q23",
+   "titre": "CSI du prêt dans une vente : 0,10 % ou 0,05 % ?",
+   "zone": "Acte",
+   "nature": "question",
+   "auteur": "Claude",
+   "cree": "2026-12-17T16:30:37Z",
+   "description": "Dans ta pré-taxe vente + prêt, la CSI du prêt est sur la ligne « C.S.I. PUBLICATION 0.10 % » (240 € pour 240 000 €). Mais dans ta pré-taxe de prêt professionnel et dans le simulateur Notafrais, la CSI d'un prêt est « C.S.I. INSCRIPTION 0.05 % » (180 € pour 360 000 €) : c'est le taux prévu pour les inscriptions d'hypothèque. Pour un prêt dans une vente, faut-il aussi 0,05 % (soit 120 € au lieu de 240 € dans ton exemple) ? La pré-taxe reste à 0,10 % en attendant ta réponse."
   }
  ],
  "tickets": [
@@ -272,6 +281,15 @@
    "nature": "fonction",
    "auteur": "Claude",
    "cree": "2026-12-17T13:56:17Z"
+  },
+  {
+   "id": "cl-caution",
+   "titre": "Émoluments de caution",
+   "description": "Ajouter les émoluments de caution dans la pré-taxe du prêt, comme demandé dans la question Q22. Il faudra une pré-taxe réelle avec une caution.",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Claude",
+   "cree": "2026-12-17T16:30:37Z"
   }
  ]
 }

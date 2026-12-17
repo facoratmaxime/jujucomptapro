@@ -100,5 +100,29 @@ eq('Provision de 400 € par défaut (vente seule)', line(r, 'provision'), 400);
 eq('Vente seule avec provision — total', r.total, r2(24139.66 + 400));
 eq('Vente seule — arrondi', r.arrondi, 24600);
 
+// Office pre-tax n° 4991: sale of a plot of land, 20 000 €, Paris (terrain model, no MICEN)
+r = PT.venteAncien({ prix: 20000, dept: '75', bien: 'terrain', provision: 0 }, { dept: ptDept });
+eq('Terrain — émoluments', line(r, 'emol'), 451.05);
+eq('Terrain — formalités', line(r, 'formalites'), 808.08);
+eq('Terrain — droits', line(r, 'droits'), 1264);
+eq('Terrain — débours', line(r, 'debours'), 24);
+eq('Terrain — total', r.total, 2818.96);
+// Office pre-tax n° 4990: professional mortgage loan 300 000 €, lender's legal mortgage only (A. 444-139)
+r = PT.pretSeul({ montant: 300000, typePret: 'pro', garantie: 'hlpd', provision: 0 });
+eq('Prêt pro — émoluments', line(r, 'emolPret'), 1535.66);
+eq('Prêt pro — formalités', line(r, 'formalites'), 231.93);
+eq('Prêt pro — TPF minimale', line(r, 'tpf'), 25);
+eq('Prêt pro — CSI inscription 0,05 %', line(r, 'csi'), 180);
+eq('Prêt pro — total', r.total, 2482.25);
+// Notafrais simulator: private loan 300 000 € = 200 000 € legal mortgage + 100 000 € conventional mortgage, 20 %
+r = PT.pretSeul({ montant: 300000, garantie: 'mixte', montantHC: 100000 });
+eq('Prêt mixte — émoluments (Notafrais 931 €)', Math.round(line(r, 'emolPret')), 931);
+eq('Prêt mixte — TPF', line(r, 'tpf'), 858);
+eq('Prêt mixte — CSI', line(r, 'csi'), 180);
+eq('Prêt mixte — enregistrement', line(r, 'enreg'), 125);
+// Fixed-fee acts: the office's amount + civil status requests
+r = PT.acteFixe({ acte: 'pacs', ecFrance: 2, ecEtranger: 1 });
+eq('PACS — provision à demander', r.total, r2(343.65 + 7.68 + 0.66));
+
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);

@@ -1,5 +1,24 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.42', d: '2026-12-17', resout: [
+    { t: 'f67f447d-89ac-4bfa-99be-9221260878de', m: 'Corrigé : la réponse en cours d’écriture est gardée quand tu joins un fichier (et même si la page se recharge). Tu peux aussi coller une capture d’écran directement dans la réponse.' },
+    { t: 'Q22', m: 'Fait : le prêt professionnel suit son propre barème (A. 444-139 : 2,128 % / 0,878 % / 0,585 % / 0,439 %). Nouvelle pré-taxe « Prêt hypothécaire » (prêt seul) : particulier ou pro, hypothèque légale / conventionnelle / les deux / sans inscription, enregistrement 125 €, CSI d’inscription 0,05 %, TPF 0,715 % sur la part conventionnelle (25 € au minimum). Elle retombe au centime sur ta pré-taxe de prêt pro (2 482,25 €) et sur le simulateur Notafrais (931 € d’émoluments, 858 € de TPF, 180 € de CSI). La vente + prêt propose aussi le prêt pro. Une question reste sur la CSI du prêt dans une vente : Q23.' },
+    { t: 'cl-actes-fixes', m: 'Fait avec ta liste : Pré-taxe › « Actes à émolument fixe » propose les 12 actes et leur montant à demander, plus les demandes d’état civil (3,84 € en France, 0,66 € à l’étranger) et d’autres frais éventuels. Pas besoin des pré-taxes détaillées pour l’instant.' },
+    { t: 'cl-pret-garanties', m: 'Fait : prêt professionnel, hypothèque légale et/ou conventionnelle, sans inscription. Les émoluments de caution sont suivis dans un nouveau ticket « Émoluments de caution ».' },
+    { t: 'cl-terrain', m: 'Fait : ta pré-taxe « Terrain » devient le modèle (formalités et débours sans MICEN), choisi avec le type de bien « Terrain ». Not’axe retombe au centime (2 818,96 € sans la provision ; la provision de 400 € s’ajoute par défaut).' },
+    { t: 'cl-ancien-tarif', m: 'Entendu : seulement le tarif en vigueur. L’option « Ancien tarif » est retirée de la pré-taxe.' },
+    { t: 'cl-ecretement-2-notaires', m: 'Entendu : pas de partage d’émoluments quand il y a écrêtement, donc rien à ajouter.' },
+    { t: 'cl-droits-reduits', ouvert: true, m: 'Oui, c’est ça : une case pour choisir le régime des droits (droit commun, preneur en place, engagement de revendre…), qui change le taux des droits de mutation. En fais-tu souvent ? Si c’est rare, on peut laisser l’avertissement actuel.' },
+    { t: 'cl-decomptes', ouvert: true, m: 'Merci pour la fiche Excel : je m’en inspirerai quand on attaquera les décomptes, après le reste.' },
+    { t: 'cl-echeances', ouvert: true, m: 'D’accord, plutôt un calendrier fiscal de l’étude. Peux-tu lister ici les échéances et leur date habituelle (ex. TVA : le … de chaque mois ; IFU : … février ; CRPCEN : … ; enregistrements sur état : … ; IS : acomptes et liasse) ? Je les afficherai sur l’accueil avec un rappel quelques jours avant.' },
+    { t: '009e255a-05d3-4f78-9fde-dfdb60f42d44', ouvert: true, m: 'Proposition : un seul espace « Actes ». Chaque fiche d’acte (tarif + commentaires) garde tout ce qu’elle a, avec en plus : 1) une liste « Autres actes taxés avec ce tarif » (ex. sur Contrat de mariage / changement de régime : « apport d’un bien propre à la communauté »), que la recherche trouve aussi ; 2) un bouton « Faire une pré-taxe » quand le calcul existe pour ce tarif. L’onglet Pré-taxe ne garderait que les pré-taxes enregistrées et un champ « Quel acte ? » qui cherche dans les noms des fiches ET dans ces autres actes. Ça te va ?' },
+  ], items: [
+    'Pré-taxe : nouvelle pré-taxe « Prêt hypothécaire » seul (particulier ou professionnel, hypothèque légale, conventionnelle, les deux ou sans inscription), vérifiée sur les pré-taxes de l’étude.',
+    'Pré-taxe : nouvelle pré-taxe « Actes à émolument fixe » avec les montants à demander de l’étude (donation entre époux, testament, PACS, contrat de mariage…) et les demandes d’état civil.',
+    'Pré-taxe : modèle de l’étude pour un terrain ; prêt professionnel dans la vente + prêt ; option « Ancien tarif » retirée.',
+    'Tickets : la réponse en cours est gardée quand on joint un fichier ; on peut coller une capture dans la réponse.',
+    'Nouvelle question Q23 (CSI du prêt dans une vente) et nouveau ticket « Émoluments de caution ».',
+  ] },
   { v: '3.41', d: '2026-12-17', resout: [
     { t: 'Q21', m: 'Pris en compte : 1) prêt professionnel : suite en Q22 (il me faut une pré-taxe pour voir son tarif) ; 2) sans hypothèque conventionnelle, la pré-taxe ne met plus que la CSI à 0,10 % sur le prêt + accessoires ; 3) la case « Accessoires (%) » est à 20 % par défaut et modifiable selon l’offre de prêt ; 4) une case « Provision sur débours » (400 € par défaut) s’applique à toutes les pré-taxes, et le total est arrondi à la centaine d’euros supérieure (« Provision à demander »).' },
     { t: 'cl-pret-garanties', ouvert: true, m: 'Le prêt sans hypothèque conventionnelle (CSI seule) et le taux d’accessoires modifiable sont faits. Reste le prêt professionnel : en attente d’une pré-taxe (question Q22).' },
