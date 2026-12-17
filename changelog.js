@@ -1,5 +1,6 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.29', d: '2026-12-17', items: ['Notifications : envoi vers ntfy sous la forme la plus simple (sujet dans l’adresse, texte brut), comme la commande curl qui fonctionne.'] },
   { v: '3.28', d: '2026-12-17', items: ['Notifications : envoi vers ntfy identique à celui de FI-tools (format JSON déclaré).'] },
   { v: '3.27', d: '2026-12-17', items: ['Notifications : le test ntfy indique la cause quand le serveur ne répond pas (hors ligne, ou blocage par le réseau, le DNS ou une extension).'] },
   { v: '3.26', d: '2026-12-17', items: [

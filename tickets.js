@@ -103,15 +103,17 @@ function tkZone(z) { const k = z === 'Acte' ? 'acte' : z === 'Formalité' ? 'for
 /* ---------- notifications through ntfy (https://ntfy.sh): Justine subscribes to the topic in the ntfy app ----------
    The settings live in the shared "tickets" store, so every device of the office publishes to the same topic.
    Changes made by Justine herself are not announced to her. */
+function tkNtfyPost(c, title, message, tags, click) {
+  const q = new URLSearchParams({ title, tags: tags.join(',') }); if (click) q.set('click', click);
+  return fetch(`${c.server.replace(/\/+$/, '')}/${encodeURIComponent(c.topic)}?${q}`, { method: 'POST', body: message });
+}
 async function tkNtfyCfg() { return (await Shared.get('tickets', 'cfg:ntfy')) || { server: 'https://ntfy.sh', topic: '', on: false }; }
 async function tkNotify(t, what, who) {
   try {
     const c = await tkNtfyCfg();
     if (!c.on || !c.topic || who === 'Justine') return;
     const click = location.origin + location.pathname + '#ticket/' + encodeURIComponent(t.id);
-    await fetch(c.server.replace(/\/+$/, ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-      topic: c.topic, title: `Not’axe · #${tkNum(t)} ${t.titre}`.slice(0, 120), message: String(what).slice(0, 400),
-      tags: [who === 'Claude' ? 'robot' : 'ticket'], click }) });
+    await tkNtfyPost(c, `Not’axe · #${tkNum(t)} ${t.titre}`.slice(0, 120), String(what).slice(0, 400), [who === 'Claude' ? 'robot' : 'ticket'], click);
   } catch { /* offline or blocked: the change is still in the ticket */ }
 }
 
@@ -155,7 +157,7 @@ async function viewTickets() {
     $('#nfTest').onclick = async () => {
       const g = get();
       try {
-        const r = await fetch(g.server.replace(/\/+$/, ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: g.topic, title: 'Not’axe', message: 'Test : les notifications des tickets arrivent bien ✓', tags: ['ticket'] }) });
+        const r = await tkNtfyPost(g, 'Not’axe', 'Test : les notifications des tickets arrivent bien ✓', ['ticket']);
         toast(r.ok ? 'Test envoyé ✓ : il doit arriver dans ntfy.' : 'Le serveur ntfy a refusé le test (' + r.status + ').', 5000);
       } catch (e) { toast(`Impossible de joindre ${g.server} : ${navigator.onLine ? 'bloqué par le réseau, le DNS ou une extension du navigateur' : 'appareil hors ligne'} (${e.message}).`, 9000); }
     };
