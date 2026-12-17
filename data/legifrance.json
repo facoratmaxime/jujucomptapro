@@ -3,15 +3,15 @@
  "source": "API Légifrance (DILA) via PISTE",
  "code": "Code de commerce",
  "texte": "LEGITEXT000005634379",
- "maj": "2026-12-16",
- "nb": 180,
+ "maj": "2026-12-17",
+ "nb": 200,
  "plage": "A444-1 à A444-200",
  "etat": {
   "ok": true,
-  "partiel": true,
-  "message": "Quota PISTE atteint après 0 vérification(s) : reprise au prochain lancement.",
-  "date": "2026-12-16T21:05:18.547Z",
-  "verifies": 180,
+  "partiel": false,
+  "message": "À jour.",
+  "date": "2026-12-17T02:27:03.291Z",
+  "verifies": 200,
   "total": 200
  },
  "changes": [],
@@ -25,7 +25,7 @@
    "debut": "2026-03-01",
    "fin": null,
    "hash": "0c3045300261",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant au tableau 1 de l'article Annexe 4-7 donnent lieu à la perception d'émoluments fixés conformément aux dispositions respectives des sous-sections 1 et 2 de la présente section. Les remises sur les émoluments proportionnels sont régies par la sous-section 3 de cette même section. Les dispositions de la présente section s'appliquent aux commissaires-priseurs judiciaires ainsi qu'aux autres officiers publics ou ministériels vendeurs de meubles, notamment les notaires et huissiers de justice qui exercent ces fonctions en application du 3° de l' article 1er de la loi du 1er juin 1924 portant introduction des lois commerciales françaises dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle. Les émoluments applicables jusqu'au 29 février 2028 sont ceux qui sont prévus par la présente section."
   },
   "A444-2": {
@@ -36,7 +36,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "b4b808b5a763",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "La prisée figurant au numéro 1 du tableau mentionné à l'article A. 444-1 donne lieu à la perception d'un émolument proportionnel : 1° En cas de liquidation judiciaire : à la valeur de réalisation de chaque article ; 2° Dans tous les autres cas, y compris en cas de redressement judiciaire : à la moyenne entre la valeur d'exploitation et la valeur de réalisation ; Selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 1 725 € 1,488 % De 1 726 € à 4 600 € 0,496 % De 4 601 € à 34 500 € 0,248 % Plus de 34 501 € 0,099 % L'émolument mentionné au premier alinéa ne s'applique pas à l'appréciation des objets remis en gage dans le cadre d'un prêt consenti par une caisse de crédit municipal effectuée dans les conditions prévues à l' article D. 514-2 du code monétaire et financier , qui est rémunérée selon les modalités prévues à l'article D. 514-5 du même code."
   },
   "A444-3": {
@@ -47,7 +47,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "461bc37095ba",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "La vente judiciaire aux enchères publiques de meubles corporels ou incorporels, figurant au numéro 4 du tableau mentionné à l'article A. 444-1, donne lieu à la perception d'un émolument proportionnel au produit de chaque lot, selon le barème suivant : Taux applicable a) Part à la charge du vendeur 4,96 % b) Part à la charge de l'acheteur 11,90 % Total 16,86 % Si le total à la charge des vendeurs est, pour l'ensemble de la vente, inférieur à 45,63 euros, l'émolument est porté à cette somme, et réparti entre les vendeurs. L'émolument mentionné au premier alinéa ne s'applique pas à la vente de l'objet gagé dans le cadre d'un prêt consenti par une caisse de crédit municipal dans les conditions prévues à l' article D. 514-17 du code monétaire et financier , qui est rémunérée selon les modalités prévues aux premier et troisième alinéas de l'article D. 514-18 du même code."
   },
   "A444-4": {
@@ -58,7 +58,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "94fbf1dfa4a9",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Le retrait d'un lot, dans l'intérêt du vendeur, figurant au numéro 5 du tableau mentionné à l'article A. 444-1 donne lieu à la perception d'un émolument, à la charge du vendeur, proportionnel au chiffre de la dernière enchère portée avant le retrait, à un taux égal au sixième de celui figurant au barème de l'article A. 444-3."
   },
   "A444-5": {
@@ -69,7 +69,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "fe59dd481035",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Donnent lieu à la perception d'un émolument de vacation égal à 22,82 € par demi-heure, chaque demi-heure supplémentaire étant due en entier les prestations figurant aux numéros suivants du tableau mentionné à l'article A. 444-1 : 1° Numéro 2 (inventaire purement descriptif) ; 2° Numéro 3 (récolement d'inventaire) ; 3° Numéro 6 (assistance aux référés et enregistrement de l'ordonnance) ; 4° Numéro 7 (assistance à l'essai et au poinçonnage des matières précieuses)."
   },
   "A444-6": {
@@ -80,7 +80,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "474bdfa476d4",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "L'expédition et l'extrait de procès-verbal de vente, figurant au numéro 8 du tableau mentionné à l'article A. 444-1, donnent lieu à la perception d'un émolument de 0,68 € par page."
   },
   "A444-7": {
@@ -91,7 +91,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "53eedf9220e0",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Donnent lieu à la perception d'un émolument fixe de 6,85 € les dépôts, levées d'état et réquisitions figurant aux numéros suivants du tableau mentionné à l'article A. 444-1 : 1° Numéro 9 (dépôt à la Caisse des dépôts et consignations) ; 2° Numéro 10 (levée d'état au service d'immatriculation des voitures automobiles) ; 3° Numéro 11 (levée d'état au greffe du tribunal de commerce) ; 4° Numéro 12 (réquisition d'état de situation des contributions)."
   },
   "A444-8": {
@@ -102,7 +102,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "872a19e1fce1",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "I.-En cas de vente forcée, après transmission du dossier par l'huissier de justice au commissaire-priseur judiciaire, ce dernier peut accepter de reporter la vente en cas de versement d'acompte, sur demande écrite du débiteur, sans que le nombre de ces reports puisse être supérieur à cinq. II.-Dans le cas prévu au I, la prestation figurant au numéro 13 du tableau mentionné à l'article A. 444-1 donne lieu à la perception d'un émolument fixe de 6,85 € à l'occasion de chaque report. III.-Si la vente n'a pas lieu par suite du paiement de sa dette par le débiteur, la prestation figurant au numéro 14 du tableau mentionné à l'article A. 444-1 donne lieu à la perception d'un émolument fixe de 68,45 €. IV.-Si la vente a lieu, les émoluments perçus en application du II s'imputent sur ceux perçus en application de l'article A. 444-3."
   },
   "A444-9": {
@@ -113,7 +113,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "81e164abc88b",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les remises prévues au cinquième alinéa de l'article L. 444-2 sur les émoluments proportionnels mentionnés aux premiers alinéas des articles A. 444-2 à A. 444-4 sont consenties dans la limite d'un taux qui ne peut excéder 20 %. Ces remises s'appliquent à la part d'émolument calculée sur les tranches d'assiette supérieures ou égales à un seuil ainsi fixé : 1° 1 000 000 € pour les émoluments prévus à l'article A. 444-2 ; 2° 6 000 € pour les émoluments prévus à l'article A. 444-3. En application du IV de l'article R. 444-10 , les prisées et aux ventes judiciaires réalisées dans le cadre d'un mandat de justice ne donnent pas lieu à la remise prévue au premier alinéa."
   },
   "A444-10": {
@@ -124,7 +124,7 @@
    "debut": "2026-03-01",
    "fin": null,
    "hash": "f5bcdcd353e6",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux tableaux 3-1 à 3-3 de l'article Annexe 4-7 donnent lieu à la perception d'émoluments fixés conformément aux dispositions respectives des sous-sections 1 à 4 de la présente section. Ces émoluments sont majorés de 30 % dans les îles Wallis et Futuna, à Saint-Pierre-et-Miquelon et à Mayotte, de 29 % dans le département de la Guadeloupe, de 28 % dans le département de la Martinique, de 24 % dans le département de la Guyane et de 37 % dans le département de La Réunion. Les remboursements forfaitaires de frais et débours sont régis par la sous-section 5 de la présente section. Les remises sur les émoluments proportionnels sont régies par la sous-section 6 de cette même section. Les dispositions de la présente section sont applicables dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle. Celles de sa sous-section 2 s'appliquent exclusivement aux huissiers de justice de ces trois départements. Les émoluments applicables jusqu'au 29 février 2028 sont ceux qui sont prévus par la présente section."
   },
   "A444-11": {
@@ -135,7 +135,7 @@
    "debut": "2025-03-15",
    "fin": null,
    "hash": "c67f872fc15c",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 1 à 4 du tableau 3-1 donnent lieu à la perception des émoluments suivants : NUMÉRO DE LA PRESTATION (tableau 3-1 de l'article annexe 4-7) DÉSIGNATION DE LA PRESTATION ÉMOLUMENT 1 Assignation 18,28 € 2 Signification de décision de justice, de déclaration d'appel ou de conclusions 25,79 € 3 Signification des autres titres exécutoires 25,79 € 4 Signification de requête et d'ordonnance d'injonction de payer 25,79 €"
   },
   "A444-12": {
@@ -146,7 +146,7 @@
    "debut": "2025-03-15",
    "fin": null,
    "hash": "0a16c997d341",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Si, à compter de la demande du client, les prestations suivantes sont réalisées dans un délai inférieur au délai de référence précisé dans le tableau ci-dessous, elles donnent lieu à la perception de l'émolument majoré prévu à l'article R. 444-11 , qui remplace celui prévu à l'article A. 444-11 . Le tarif majoré applicable est alors le suivant : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Délai de référence Emolument 1 Assignation 24 heures 90,18 € 2 Signification de décision de justice, de déclaration d'appel ou de conclusions 24 heures 90,18 € 3 Signification de l'ordonnance de fixation de la date d'audience de l'ordonnance de protection 48 heures 42,08 € L'huissier de justice indique, sur l'acte qu'il dresse, les dates et heures respectives de la demande du client et de la réalisation de la prestation. Il y précise également les raisons justifiant l'urgence."
   },
   "A444-13": {
@@ -157,7 +157,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "a95319646e96",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 5 à 40 du tableau 3-1 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Emolument 5 Dénonciation de saisie-attribution 33,31 € 6 Signification au tiers saisi de l'acquiescement du débiteur 27,94 € 7 Signification au tiers saisi du certificat de non-contestation 27,94 € 8 Dénonciation au débiteur de la saisie-vente pratiquée entre les mains d'un tiers détenteur 33,31 € 9 Dénonciation d'opposition au créancier premier saisissant et au débiteur 24,72 € 10 Dénonciation d'opposition et sommation au créancier premier saisissant de notifier toute proposition amiable de vente 27,94 € 11 Sommation au créancier premier saisissant de procéder aux formalités de mise en vente forcée 20,42 € 12 Signification de la date de vente au débiteur 20,42 € 13 Dénonciation au débiteur du procès-verbal d'indisponibilité du certificat d'immatriculation 33,31 € 14 Dénonciation au débiteur de la saisie des droits d'associé et des valeurs mobilières, prévue à l' article R. 232-6 du code des procédures civiles d'exécution 33,31 € 15 Signification à la société ou à la personne morale émettrice d'un certificat de non-contestation avec ordre de vente 27,94 € 16 Signification à la société du cahier des charges 27,94 € 17 Signification au débiteur, à la société et aux autres créanciers opposants, s'il y a lieu, de la date de vente de parts d'associé et de valeurs mobilières 20,42 € 18 Signification au débiteur ou au créancier saisissant du procès-verbal d'expulsion, prévue aux articles R. 432-2 et R. 433-7 du code des procédures civiles d'exécution 27,94 € 19 Dénonciation au débiteur de la saisie conservatoire des créances 33,31 € 20 Dénonciation au tiers des actes de poursuite de la procédure 33,31 € 21 Signification au tiers saisi de l'acte de conversion en saisie-attribution de la saisie conservatoire des créances avec demande de paiement 27,94 € 22 Signification au débiteur de l'acte de conversion en saisie-attribution de la saisie conservatoire des créances 27,94 € 23 Signification au tiers saisi du certificat de non-contestation et sommation de payer 27,94 € 24 Dénonciation au débiteur du procès-verbal de saisie conservatoire de meubles entre les mains d'un tiers 33,31 € 25 Dénonciation au tiers des actes de poursuite de la procédure 33,31 € 26 Signification au débiteur de l'acte de conversion en saisie-vente de la saisie conservatoire de meubles avec commandement de payer 27,94 € 27 Signification au tiers détenteur de l'acte de conversion en saisie-vente de la saisie conservatoire de meubles 27,94 € 28 Dénonciation au créancier premier saisissant de la saisie conservatoire de meubles 27,94 € 29 Signification à l'officier vendeur d'un acte de conversion en saisie-vente de la saisie conservatoire de meubles 27,94 € 30 Dénonciation au débiteur de la saisie conservatoire des droits d'associé et des valeurs mobilières 33,31 € 31 Dénonciation au tiers saisi de l'acte de conversion en saisie-vente de la saisie conservatoire des droits d'associé et des valeurs mobilières 27,94 € 32 Dénonciation au débiteur du dépôt des bordereaux d'inscription ou de la signification du nantissement 33,31 € 33 Signification pour purge aux créanciers inscrits 20,42 € 34 Dénonciation au créancier inscrit de la saisie-vente d'un ou plusieurs éléments d'un fonds de commerce 27,94 € 35 Dénonciation au créancier inscrit de la demande en résiliation de bail de l'immeuble dans lequel s'exploite un fonds de commerce 25,79 € 36 Dénonciation à la caution du commandement de payer les loyers et sommation de payer 25,79 € 37 Signification de mémoire 25,79 € 38 Procès-verbal d'offres réelles 33,31 € 39 Dénonciation au débiteur de la saisie-revendication entre les mains d'un tiers 33,31 € 40 Signification d'une proposition de redressement 33,31 €"
   },
   "A444-14": {
@@ -168,7 +168,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "f0f915c006a8",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 41 à 49 du tableau 3-1 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Emolument 41 Injonction de communiquer et commandement de payer 20,42 € 42 Commandement de payer précédant la saisie-vente 20,42 € 43 Signification du certificat de non-paiement valant commandement de payer 26,86 € 44 Commandement de payer les loyers et les charges 25,79 € 45 Commandement de payer les charges de copropriété 25,79 € 46 Commandement de payer et dénonciation au débiteur de la saisie des biens placés dans un coffre-fort 33,31 € 47 Commandement de payer et dénonciation au débiteur de l'acte de conversion en saisie-vente de la saisie conservatoire des droits d'associé et des valeurs mobilières 27,94 € 48 Protêt 18,27 € 49 Commandement de payer et la dénonciation au débiteur du procès-verbal d'appréhension à la demande du créancier gagiste, prévus à l' article R. 222-6 du code des procédures civiles d'exécution 27,94 €"
   },
   "A444-15": {
@@ -179,7 +179,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "87db1d69d1ef",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "A l'exception de celles figurant aux numéros 46,47 et 49 du tableau 3-1, les prestations mentionnées à l'article A. 444-14 donnent également lieu à la perception d'un émolument dénommé : \" droit d'engagement de poursuites \", ainsi fixé : 1° Si le montant de la créance est inférieur ou égal à 76 €, le droit d'engagement de poursuites est fixé à 4,29 € ; 2° Au-delà du seuil de 76 € mentionné au 1°, le droit d'engagement de poursuites est, dans la limite de 268,13 €, proportionnel au montant de la créance, selon le barème suivant : Tranches d'assiette (montant de la créance) Taux applicable De 0 à 304 € 5,66 % De 305 € à 912 € 2,83 % De 913 € à 3040 € 1,41 % Plus de 3040 € 0,28 % Le droit d'engagement de poursuites ne peut être perçu qu'une seule fois dans le cadre du recouvrement d'une même créance. Il est à la charge du débiteur si le coût de l'acte au titre duquel il est alloué incombe à ce dernier et à la charge du créancier dans tous les autres cas. Il reste acquis à l'huissier de justice quelle que soit l'issue de la tentative de recouvrement. Selon que le coût de l'acte est à la charge du débiteur ou du créancier, il s'impute respectivement sur l'émolument fixé à l'article A. 444-31 ou sur celui fixé à l'article A. 444-32."
   },
   "A444-16": {
@@ -190,7 +190,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "ba2d9ba1656c",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 50 à 78 du tableau 3-1 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Emolument 50 Acte de saisie-attribution 44,05 € 51 Acte de saisie-attribution, en cas de compte clôturé ou de solde négatif 21,49 € 52 Acte de saisie-vente ou acte de saisie-vente transformée en réception de deniers 37,61 € 53 Acte de saisie-vente transformée en carence 20,42 € 54 Acte d'opposition-jonction 36,54 € 55 Acte de saisie de récoltes sur pied 78,14 € 56 Acte de déclaration à la préfecture 41,91 € 57 Acte de saisie de droits d'associé et de valeurs mobilières 37,61 € 58 Acte de saisie conservatoire sur les biens meubles corporels 45,13 € 59 Acte de saisie conservatoire de créances 39,76 € 60 Acte de saisie conservatoire de droits d'associé et de valeurs mobilières 37,61 € 61 Signification à la société du nantissement des parts sociales 22,56 € 62 Signification à la société ou à la personne morale émettrice du nantissement des valeurs mobilières 22,56 € 63 Signification aux créanciers de l'acte de nantissement de l'outillage et du matériel d'équipement 25,79 € 64 Acte de saisie des biens placés dans un coffre-fort 37,61 € 65 Acte de saisie-revendication de biens meubles corporels 53,74 € 66 Acte d'appréhension, prévu à l'article R. 222-4 du code des procédures civiles d'exécution 46,21 € 67 Acte d'immobilisation ou d'enlèvement d'un véhicule 46,21 € 68 Acte de saisie de navire ou aéronef 78,44 € 69 Acte de saisie-contrefaçon 78,44 € 70 Commandement de payer valant saisie immobilière 64,47 € 71 Commandement de payer au débiteur principal avec mention du commandement valant saisie délivré au tiers détenteur 45,13 € 72 Dénonciation au conjoint lorsque le bien est le siège du logement de la famille et qu'il appartient en propre à l'un des époux 39,76 € 73 Saisie des fruits 39,76 € 74 Opposition au paiement du prix de cession d'un lot de copropriété 39,76 € 75 Opposition au prix de vente du fonds de commerce ou de cession du droit au bail 39,76 € 76 Opposition à partage (entre les mains d'un notaire) 39,76 € 77 Signification au débiteur de la cession de créances et autres droits incorporels 23,65 € 78 Signification au débiteur de la créance donnée en gage 23,65 €"
   },
   "A444-17": {
@@ -201,7 +201,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "6263dfac48f4",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations mentionnées à l'article A. 444-16 donnent également lieu à la perception du droit d'engagement de poursuite mentionné à l'article A. 444-15, à l'exception de celles figurant aux numéros suivants du tableau 3-1 : 1° Numéro 51 (acte de saisie-attribution, en cas de compte clôturé ou de solde négatif) ; 2° Numéro 55 (acte de saisie de récoltes sur pied) ; 3° Numéro 63 (signification aux créanciers de l'acte de nantissement de l'outillage et du matériel d'équipement) ; 4° Numéro 65 (acte de saisie-revendication de biens meubles corporels) ; 5° Numéro 66 (acte d'appréhension prévu à l' article R. 222-4 du code des procédures civiles d'exécution ) ; 6° Numéro 67 (acte d'immobilisation ou d'enlèvement d'un véhicule) ; 7° Numéro 68 (acte de saisie de navire ou aéronef) ; 8° Numéro 69 (acte de saisie-contrefaçon) ; 9° Numéro 71 (commandement de payer au débiteur principal avec mention du commandement valant saisie délivré au tiers détenteur) ; 10° Numéro 72 (dénonciation au conjoint lorsque le bien est le siège du logement de la famille et qu'il appartient en propre à l'un des époux) ; 11° Numéro 73 (saisie des fruits) ; 12° Numéro 77 (signification au débiteur de la cession de créances et autres droits incorporels) ; 13° Numéro 78 (signification au débiteur de la créance donnée en gage)."
   },
   "A444-18": {
@@ -212,7 +212,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "0bfc4f772634",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Lorsque la réalisation des prestations suivantes requiert un délai d'exécution supérieur à la durée de référence précisée dans le tableau ci-dessous, elles donnent lieu à la perception d'un émolument complémentaire de vacation égal à 75,15 € par demi-heure, chaque demi-heure supplémentaire étant due en entier : NUMÉRO DE LA PRESTATION (tableau 3-1 de l'article annexe 4-7) DÉSIGNATION DE LA PRESTATION DURÉE D'EXÉCUTION de référence 55 Acte de saisie de récoltes sur pied 45 minutes 57 Acte de saisie de droits d'associé et de valeurs mobilières 20 minutes 60 Acte de saisie conservatoire de droits d'associé et de valeurs mobilières 20 minutes 68 Acte de saisie de navire ou aéronef 45 minutes 69 Acte de saisie-contrefaçon 45 minutes Les heures de début et de fin de réalisation de la prestation sont indiquées par l'huissier de justice sur l'acte qu'il dresse. L'exécution débute lorsque l'huissier de justice arrive sur les lieux de réalisation de la prestation."
   },
   "A444-19": {
@@ -223,7 +223,7 @@
    "debut": "2024-07-07",
    "fin": null,
    "hash": "f06c5b261e57",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 79 à 92 du tableau 3-1 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Emolument 79 Sommation de faire ou de ne pas faire 22,57 € 81 Dénonciation au débiteur du procès-verbal d'immobilisation du véhicule avec injonction 31,16 € 82 Commandement à la personne tenue de la remise de délivrer ou de restituer 24,72 € 83 Sommation au tiers de remettre le bien 32,24 € 84 Commandement à la personne tenue de la remise de délivrer ou de restituer 32,24 € 85 Sommation au débiteur d'assister à l'ouverture du coffre-fort 24,72 € 86 Commandement de quitter les lieux 26,87 € 87 Sommation aux créanciers opposants de prendre communication du cahier des charges 26,87 € 88 Assignation du débiteur saisi à comparaître devant le juge de l'exécution à une audience d'orientation 26,87 € 89 Dénonciation aux créanciers inscrits valant assignation à comparaître 26,87 € 90 Sommation de prendre communication du cahier des charges 26,87 € 91 Sommation de prendre parti 32,24 € 92 Mise en demeure du locataire d'avoir à justifier qu'il occupe le logement a) par acte séparé 53,74 € b) contenu dans un commandement 21,50 €"
   },
   "A444-20": {
@@ -234,7 +234,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "0bd1b929d6e8",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Si, à compter de la demande du client, les prestations suivantes sont réalisées dans un délai inférieur au délai de référence précisé dans le tableau ci-dessous, elles donnent lieu à la perception d'un émolument majoré dans les conditions prévues à l'article A. 444-12 : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Délai de référence Tarif majoré 88 Assignation du débiteur saisi à comparaître devant le juge de l'exécution à une audience d'orientation 24 heures 90,18 € 89 Dénonciation aux créanciers inscrits valant assignation à comparaître 24 heures 90,18 € 90 Sommation de prendre communication du cahier des charges 24 heures 90,18 € 91 Sommation de prendre parti 24 heures 90,18 €"
   },
   "A444-21": {
@@ -245,7 +245,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "1373c2113e83",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 93 à 97 du tableau 3-1 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Emolument 93 Certification d'accomplissement des formalités de publicité de vente 37,61 € 94 Acte de vérification et d'enlèvement 56,95 € 95 Acte d'inventaire et d'enlèvement des biens placés dans un coffre-fort 56,95 € 96 Procès-verbal d'apposition d'avis 46,21 € 97 Procès-verbal d'inventaire 56,95 €"
   },
   "A444-22": {
@@ -256,7 +256,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "b7467c765cb6",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Lorsque la réalisation des prestations suivantes requiert un délai d'exécution supérieur à la durée de référence précisée dans le tableau ci-dessous, elles donnent lieu à la perception d'un émolument complémentaire de vacation dans les conditions prévues à l'article A. 444-18 : NUMÉRO DE LA PRESTATION (tableau 3-1 de l'article annexe 4-7) DÉSIGNATION DE LA PRESTATION DURÉE D'EXÉCUTION de référence 94 Acte de vérification et d'enlèvement 45 minutes 95 Acte d'inventaire et d'enlèvement des biens placés dans un coffre-fort 30 minutes 97 Procès-verbal d'inventaire 30 minutes"
   },
   "A444-23": {
@@ -267,7 +267,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "be7735cd1896",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 98 à 101 du tableau 3-1 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Emolument 98 Acte de tentative d'exécution, notamment en l'absence de l'occupant du local ou si ce dernier en refuse l'accès 20,43 € 99 Acte attestant la découverte de la nouvelle adresse du destinataire hors du ressort de compétence de l'huissier de justice 20,43 € 100 Acte constatant une difficulté d'exécution, notamment en cas d'appel interjeté par le débiteur 20,43 € 101 Acte constatant une suspension d'exécution ou une recherche infructueuse 15,04 €"
   },
   "A444-24": {
@@ -278,7 +278,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "287fb34ac2e3",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 102 à 111 du tableau 3-1 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Emolument 102 Mainlevée quittance au tiers saisi 20,43 € 103 Mainlevée de saisie-vente et la mainlevée d'opposition-jonction 18,27 € 104 Acte de consignation et mainlevée totale ou partielle de saisie-vente, après la vente amiable par le débiteur 37,62 € 105 Procès-verbal de consignation (offres réelles) 33,31 € 106 Procès-verbal d'expulsion ou reprise des lieux 153,67 € 107 Procès-verbal de consignation (expulsion) 37,62 € 108 Procès-verbal de destruction 24,72 € 109 Congés et demandes de renouvellement de bail commercial, prévus aux articles L. 145-9 et L. 145-10 46,21 € 110 Congés et offres de renouvellement de bail rural 78,44 € 111 Constatation de l'abandon du local d'habitation avec inventaire des meubles laissés sur place 56,96 €"
   },
   "A444-25": {
@@ -289,7 +289,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "4440ae0c2cd7",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Si, à compter de la demande du client, les prestations suivantes sont réalisées dans un délai inférieur au délai de référence précisé dans le tableau ci-dessous, elles donnent lieu à la perception d'un émolument majoré dans les conditions prévues à l'article A. 444-12 : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Délai de référence Tarif majoré 109 Congés et demandes de renouvellement de bail commercial, prévus aux articles L. 145-9 et L. 145-10 24 heures 90,18 € 110 Congés et offres de renouvellement de bail rural 24 heures 90,18 €"
   },
   "A444-26": {
@@ -300,7 +300,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "e430c2d0b5b3",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Lorsque la réalisation des prestations suivantes requiert un délai d'exécution supérieur à la durée de référence précisée dans le tableau ci-dessous, elles donnent lieu à la perception d'un émolument complémentaire de vacation dans les conditions prévues à l'article A. 444-18 : NUMÉRO DE LA PRESTATION (tableau 3-1 de l'article annexe 4-7) DÉSIGNATION DE LA PRESTATION DURÉE D'EXÉCUTION de référence 106 Procès-verbal d'expulsion ou reprise des lieux 15 minutes"
   },
   "A444-27": {
@@ -311,7 +311,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "a18ac9f8dec6",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "L'établissement d'un état des lieux à frais partagés entre le bailleur et le locataire figurant au numéro 112 du tableau 3-1 donne lieu à la perception d'un émolument fonction de la superficie du bien locatif, selon le barème suivant : Superficie du bien locatif Emolument Inférieure ou égale à 50 m2 110,68 € Supérieure à 50 m2 et inférieure ou égale à 150 m2 128,95 € Supérieur à 150 m2 193,43 €"
   },
   "A444-28": {
@@ -322,7 +322,7 @@
    "debut": "2025-03-15",
    "fin": null,
    "hash": "73bcf9c825f5",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 113 à 126 du tableau 3-1 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-1 de l'article annexe 4-7) Désignation de la prestation Emolument 113 Délivrance du titre exécutoire par l'huissier dans le cadre de la procédure prévue à l' article L. 125-1 du code des procédures civiles d'exécution ou L. 131-73 du code monétaire et financier . 25,05 € 114 Procès-verbal de description des lieux (saisie immobilière) 110,68 € 115 Opposition à mariage 33,31 € 116 Signification en provenance d'un autre État 48,85 € 117 Transmission de la demande de signification ou de notification dans un autre État étranger 35,47 € 118 Procès-verbal d'apposition des scellés sans diligences particulières 110,68 € 119 Procès-verbal d'apposition des scellés donnant lieu à des diligences particulières 144,00 € 120 Procès-verbal de carence, prévu au deuxième alinéa de l' article 1304 du code de procédure civile 33,31 € 121 Sommation d'assister aux opérations de levée des scellés 24,72 € 122 Acte d'inventaire lors de la levée des scellés 56,96 € 123 Procès-verbal de levée des scellés 110,68 € 124 État descriptif 64,48 € 125 État descriptif avec diligences particulières 97,79 € 126 Procès-verbal de déplacement des scellés 33,31 €"
   },
   "A444-29": {
@@ -333,7 +333,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "666b50fd28fd",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Lorsque la réalisation des prestations suivantes requiert un délai d'exécution supérieur à la durée de référence précisée dans le tableau ci-dessous, elle donne lieu à la perception d'un émolument complémentaire de vacation dans les conditions prévues à l'article A. 444-18 : NUMÉRO DE LA PRESTATION (tableau 3-1 de l'article annexe 4-7) DÉSIGNATION DE LA PRESTATION DURÉE D'EXÉCUTION de référence 114 Procès-verbal de description des lieux 60 minutes 115 Opposition à mariage 10 minutes"
   },
   "A444-30": {
@@ -344,7 +344,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "f2e1d53ec219",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "La prestation d'assistance du greffier en chef figurant au numéro 127 du tableau 3-1 donne lieu à la perception d'un émolument fonction du montant total le plus élevé des sommes inscrites comme dépenses ou ressources dans le compte de l'année, selon le barème suivant : Total le plus élevé des sommes inscrites comme dépenses ou ressources dans le compte de l'année Emolument Inférieure ou égale à 25 000 € 85,97 € Supérieure à 25 000 € et inférieure ou égale à 40 000 € 107,46 € Supérieure à 40 000 € et inférieure ou égale à 70 000 € 128,95 € Supérieur à 70 000 € 171,94 €"
   },
   "A444-31": {
@@ -355,7 +355,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "c3fc21eb5ec8",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "La prestation de recouvrement ou d'encaissement figurant au numéro 128 du tableau 3-1 donne lieu à la perception, d'un émolument ainsi fixé : 1° Si le montant de la créance est inférieur ou égal à 44 €, un émolument fixe de 4,30 € ; 2° Au-delà du seuil de 44 € mentionné au 1°, dans la limite de 550 €, un émolument proportionnel aux sommes encaissées ou recouvrées au titre du principal de la créance ou du montant de la condamnation, à l'exclusion des dépens, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 125 € 9,77 % De 125 € à 610 € 6,35 % De 610 € à 1525 € 3,41 % Plus de 1525 € 0,29 % Les taux mentionnés dans ce barème sont doublés lorsque le recouvrement ou l'encaissement est effectué sur le fondement d'un titre exécutoire constatant une créance alimentaire."
   },
   "A444-32": {
@@ -366,7 +366,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "de838b5371d1",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "La prestation de recouvrement ou d'encaissement figurant au numéro 129 du tableau 3-1 donne lieu à la perception d'un émolument ainsi fixé : 1° Si le montant de la créance est inférieur ou égal à 188 €, un émolument fixe de 21,50 € ; 2° Au-delà du seuil de 188 € mentionné au 1°, dans la limite de 5 540 €, un émolument proportionnel aux sommes encaissées ou recouvrées au titre de la créance en principal ou du montant de la condamnation, à l'exclusion des dépens, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 125 € 11,73 % De 125 € à 610 € 10,75 % De 610 € à 1525 € 10,26 % De 1525 € à 52 400 € 3,91 % Plus de 52 400 € 3,01 % En cas de paiement par acomptes successifs, cet émolument proportionnel est calculé sur la totalité des sommes encaissées ou recouvrées et non sur chaque acompte."
   },
   "A444-33": {
@@ -377,7 +377,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "53eccf34ac0c",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "L'établissement d'un procès-verbal constatant que le destinataire de la signification est sans domicile, ni résidence ni lieu de travail connus, conformément aux dispositions de l'article 659 du code de procédure civile , figurant au numéro 130 du tableau 3-1, donne lieu à la perception d'un émolument de 15,05 €."
   },
   "A444-34": {
@@ -388,7 +388,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "d296a671b014",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 131 à 134 du tableau 3-2 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-2 de l'article annexe 4-7) Désignation de la prestation Emolument 131 Signification 503 cpc-rappel de l'art. 797 cpc 25,79 € 132 Signification ordonnance rendue sur requête-art 167 loi 1er juin 1924 (et 950 cpc) 25,79 € 133 Signification d'une ordonnance de taxe 25,79 € 134 Signification d'une décision rendue par le Tribunal d'Instance en matière de Droit Local (pouvoir immédiat) 25,79 €"
   },
   "A444-35": {
@@ -399,7 +399,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "59ef14255c65",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Si, à compter de la demande du client, les prestations mentionnées à l'article A. 444-34 sont réalisées dans un délai inférieur à 24 heures, elles donnent lieu à la perception d'un émolument majoré dans les conditions prévues à l'article A. 444-12 ."
   },
   "A444-36": {
@@ -410,7 +410,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "438d00f4f3b7",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 135,137 et 141 du tableau 3-2 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-2 de l'article annexe 4-7) Désignation de la prestation Emolument 135 Mise en demeure de régulariser la vente 20,42 € 137 Commandement de payer avant exécution forcée immobilière 64,48 € 141 Signification du cahier des charges 26,87 €"
   },
   "A444-37": {
@@ -421,7 +421,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "f0953f8adf39",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Donnent également lieu à la perception du droit d'engagement des poursuites prévu à l'article A. 444-15 les prestations figurant aux numéros suivants du tableau 3-2 : 1° Numéro 135 (mise en demeure de régulariser la vente) ; 2° Numéro 137 (commandement de payer avant exécution forcée immobilière)."
   },
   "A444-38": {
@@ -432,7 +432,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "1328fe974492",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros suivants du tableau 3-2 donnent lieu à la perception d'émoluments égaux à six dixièmes des émoluments fixes et proportionnels, et du droit gradué, calculés en application du a de l'article 34 du décret n° 47-817 du 9 mai 1947 relatif aux droits et émoluments des avocats postulants des départements du Haut-Rhin, du Bas-Rhin et de la Moselle : 1° Numéro 136 (requête en inscription hypothèque judiciaire) ; 2° Numéro 138 (requête en vente forcée immobilière) ; 3° Numéro 139 (requête en adhésion vente forcée immobilière) ; 4° Numéro 140 (requête en administration forcée immobilière)."
   },
   "A444-39": {
@@ -443,7 +443,7 @@
    "debut": "2024-03-01",
    "fin": null,
    "hash": "40448f6336c4",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Les prestations figurant aux numéros 143 à 145,146 et 149 du tableau 3-2 donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 3-2 de l'article annexe 4-7) Désignation de la prestation Emolument 143 Sommation de payer ou de délaisser-art 142 loi du 1/06/1924 20,42 € 144 Signification d'un PV de débats-art 147 loi du 1/06/1924 25,79 € 145 Convocation-art 147 loi du 1/06/1924 25,79 € 146 Convocation art 225 loi du 1/06/1924 25,79 € 149 Sommation au Tiers Détenteur (Art. 142 Loi du 1er juin 1924) 20,42 €"
   },
   "A444-40": {
@@ -454,7 +454,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "ef8ad25d3ca0",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-17",
    "text": "Si, à compter de la demande du client, elles sont réalisées dans un délai inférieur à 24 heures, la signification et les convocations mentionnées à l'article A. 444-39 (numéros 144 à 146 du tableau 3-2) donnent lieu à la perception d'un émolument majoré dans les conditions prévues à l'article A. 444-12 ."
   },
   "A444-41": {
@@ -1996,6 +1996,226 @@
    "hash": "75d3dfef70dc",
    "verifie": "2026-12-16",
    "text": "Les actes et formalités relatifs à l'exécution forcée immobilière donnent lieu à la perception d'émoluments conformément au tableau ci-après : Désignation de la prestation Émolument a) Actes et formalités pris en application de l'article 141 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle Demande introductive 75,45 € Désignation du fondé de pouvoir à l'étranger 26,41 € b) Actes et formalités pris en application de l'article 145 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle Requête en désignation du curateur 37,73 € Requête au tribunal des tutelles en nomination d'administrateur des biens de non-présent (article 113 du code civil) 37,73 € c) Actes et formalités pris en application de l'article 147 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle Convocation Rédaction 37,73 € Par convocation 15,09 € Procès-verbal des débats 113,20 € Mise à jour au livre foncier 3,78 € d) Etablissement du cahier des charges prévu par l'article 148 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle 188,66 € e) Désignation d'un fondé de pouvoir (article 21 annexe du code de procédure civile) 26,41 € f) Dépôt de procuration entre les mains du notaire (article 22 annexe du code de procédure civile) Dépôt avec reconnaissance d'écriture et de signature 26,41 € Dépôt sans reconnaissance d'écriture et de signature 18,87 € g) Légalisation de signature (article 22 annexe du code de procédure civile) 18,87 € h) Visite des lieux et procès-verbal 188,86 € i) Publications en application de l'article 150 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle Affichage, par texte et par destinataire 37,73 € Envoi d'exemplaires, par destinataires 15,09 € j) Actes et formalités pris en application en application des articles 153 et 157 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle Procès-verbal d'adjudication, le cahier des charges étant automatiquement rédigé par le notaire Tranches d'assiette Taux applicable De 0 à 6 500 € 7,257 % De 6 501 € à 17 000 € 2,999 % De 17 001 € à 60 000 € 1,995 % Plus de 60 000 € 1,497 % Abandon de procédure 37,73 € k) Déclaration de command prévu par l'article 155 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle 37,73 € l) Notification de séquestre judiciaire de l'immeuble prévue par l'article 164 de la loi du 1er juin 1924, par notification 15,09 € m) Actes et formalités pris en application de l'article 195 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle Distribution amiable Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 501 € à 17 000 € 1,596 % De 17 001 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 % Retrait de procédure 37,73 € n) Actes et formalités relatifs à l'ouverture de la procédure de distribution en application de l'article 196 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle Ouverture de la procédure de distribution-Procès-verbal Procès-verbal d'ouverture 75,46 € Sommation de produire Rédaction 37,73 € Par signification 15,09 € o) Procès-verbal de production prévu par l'article 197 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle 188,86 € p) Actes et formalités relatifs à la collocation prévue par l'article 200 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle Etat de collocation moitié des émoluments pour distribution amiable Clôture de collocation moitié des émoluments pour distribution amiable q) Actes et formalités prévus par l'article 201 de la loi du 1er juin 1924 mettant en vigueur la législation civile française dans les départements du Bas-Rhin, du Haut-Rhin et de la Moselle Fixation du jour Rédaction 37,73 € Par notification 15,09 € Sommation de comparaître et avis Rédaction 37,73 € Par notification 15,09 € r) Mandat de représentation en exécution forcée, administration forcée ou distribution 26,41 €"
+  },
+  "A444-181": {
+   "num": "A444-181",
+   "id": "LEGIARTI000041684873",
+   "cid": "LEGIARTI000033344201",
+   "etat": "VIGUEUR",
+   "debut": "2020-03-01",
+   "fin": null,
+   "hash": "31b6e77e16a7",
+   "verifie": "2026-12-17",
+   "text": "Les actes et formalités relatifs aux ventes réalisées dans le cadre d'une procédure collective donnent lieu à la perception : 1° Des émoluments prévus à l'article A. 444-180 ; 2° S'agissant de la notification aux créanciers de l'ordonnance de vente sur demande du tribunal ou du liquidateur, d'un émolument de 15,09 € par notification."
+  },
+  "A444-182": {
+   "num": "A444-182",
+   "id": "LEGIARTI000041684878",
+   "cid": "LEGIARTI000033344203",
+   "etat": "VIGUEUR",
+   "debut": "2020-03-01",
+   "fin": null,
+   "hash": "ddd0e56d2da7",
+   "verifie": "2026-12-17",
+   "text": "Les actes et formalités relatifs à la procédure de purge donnent lieu à la perception : 1° S'agissant de l'offre de purge, de la moitié des émoluments prévus pour la distribution amiable par l'article A. 444-180 ; 2° S'agissant de la procédure de revente sur surenchère, des émoluments prévus par l'article A. 444-180 ; 3° S'agissant de l'envoi des offres de purge aux huissiers, d'un émolument fixe de 37,73 €."
+  },
+  "A444-183": {
+   "num": "A444-183",
+   "id": "LEGIARTI000041684883",
+   "cid": "LEGIARTI000033344205",
+   "etat": "VIGUEUR",
+   "debut": "2020-03-01",
+   "fin": null,
+   "hash": "62b71e81ec53",
+   "verifie": "2026-12-17",
+   "text": "Les actes et formalités relatifs aux associations et fondations donnent lieu à la perception d'émoluments conformément au tableau ci-après : Désignation de la prestation Émolument a) Rédaction des statuts, en cas d'apport de biens soumis à publicité foncière Tranches d'assiette Taux applicable De 0 à 6 500 € 3,87 % De 6 501 € à 17 000 € 1,596 % De 17 001 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 % b) Requête en inscription de l'association ( article 28 annexe du code de procédure civile ) 37,73 € c) Partage ou dévolution après dissolution Tranches d'assiette Taux applicable De 0 à 6 500 € 4,837 % De 6 501 € à 17 000 € 1,996 % De 17 001 € à 60 000 € 1,33 % Plus de 60 000 € 0,998 %"
+  },
+  "A444-184": {
+   "num": "A444-184",
+   "id": "LEGIARTI000041684889",
+   "cid": "LEGIARTI000033344207",
+   "etat": "VIGUEUR",
+   "debut": "2020-03-01",
+   "fin": null,
+   "hash": "37a0d1fa1309",
+   "verifie": "2026-12-17",
+   "text": "Les pourvois en matière de livre foncier, de certificat d'héritier, de certificat d'exécuteur testamentaire, de certificat de non-dommageabilité, d'associations, d'exécution forcée, d'administration forcée, de partage judiciaire, et de procédure de taxe donnent lieu à à la perception d'un émolument fixe de 98,10 €."
+  },
+  "A444-185": {
+   "num": "A444-185",
+   "id": "LEGIARTI000041684892",
+   "cid": "LEGIARTI000033344209",
+   "etat": "VIGUEUR",
+   "debut": "2020-03-01",
+   "fin": null,
+   "hash": "fa3be6ba8cd9",
+   "verifie": "2026-12-17",
+   "text": "L'établissement d'une procuration en matière de partage judiciaire, d'exécution forcée, de soumission à l'exécution forcée dans un acte, et d'administration forcée donne lieu à la perception d'un émolument fixe de 26,41 €."
+  },
+  "A444-186": {
+   "num": "A444-186",
+   "id": "LEGIARTI000041684895",
+   "cid": "LEGIARTI000033344211",
+   "etat": "VIGUEUR",
+   "debut": "2020-03-01",
+   "fin": null,
+   "hash": "343ad4de59cc",
+   "verifie": "2026-12-17",
+   "text": "La légalisation authentique prévue par l' article 56 du décret n° 2009-1193 du 7 octobre 2009 susvisé , ainsi que la légalisation dans le cadre d'une requête séparée au livre foncier, donne lieu à la perception d'un émolument fixe de 18,86 €."
+  },
+  "A444-187": {
+   "num": "A444-187",
+   "id": "LEGIARTI000052175075",
+   "cid": "LEGIARTI000035190461",
+   "etat": "VIGUEUR",
+   "debut": "2025-09-01",
+   "fin": null,
+   "hash": "ba5f3b3c0954",
+   "verifie": "2026-12-17",
+   "text": "Les prestations figurant au tableau 6 de l' article Annexe 4-7 donnent lieu à la perception d'émoluments fixés conformément aux dispositions respectives des sous-sections 1 à 5 de la présente section. Les remboursements forfaitaires de frais et débours sont régis par la sous-section 6 de cette même section. Les remises sur les émoluments proportionnels sont régies par la sous-section 7 de cette même section. Les émoluments applicables jusqu'au 31 août 2027 sont ceux qui sont prévus par la présente section."
+  },
+  "A444-188": {
+   "num": "A444-188",
+   "id": "LEGIARTI000035190672",
+   "cid": "LEGIARTI000035190465",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "912140397ef2",
+   "verifie": "2026-12-17",
+   "text": "En matière de saisie immobilière et de licitation, sauf dispositions contraires, l'intérêt du litige correspond au prix d'adjudication du bien. En cas de vente par lots, l'intérêt du litige correspond au prix de chaque lot, sauf si l'adjudication a lieu après réunion totale ou partielle des lots mis en vente. Pour les demandes en partage, l'intérêt du litige est défini selon les règles applicables à l'assiette des émoluments des notaires précisées aux articles A. 444-54 et A. 444-55 . En matière de sûretés judiciaires, l'intérêt du litige correspond au montant de la garantie prise en sûreté."
+  },
+  "A444-189": {
+   "num": "A444-189",
+   "id": "LEGIARTI000035190674",
+   "cid": "LEGIARTI000035190467",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "1ec9bf52c16d",
+   "verifie": "2026-12-17",
+   "text": "Le cas échéant, le montant des dommages et intérêts prononcés par le juge est pris en compte pour l'évaluation de l'intérêt du litige."
+  },
+  "A444-190": {
+   "num": "A444-190",
+   "id": "LEGIARTI000035190679",
+   "cid": "LEGIARTI000035190469",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "ce4a5a0d061f",
+   "verifie": "2026-12-17",
+   "text": "L'assiette de l'émolument est arrondie à l'euro le plus proche."
+  },
+  "A444-191": {
+   "num": "A444-191",
+   "id": "LEGIARTI000039000802",
+   "cid": "LEGIARTI000035190473",
+   "etat": "VIGUEUR",
+   "debut": "2019-09-01",
+   "fin": null,
+   "hash": "ef82f9268b51",
+   "verifie": "2026-12-17",
+   "text": "I. – A l'exception des cas mentionnés au II et au III, les actes réalisés en matière de saisie immobilière et de licitation par adjudication judiciaire (numéros 1,2 et 3 du tableau 6) donnent lieu à la perception de l'émolument perçu par les notaires en application du 1° de l'article A. 444-102 , ainsi réparti entre les avocats en cause : 1° L'avocat poursuivant en perçoit les trois quarts ; 2° L'avocat de l'adjudicataire en perçoit le quart restant. II. – En cas de surenchère, l'avocat ayant poursuivi la première vente et l'avocat surenchérisseur perçoivent ensemble l'émolument prévu au 1° du I. Le rapport entre l'émolument de l'un et de l'autre doit être égal au rapport entre, d'une part, le prix d'adjudication primitif et, d'autre part, la différence entre le prix d'adjudication sur la surenchère et le prix d'adjudication primitif. III. – En cas de réitération d'enchère, l'avocat poursuivant perçoit la totalité de l'émolument prévu au I. IV. – En cas d'abandon de la procédure après le dépôt du cahier des conditions de vente ou du cahier des charges, il est alloué à l'avocat poursuivant 37,5 % de l'émolument prévu au I, sur le montant de la mise à prix. V. – En cas de vente amiable sur autorisation judiciaire, ou de vente de gré à gré dans les conditions prévues au deuxième alinéa de l'article L. 322-1 du code des procédures civiles d'exécution l'avocat poursuivant perçoit l'émolument perçu par les notaires en application de l'article A. 444-91 ."
+  },
+  "A444-192": {
+   "num": "A444-192",
+   "id": "LEGIARTI000043938982",
+   "cid": "LEGIARTI000035190475",
+   "etat": "VIGUEUR",
+   "debut": "2021-08-16",
+   "fin": null,
+   "hash": "4a0aea6dc425",
+   "verifie": "2026-12-17",
+   "text": "Les actes réalisés en matière de distribution du prix (numéro 4 du tableau 6) donnent lieu à la perception de l'émolument perçu par les mandataires judiciaires en application de l'article A. 663-28 . Lorsque la distribution est soumise aux dispositions de l'article R. 332-1 du code des procédures civiles d'exécution, cet émolument est réduit de moitié."
+  },
+  "A444-193": {
+   "num": "A444-193",
+   "id": "LEGIARTI000035190691",
+   "cid": "LEGIARTI000035190477",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "f1bc7de27c0b",
+   "verifie": "2026-12-17",
+   "text": "Les formalités accomplies en matière de saisie immobilière et de licitation par adjudication judiciaire donnent lieu à la perception des émoluments suivants : NUMÉRO DE LA PRESTATION (tableau 6 de l'article Annexe 4-7) DÉSIGNATION DE LA PRESTATION ÉMOLUMENT 5 Réquisitions et demandes de renseignements sur la personne du débiteur saisi 11,54 €, pour l'ensemble 6 Réquisitions et demandes de renseignements sur l'immeuble saisi 11,54 €, par réquisition ou demande 7 Rédaction du bordereau de publication et éventuellement du bordereau rectificatif, en application des articles R. 321-6 et R. 321-7 du code des procédures civiles d'exécution 1,15 €, par page 8 Publication du commandement de payer au service de la publicité foncière 346,16 € 9 Publication au service de la publicité foncière de la décision de justice ordonnant la suspension des voies d'exécution, le report de la vente ou la prorogation du commandement de payer, en application de l'article R. 321-22 du code des procédures civiles d'exécution 346,16 € 10 Rédaction de la dénonciation au conjoint du commandement de payer en application du premier alinéa de l'article R. 321-1 du code des procédures civiles d'exécution 15,38 € 11 S'il existe un tiers détenteur de l'immeuble saisi, rédaction du commandement à fin de saisie à tiers détenteur, en application de l'article R. 321-4 du code des procédures civiles d'exécution 1,15 €, par page 12 Mention en marge de publication du commandement de payer de l'assignation à comparaître à l'audience d'orientation et des dénonciations, en application de l'article R. 322-9 du code des procédures civiles d'exécution 3,85 € 13 Rédaction du cahier des conditions de la vente ou du cahier des charges 0,38 €, par page 14 Dépôt au greffe du cahier des conditions de la vente, de la copie de l'assignation et du procès-verbal de descriptif de l'immeuble saisi, en application des articles R. 322-10 et R. 322-11 du code des procédures civiles d'exécution 19,23 € 15 Dire au cahier des conditions de la vente pour renseignements complémentaires 19,23 € 16 Rédaction d'une signification de jugement à avocat et à partie 15,38 € 17 Lettre en recommandé avec accusé de réception au syndic de copropriété concernant l'amiante et l'état de l'immeuble saisi, en application des articles R. 1334-14 à R. 1334-29-7 du code de la santé publique 57,69 € 18 Déclaration au greffe pour informations complémentaires 19,23 € 19 Si l'immeuble saisi est soumis à un droit de préemption urbain, rédaction de la déclaration d'intention d'aliéner et envoi en mairie en cinq exemplaires 38,46 € 20 Formalités de publicité légale prévues aux articles R. 322-32 à R. 322-70 du code des procédures civiles d'exécution 38,46 €, par insertion 21 Dépôt au greffe de l'avis de publicité pour apposition 19,23 € 22 Lettre en recommandé avec accusé de réception au locataire ou, si l'immeuble est occupé par le propriétaire, à la mairie, en application de l'article L. 616 du code de la construction et de l'habitation 15,38 € 23 Rédaction d'une notification aux fins de purge des droits de préemption et de substitution, en application de l'article 10 de la loi n° 75-1351 du 31 décembre 1975 relative à la protection des occupants de locaux à usage d'habitation 38,46 € 24 Levée auprès du greffe du certificat constatant le défaut de consignation du prix ou de paiement des frais, en application de l'article R. 322-67 du code des procédures civiles d'exécution 57,60 € 25 Rédaction d'une sommation de payer à l'avocat de l'adjudicataire 15,38 € 26 Déclaration d'adjudicataire au greffe, en application de l'article R. 322-46 du code des procédures civiles d'exécution 19,23 € 27 Concernant les lots de copropriété, notification au syndic de l'avis de mutation en application de l'article 5-1 du décret n° 67-223 du 17 mars 1967 15,38 € 28 Concernant les lots de copropriété, notification au syndic du transfert de propriété en application de l'article 6 du décret n° 67-223 du 17 mars 1967 15,38 € 29 Concernant les lots de copropriété, notification aux créanciers inscrits de l'opposition à la vente formulée par le syndic, en application de l'article 6-1 du décret n° 67-223 du 17 mars 1967 15,38 € 30 Dépôt d'une déclaration de surenchère au greffe du juge de l'exécution 19,23 € 31 Rédaction de la dénonciation de la surenchère au créancier poursuivant, au premier adjudicataire et au débiteur saisi au greffe 15,38 € 32 S'il n'existe qu'un seul créancier, notification au débiteur du montant versé au créancier poursuivant, en application de l'article R. 332-1 du code des procédures civiles d'exécution 15,38 € 33 S'il existe plusieurs créanciers Notification de la demande de la déclaration actualisée des créances, en application de l'article R. 332-2 du code des procédures civiles d'exécution 15,38 € 34 Notification du projet de distribution du prix aux créanciers, en application des articles R. 332-4 et R. 332-5 du code des procédures civiles d'exécution 15,38 € 35 Notification du projet de distribution du prix au syndic de copropriété, au débiteur saisi et au Trésor public 15,38 € 36 Réquisition auprès du service de la publicité foncière aux fins de radiation des inscriptions et publications 3,85 €, par réquisition"
+  },
+  "A444-194": {
+   "num": "A444-194",
+   "id": "LEGIARTI000035190693",
+   "cid": "LEGIARTI000035190481",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "97bcd1ba8cb9",
+   "verifie": "2026-12-17",
+   "text": "I. – Les actes réalisés dans le cadre d'une demande contestée en partage de biens meubles ou immeubles, y compris en cas de licitation par adjudication volontaire (numéro 37 du tableau 6), donnent lieu à la perception : 1° En cas d'instance contradictoire, d'un émolument proportionnel selon le barème suivant : TRANCHES D'ASSIETTE TAUX APPLICABLE De 0 à 1068 € 3,6 % De 1 069 € à 2 135 € 2,4 % De 2 136 € à 3 964 € 1,2 % De 3 965 à 9 147 € 0,6 % Plus de 9 147 € 0,3 % 2° En cas d'instance par défaut : a) Si l'instance est terminée par un jugement par défaut susceptible d'opposition, d'un émolument proportionnel correspondant à 25 % de celui fixé au 1° ; b) Si l'instance est terminée par un jugement réputé contradictoire, d'un émolument proportionnel correspondant à 50 % de celui fixé au 1° ; c) Dans le cas mentionné au b, en cas de pluralité de demandeurs ou de défendeurs, et lorsqu'au moins un avocat a déposé des conclusions, de l'émolument fixé au 1°. II. – Les actes réalisés dans le cadre d'une demande non contestée en partage de biens immeubles (numéro 38 du tableau 6) donnent lieu à la perception de la moitié de l'émolument fixé au I."
+  },
+  "A444-195": {
+   "num": "A444-195",
+   "id": "LEGIARTI000035190695",
+   "cid": "LEGIARTI000035190483",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "c66e628f1814",
+   "verifie": "2026-12-17",
+   "text": "Les actes réalisés dans le cadre d'une demande contestée en homologation du projet d'état liquidatif des biens à partager (numéro 39 du tableau 6) donnent lieu à la perception de l'émolument fixé au I de l'article A. 444-194."
+  },
+  "A444-196": {
+   "num": "A444-196",
+   "id": "LEGIARTI000035190697",
+   "cid": "LEGIARTI000035190485",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "3b72f6d6adc7",
+   "verifie": "2026-12-17",
+   "text": "La publication du jugement au service de la publicité foncière (numéro 40 du tableau 6) donne lieu à la perception d'un émolument fixe de 346,16 €."
+  },
+  "A444-197": {
+   "num": "A444-197",
+   "id": "LEGIARTI000035190703",
+   "cid": "LEGIARTI000035190489",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "d61b660ace79",
+   "verifie": "2026-12-17",
+   "text": "Les actes réalisés pour l'inscription d'une sûreté judiciaire avec demande d'obtention d'un titre exécutoire (numéro 41 du tableau 6) donnent lieu à la perception de l'émolument fixé au 1° de l'article A. 444-194 ."
+  },
+  "A444-198": {
+   "num": "A444-198",
+   "id": "LEGIARTI000035190709",
+   "cid": "LEGIARTI000035190491",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "894c2a97b7c3",
+   "verifie": "2026-12-17",
+   "text": "Les actes réalisés pour l'inscription d'une sûreté judiciaire sans demande d'obtention d'un titre exécutoire (numéro 42 du tableau 6) donnent lieu à la perception de la moitié de l'émolument fixé au 1° de l'article A. 444-194 ."
+  },
+  "A444-199": {
+   "num": "A444-199",
+   "id": "LEGIARTI000035190721",
+   "cid": "LEGIARTI000035190493",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "d13b31b2d140",
+   "verifie": "2026-12-17",
+   "text": "Les formalités accomplies en matière de sûretés judiciaires donnent lieu à la perception des émoluments suivants : NUMÉRO DE LA PRESTATION (tableau 6 de l'article Annexe 4-7) DÉSIGNATION DE LA PRESTATION ÉMOLUMENT 43 Réquisitions et demandes de renseignements sur la personne du débiteur 11,54 €, pour l'ensemble 44 Réquisitions et demandes de renseignements sur l'immeuble 11,54 €, par réquisition ou demande 45 Réquisitions et demandes de renseignements sur la société 11,54 €, par réquisition ou demande 46 Formalités de publicité provisoire, en application des articles R. 532-1 à R. 532-9 du code des procédures civiles d'exécution Tranches d'assiette Taux applicable De 0 à 6 500 € 2,630 % De 6 500 € à 17 000 € 1,085 % De 17 000 € à 60 000 € 0,723 % Plus de 60 000 € 0,542 % 47 Formalités de publicité définitive en application des articles R. 533-1 à R. 533-6 du code des procédures civiles d'exécution Tranches d'assiette Taux applicable De 0 à 6 500 € 2,630 % De 6 500 € à 17 000 € 1,085 % De 17 000 € à 60 000 € 0,723 % Plus de 60 000 € 0,542 %"
+  },
+  "A444-200": {
+   "num": "A444-200",
+   "id": "LEGIARTI000035190723",
+   "cid": "LEGIARTI000035190497",
+   "etat": "VIGUEUR",
+   "debut": "2017-09-01",
+   "fin": null,
+   "hash": "2f085190bf96",
+   "verifie": "2026-12-17",
+   "text": "Les actes et formalités réalisés en matière d'incidents (numéro 48 du tableau 6) donnent lieu aux émoluments suivants : 1° Si l'incident présente le caractère d'une demande principale, l'avocat perçoit l'émolument fixé à l'article A. 444-194 ; 2° Si l'incident n'a pas le caractère d'une demande principale et donne lieu à un jugement mettant fin à la procédure, l'avocat perçoit la moitié de l'émolument fixé au 1° de l'article A. 444-194."
   }
  }
 }
