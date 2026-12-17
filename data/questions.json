@@ -353,6 +353,24 @@
    "nature": "fonction",
    "auteur": "Claude",
    "cree": "2026-12-17T18:59:33Z"
+  },
+  {
+   "id": "cl-parametres-etude",
+   "titre": "Écran « Paramètres de l'étude »",
+   "description": "Rassembler dans un écran les habitudes de l'étude, aujourd'hui écrites dans le code : modèles de formalités par type d'acte, nombre de pages par défaut, débours habituels, provision sur débours, arrondi, forfaits des actes à émolument fixe, identité de l'office sur le Projet de taxe, département par défaut. Préalable pour configurer une autre étude en quelques rendez-vous (voir la partie business de l'étude de faisabilité).",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Maxime",
+   "cree": "2026-12-17T19:14:11Z"
+  },
+  {
+   "id": "cl-import-pretaxe",
+   "titre": "Import d'une pré-taxe Notafrais",
+   "description": "Déposer le PDF d'une pré-taxe Notafrais : Not'axe en lit les lignes (codes, quantités, montants, débours) et en déduit le modèle de formalités et de débours de l'acte, à valider avant de l'enregistrer dans les paramètres de l'étude. Sert aussi à vérifier un calcul : Not'axe compare son résultat au total du PDF.",
+   "zone": "Acte",
+   "nature": "fonction",
+   "auteur": "Maxime",
+   "cree": "2026-12-17T19:14:12Z"
   }
  ]
 }
