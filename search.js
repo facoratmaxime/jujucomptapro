@@ -112,8 +112,9 @@ const Search = (() => {
     // section of a node, and the "card" folder (direct child of a section) it belongs to
     const locate = (n) => {
       let x = n, card = null;
-      while (x && x.parent && x.parent !== comptaId) { card = x; x = byId.get(x.parent); }
-      if (!x || x.parent !== comptaId) return null;
+      const ids = [].concat(comptaId);
+      while (x && x.parent && !ids.includes(x.parent)) { card = x; x = byId.get(x.parent); }
+      if (!x || !ids.includes(x.parent)) return null;
       return { sec: sections.find((s) => s.nom === x.name), secDir: x, card: card && card.kind === 'directory' ? card : null };
     };
     const readFiche = async (dir) => {

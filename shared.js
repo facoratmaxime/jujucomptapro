@@ -4,10 +4,12 @@
 
 const Shared = (() => {
   const cache = new Map(); // name -> { k: { v, u } }
+  // the studies' list and settings are shared by every study (Commun); the other stores belong to the active study
+  const dirOf = (name) => (name === 'parametres' ? FS.commun() : FS.root());
   const fileRe = (name) => new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?: \\(conflit[^)]*\\))?\\.json$');
 
   async function load(name) {
-    const root = await FS.root(), re = fileRe(name);
+    const root = await dirOf(name), re = fileRe(name);
     const files = (await FS.list(root)).filter((n) => n.kind === 'file' && re.test(n.name));
     const data = {};
     for (const f of files) {
@@ -22,7 +24,7 @@ const Shared = (() => {
     const data = cache.get(name) || {};
     // removed keys are kept 60 days, so an older copy from another device does not bring them back
     for (const [k, e] of Object.entries(data)) if (e.v == null && Date.now() - e.u > 60 * 86400000) delete data[k];
-    await FS.write(await FS.root(), name + '.json', JSON.stringify(data), 'application/json');
+    await FS.write(await dirOf(name), name + '.json', JSON.stringify(data), 'application/json');
   }
   const data = async (name) => cache.get(name) || load(name);
   async function get(name, key) { return (await data(name))[key]?.v ?? null; }

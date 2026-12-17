@@ -31,7 +31,10 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let root = null;        // root node ("Not'axe")
-let compta = null;      // root/Comptabilité
+let compta = null;      // Études/<study>/Comptabilité
+let communCompta = null; // Commun/Comptabilité: reference texts shared by every study
+// folder of a section: the reference texts are common to every study, the rest belongs to the active study
+const secDir = (sec, create = true) => FS.dir(COMMUN_SECS.includes(sec.id) ? communCompta : compta, sec.nom, create);
 let current = null;     // displayed section
 let rerender = null;    // redraws the current screen (after a sync brought changes)
 let formDirty = false;  // unsaved text in the current screen
@@ -103,10 +106,14 @@ async function boot() {
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   const setHH = () => document.documentElement.style.setProperty('--hh', $('.top').offsetHeight + 'px');
   addEventListener('resize', setHH); setHH();
+  try { if (!localStorage.getItem('jcp.etudeDossier')) localStorage.setItem('jcp.etude', 'test'); } catch { /* private mode */ }
+  // before 3.51 everything sat at the top of the Not'axe folder: now one folder per study
+  if (await Etudes.migrate()) Shared.forget(); // stores read before the move are read again from their new place
   root = await FS.root();
   compta = await sub(root, 'Comptabilité');
+  communCompta = await sub(await FS.commun(), 'Comptabilité');
   await sub(root, 'Ressources humaines');
-  for (const s of SECTIONS) await sub(compta, s.nom);
+  for (const s of SECTIONS) await secDir(s);
   Drive.reviewer = SyncReview.open; // window to accept or refuse the changes before a sync
   Drive.on(renderStatus);
   Drive.onRemoteChange(() => { Shared.forget(); setTimeout(Search.indexPdfs, 1500);
@@ -225,7 +232,7 @@ addEventListener('beforeunload', (e) => { if (formDirty) { e.preventDefault(); e
 
 async function show(sec) {
   current = sec; renderNav();
-  const dir = await sub(compta, sec.nom);
+  const dir = await secDir(sec);
   if (sec.type === 'multi') return viewMulti(sec, dir);
   if (sec.type === 'flat') return viewFolder(dir, { title: sec.nom, sec, flat: true });
   return viewFiles(sec, dir);
@@ -555,7 +562,7 @@ async function viewFolder(dir, opts) {
     const code = (dir.name.match(/^(\d{3})\b/) || [])[1] || (fiche.numero && /^\d{3}$/.test(fiche.numero) ? fiche.numero : null)
       || ((fiche.tableau || '').match(/n°\s*(\d{3})\b/) || [])[1] || null;
     const asec = SECTIONS.find((s) => s.id === 'actes'), lies = [];
-    if (code) for (const d of (await entries(await sub(compta, asec.nom))).filter((x) => x.kind === 'directory')) {
+    if (code) for (const d of (await entries(await secDir(asec))).filter((x) => x.kind === 'directory')) {
       const af = (await readJSON(d, FICHE_FILE)) || {};
       const hit = (af.formalitesListe || []).find((x) => x.code === code) || (!af.formalitesListe && new RegExp(`\\b${code}\\b`).test(af.formalites || '') ? { cas: 'toujours' } : null);
       if (hit) lies.push({ d, cas: hit.cas, qte: hit.qte });
@@ -568,7 +575,7 @@ async function viewFolder(dir, opts) {
   if (taxe && sec.listeFormalites !== false) {
     // every formality of the section: code (n° in table 5, or a name starting with the code), name, unit amount (its base)
     const fsec = SECTIONS.find((s) => s.id === 'formalites'), all = [];
-    for (const d of (await entries(await sub(compta, fsec.nom))).filter((x) => x.kind === 'directory')) {
+    for (const d of (await entries(await secDir(fsec))).filter((x) => x.kind === 'directory')) {
       const ff = (await readJSON(d, FICHE_FILE)) || {};
       const tabNum = ((ff.tableau || '').match(/n°\s*(\d{3})/) || [])[1];
       const code = (d.name.match(/^(\d{3})\b/) || [])[1] || (ff.numero && /^\d{3}$/.test(ff.numero) ? ff.numero : null) || tabNum;
@@ -619,7 +626,7 @@ async function fillArticles() {
   let n = 0;
   try {
     for (const sec of SECTIONS.filter((s) => s.type === 'multi')) {
-      const sd = await sub(compta, sec.nom);
+      const sd = await secDir(sec);
       for (const d of (await entries(sd)).filter((x) => x.kind === 'directory')) {
         const pdfs = (await entries(d)).filter((x) => x.kind === 'file' && /\.pdf$/i.test(x.name));
         if (!pdfs.length) continue;
@@ -719,7 +726,7 @@ async function viewControle(opts = {}) {
     // candidate acts and formalities with their sheets
     const cards = [];
     for (const sec of SECTIONS.filter((s) => s.cat && s.modeles !== false)) {
-      const sd = await sub(compta, sec.nom);
+      const sd = await secDir(sec);
       for (const d of (await entries(sd)).filter((x) => x.kind === 'directory')) cards.push({ d, sec, name: d.name, fiche: (await readJSON(d, FICHE_FILE)) || {} });
     }
     $('#toast').hidden = true;
@@ -1018,7 +1025,7 @@ function anomalyKind(t) {
 async function homeData() {
   const all = (await Nodes.all()).filter((n) => !n.deleted);
   const byId = new Map(all.map((n) => [n.id, n]));
-  const secDirs = new Map(all.filter((n) => n.parent === compta.id && n.kind === 'directory').map((n) => [n.id, SECTIONS.find((s) => s.nom === n.name)]));
+  const secDirs = new Map(all.filter((n) => (n.parent === compta.id || n.parent === communCompta.id) && n.kind === 'directory').map((n) => [n.id, SECTIONS.find((s) => s.nom === n.name)]));
   const memo = new Map();
   const cardOf = (n) => {
     if (memo.has(n.id)) return memo.get(n.id);
@@ -1261,7 +1268,7 @@ async function viewGlossaire() {
   const arts = new Map(); // ref -> { ref, code, principal: [], cite: [] }
   let folders = 0;
   for (const sec of SECTIONS.filter((s) => s.type === 'multi')) {
-    const sd = await sub(compta, sec.nom);
+    const sd = await secDir(sec);
     for (const d of (await entries(sd)).filter((x) => x.kind === 'directory')) {
       const f = await readJSON(d, FICHE_FILE); if (!f) continue;
       const add = (ref, kind) => {
@@ -1323,7 +1330,7 @@ async function viewSearch(q) {
   rerender = () => viewSearch(q);
   $('#nav').classList.remove('open');
   if ($('#gs').value.trim() !== q) $('#gs').value = q;
-  const hits = await Search.run(q, { sections: SECTIONS, comptaId: compta.id, ficheFile: FICHE_FILE, notesFile: NOTES_FILE, modelesDir: MODELES });
+  const hits = await Search.run(q, { sections: SECTIONS, comptaId: [compta.id, communCompta.id], ficheFile: FICHE_FILE, notesFile: NOTES_FILE, modelesDir: MODELES });
   if ($('#gs').value.trim() !== q) return; // a newer search is on its way
   const icon = { dossier: '📁', rubrique: '🗂', fichier: '📄' };
   const groups = SECTIONS.map((s) => [s, hits.filter((h) => h.sec === s)]).filter(([, l]) => l.length);
@@ -1457,7 +1464,7 @@ const AppHistory = (() => {
   const enc = encodeURIComponent;
   async function rel(dir) { // folder names below the section folder, e.g. "/Vente dans l’ancien"
     const names = [];
-    for (let n = dir; n && n.parent && n.parent !== compta.id; n = await Nodes.get(n.parent)) names.unshift(n.name);
+    for (let n = dir; n && n.parent && n.parent !== compta.id && n.parent !== communCompta.id; n = await Nodes.get(n.parent)) names.unshift(n.name);
     return names.length ? '/' + names.map(enc).join('/') : '';
   }
   async function hashOf(name, args) {
@@ -1534,7 +1541,7 @@ const AppHistory = (() => {
     const parts = String(h || '').replace(/^#/, '').split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
     const [p0, p1, p2] = parts, secOf = (id) => SECTIONS.find((x) => x.id === id);
     const walk = async (sec, names) => { // folder by its names below the section folder
-      let d = await sub(compta, sec.nom);
+      let d = await secDir(sec);
       for (const n of names.filter(Boolean)) { const x = await FS.find(d, n); if (!x || x.kind !== 'directory') return null; d = x; }
       return d;
     };

@@ -150,7 +150,10 @@ const Drive = (() => {
     const rootNode = L.get(ROOT_ID);
     const lpath = (n) => { const a = []; for (let x = n; x && x.id !== ROOT_ID; x = L.get(x.parent)) a.unshift(x.name); return a.join(' › '); };
     const rpath = (f) => { const a = []; for (let x = f; x && x.id !== rootNode.driveId; x = byId.get(x.parents?.[0])) a.unshift(normName(x.name)); return a.join(' › '); };
-    const auto = (name, parentIsRoot) => parentIsRoot && AUTO.test(name);
+    // the shared JSON stores sit at the top of a study folder (Études/<study>), in Commun, or at the root (before studies)
+    const storeDir = (id) => { const n = L.get(id), p = n && L.get(n.parent);
+      return id === ROOT_ID || (!!n && n.parent === ROOT_ID && n.name === COMMUN_DIR) || (!!p && p.parent === ROOT_ID && p.name === ETUDES_DIR); };
+    const auto = (name, inStoreDir) => inStoreDir && AUTO.test(name);
     const items = [], seen = new Set([ROOT_ID]);
     const countIn = (f) => { let c = 0; for (const k of kids.get(f.id) || []) c += 1 + countIn(k); return c; };
     const queue = [[rootNode.driveId, rootNode]];
@@ -164,7 +167,7 @@ const Drive = (() => {
           if (!P) continue; // inside a new folder: counted with it
           const twin = local.find((x) => x.parent === P.id && !x.driveId && !x.deleted && x.name === name && (x.kind === 'directory') === isDir);
           if (twin) { seen.add(twin.id); if (isDir) queue.push([f.id, twin]); continue; } // same item made on both sides: merged automatically
-          if (!auto(name, P.id === ROOT_ID)) items.push({ id: 'in:' + f.id, dir: 'in', type: 'new', kind: isDir ? 'directory' : 'file', path: rpath(f), f, count: isDir ? countIn(f) : 0 });
+          if (!auto(name, storeDir(P.id))) items.push({ id: 'in:' + f.id, dir: 'in', type: 'new', kind: isDir ? 'directory' : 'file', path: rpath(f), f, count: isDir ? countIn(f) : 0 });
           if (isDir) queue.push([f.id, null]);
           continue;
         }
@@ -172,7 +175,7 @@ const Drive = (() => {
         if (!n.deleted && n.driveMtime !== f.modifiedTime) {
           const contentChanged = !isDir && n.md5 !== f.md5Checksum;
           const moved = name !== n.name || (P && n.parent !== P.id);
-          if (auto(name, P?.id === ROOT_ID)) { /* merged by the app */ }
+          if (auto(name, !!P && storeDir(P.id))) { /* merged by the app */ }
           else if (n.dirty && contentChanged && n.cdirty) items.push({ id: 'cf:' + n.id, dir: 'conflict', type: 'mod', kind: n.kind, path: lpath(n), n, f });
           else if (!n.dirty && contentChanged) items.push({ id: 'in:' + f.id, dir: 'in', type: 'mod', kind: n.kind, path: lpath(n), n, f, also: moved ? rpath(f) : '' });
           else if (!n.dirty && moved) items.push({ id: 'in:' + f.id, dir: 'in', type: 'ren', kind: n.kind, path: lpath(n), n, f, to: rpath(f) });
@@ -183,13 +186,13 @@ const Drive = (() => {
     // deleted on Drive (another device): only the top-most item
     const gone = local.filter((n) => n.id !== ROOT_ID && n.driveId && !seen.has(n.id) && !n.deleted);
     const goneIds = new Set(gone.map((n) => n.id));
-    for (const n of gone) if (!goneIds.has(n.parent) && !auto(n.name, n.parent === ROOT_ID))
+    for (const n of gone) if (!goneIds.has(n.parent) && !auto(n.name, storeDir(n.parent)))
       items.push({ id: 'in:del:' + n.id, dir: 'in', type: 'del', kind: n.kind, path: lpath(n), n, count: local.filter((x) => { for (let y = x; y; y = L.get(y.parent)) if (y.parent === n.id) return true; return false; }).length });
     // changes made on this device
     const conflictIds = new Set(items.filter((i) => i.dir === 'conflict').map((i) => i.n.id));
     const isNew = (n) => !n.driveId;
     for (const n of local) {
-      if (n.id === ROOT_ID || conflictIds.has(n.id) || auto(n.name, n.parent === ROOT_ID) || !(n.dirty || n.deleted)) continue;
+      if (n.id === ROOT_ID || conflictIds.has(n.id) || auto(n.name, storeDir(n.parent)) || !(n.dirty || n.deleted)) continue;
       const P = L.get(n.parent);
       if (n.deleted) { if (!P?.deleted) items.push({ id: 'out:' + n.id, dir: 'out', type: 'del', kind: n.kind, path: lpath(n), n }); continue; }
       if (isNew(n)) { if (P && !isNew(P) || n.parent === ROOT_ID) items.push({ id: 'out:' + n.id, dir: 'out', type: 'new', kind: n.kind, path: lpath(n), n, count: local.filter((x) => { for (let y = x; y; y = L.get(y.parent)) if (y.parent === n.id) return true; return false; }).length }); continue; }
@@ -246,7 +249,7 @@ const Drive = (() => {
     for (const f of remote) for (const p of f.parents || []) { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(f); }
 
     /* 1. root folder "Base de taxation" (tagged with an appProperty) */
-    await FS.root();
+    await FS.top();
     let local = await Nodes.all();
     const root = local.find((n) => n.id === ROOT_ID);
     const rootF = remote.filter((f) => f.mimeType === FOLDER && f.appProperties?.jujucompta === 'root')
@@ -320,6 +323,9 @@ const Drive = (() => {
               md5: f.md5Checksum, size: +f.size || 0, mime: f.mimeType, dirty: false, rev: 0, hasBlob: false, mtime: Date.parse(f.modifiedTime) || Date.now() };
             await Nodes.put(n); local.push(n); changed = true;
           }
+        } else if (!n.deleted && !n.dirty && n.parent !== P.id && n.driveMtime === f.modifiedTime) {
+          // moved on another device (Drive keeps the modification time of a moved item)
+          await Nodes.update(n.id, (x) => { x.name = name; x.parent = P.id; }); changed = true;
         } else if (!n.deleted && n.driveMtime !== f.modifiedTime) {
           const contentChanged = !isDir && n.md5 !== f.md5Checksum;
           if (!n.dirty) {

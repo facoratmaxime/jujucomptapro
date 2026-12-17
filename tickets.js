@@ -21,6 +21,7 @@ function tkFixDate(e, x, add, key) {
   add[key] = { ...t, cree: at, ...(t.maj === t.cree ? { maj: at } : {}) };
 }
 async function tkImportQuestions() {
+  if (typeof Params !== 'undefined' && Params.actif() !== 'test') return 0; // Claude's questions and backlog are for the TEST study
   let q = null;
   try { const r = await fetch('data/questions.json', { cache: 'no-cache' }); if (r.ok) { q = await r.json(); await kvSet('questions', q); } } catch { /* offline */ }
   if (!q) q = await kvGet('questions');

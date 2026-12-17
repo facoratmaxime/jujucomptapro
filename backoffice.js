@@ -7,9 +7,11 @@ const Params = {
     ['pretVente', 'Prêt dans l’acte de vente'], ['pretSeul', 'Prêt hypothécaire seul']],
   DEBOURS: [['standard', 'Débours habituels (vente, prêt)'], ['terrain', 'Débours d’une vente de terrain']],
   // the offices (clients) set up in the app; for now one study, "TEST", where Justine refines the models
-  async etudes() { return (await Shared.get('parametres', 'etudes')) || [{ id: 'test', nom: 'TEST' }]; },
+  async etudes() { return (await Shared.get('parametres', 'etudes')) || [{ id: 'test', nom: 'TEST', dossier: 'TEST' }]; },
   actif() { try { return localStorage.getItem('jcp.etude') || 'test'; } catch { return 'test'; } },
-  setActif(id) { try { localStorage.setItem('jcp.etude', id); } catch { /* private mode */ } Params.chip(); },
+  // switching study changes the working folder (Études/<study>): the app restarts on it
+  setActif(id, dossier) { try { localStorage.setItem('jcp.etude', id); if (dossier) localStorage.setItem('jcp.etudeDossier', dossier); } catch { /* private mode */ } Params.chip(); },
+  dossierOf: (e) => e.dossier || (e.id === 'test' ? 'TEST' : e.nom),
   // the study this device works on, shown in the top bar
   async chip() {
     const b = document.getElementById('etudeChip'); if (!b) return;
@@ -26,6 +28,48 @@ const Params = {
     return { cfg: { ...cfg, provision: gen.provision, arrondi: gen.arrondi, dept: gen.dept }, defauts: d };
   },
   async apply() { try { PT.configure((await Params.load()).cfg); } catch { /* defaults stay */ } Params.chip(); },
+};
+
+/* ---------- one folder per study in the Drive: Not'axe/Études/<study>/… and Not'axe/Commun/… ----------
+ * Before 3.51 everything sat at the top of the Not'axe folder. At start-up, whatever is still there is moved:
+ * the reference texts to Commun/Comptabilité, the studies' settings to Commun, all the rest to Études/TEST.
+ * Moving keeps each item's Drive id, so the next sync moves them on Drive too (nothing is sent again). */
+const COMMUN_SECS = ['dg', 'reglements', 'modif2018', 'deonto', 'circulaires']; // reference texts, the same for every study
+const Etudes = {
+  async move(n, dest) {
+    const same = await FS.find(dest, n.name);
+    if (same && same.id !== n.id) {
+      if (same.kind === 'directory' && n.kind === 'directory') { // the same folder on both sides: merge their contents
+        for (const c of await FS.list(n)) await Etudes.move(c, same);
+        await FS.remove(n); return;
+      }
+      if (n.kind === 'file' && !/\.json$/.test(n.name)) { const i = n.name.lastIndexOf('.'), st = ` (conflit ${new Date().toLocaleDateString('fr-FR').replace(/\//g, '-')})`; await FS.rename(n, i > 0 ? n.name.slice(0, i) + st + n.name.slice(i) : n.name + st); n = await Nodes.get(n.id); }
+      else if (n.kind === 'file') { // a JSON store already there: keep both, the app merges "(conflit …)" copies key by key
+        const base = n.name.replace(/\.json$/, ''); await FS.rename(n, `${base} (conflit ${Date.now()}).json`); n = await Nodes.get(n.id);
+      }
+    }
+    await Nodes.update(n.id, (x) => { x.parent = dest.id; x.dirty = true; x.rev = (x.rev || 0) + 1; x.mtime = Date.now(); });
+  },
+  async copyTree(src, dest) {
+    for (const c of await FS.list(src)) {
+      if (c.kind === 'directory') await Etudes.copyTree(c, await FS.dir(dest, c.name));
+      else if (!(await FS.find(dest, c.name))) { try { await FS.write(dest, c.name, await FS.blob(c), c.mime); } catch { /* not on this device: skipped */ } }
+    }
+  },
+  async migrate() {
+    const top = await FS.top(), kids = (await FS.list(top)).filter((n) => n.name !== ETUDES_DIR && n.name !== COMMUN_DIR);
+    if (!kids.length) return false;
+    // a copy of the tree as it was, kept on this device in case something has to be put back by hand
+    try { await kvSet('avantEtudes', { d: Date.now(), nodes: (await Nodes.all()).map(({ id, parent, name, kind, driveId }) => ({ id, parent, name, kind, driveId })) }); } catch { /* best effort */ }
+    const test = await FS.dir(await FS.dir(top, ETUDES_DIR), 'TEST'), commun = await FS.commun(), communCompta = await FS.dir(commun, 'Comptabilité');
+    const refs = new Set(SECTIONS.filter((x) => COMMUN_SECS.includes(x.id)).map((x) => normName(x.nom)));
+    for (const k of kids) {
+      if (k.kind === 'directory' && k.name === 'Comptabilité') for (const c of await FS.list(k)) if (refs.has(c.name)) await Etudes.move(c, communCompta);
+      await Etudes.move(k, /^parametres(?: \(conflit[^)]*\))?\.json$/.test(k.name) ? commun : test);
+    }
+    FS.touched();
+    return true;
+  },
 };
 
 async function viewBackoffice() {
@@ -47,14 +91,19 @@ async function viewBackoffice() {
     <div class="card"><h3>Version</h3><p>${esc(versionText())}</p>
       <details><summary>Dernières nouveautés</summary><ul class="bo-log">${(self.CHANGELOG || []).slice(0, 8).map((e) => `<li><b>${esc(e.v)}</b> — ${(e.items || []).map(esc).join(' ')}</li>`).join('')}</ul></details></div>`;
   $('#boParam').onclick = () => viewParametres();
-  $('#main').querySelectorAll('.bo-etudes [data-e]').forEach((b) => (b.onclick = async () => { Params.setActif(b.dataset.e); await Params.apply(); toast('Étude active : ' + b.textContent); viewBackoffice(); }));
+  $('#main').querySelectorAll('.bo-etudes [data-e]').forEach((b) => (b.onclick = () => {
+    const e = etudes.find((x) => x.id === b.dataset.e); if (!e || e.id === cur.id || !leave()) return;
+    Params.setActif(e.id, Params.dossierOf(e)); location.hash = 'backoffice'; location.reload(); // restart on the study's folder
+  }));
   // renaming changes the name only: the study keeps its settings (they are stored under its id)
   $('#boRename').onclick = async () => {
     const nom = (prompt('Nouveau nom de l’étude :', cur.nom) || '').trim();
     if (!nom || nom === cur.nom) return;
     if (etudes.some((e) => e.id !== cur.id && e.nom.toLowerCase() === nom.toLowerCase())) { toast('Une autre étude porte déjà ce nom.'); return; }
-    await Shared.set('parametres', 'etudes', etudes.map((e) => (e.id === cur.id ? { ...e, nom } : e)));
-    await Params.chip(); toast(`Étude renommée « ${nom} » ✓`); viewBackoffice();
+    const dossier = nom.replace(/[\\/:*?"<>|]/g, '-');
+    try { const d = await FS.find(await FS.dir(await FS.top(), ETUDES_DIR), Params.dossierOf(cur)); if (d) await FS.rename(d, dossier); } catch { /* folder renamed at the next start */ }
+    await Shared.set('parametres', 'etudes', etudes.map((e) => (e.id === cur.id ? { ...e, nom, dossier } : e)));
+    Params.setActif(cur.id, dossier); toast(`Étude renommée « ${nom} » ✓ (dossier Drive renommé aussi)`); viewBackoffice();
   };
   $('#boNewEtude').onclick = async () => {
     const nom = (prompt('Nom de la nouvelle étude (client) :') || '').trim(); if (!nom) return;
@@ -62,8 +111,15 @@ async function viewBackoffice() {
     if (etudes.some((e) => e.id === id)) { toast('Cette étude existe déjà.'); return; }
     // it starts from the active study's settings
     const src = Object.fromEntries((await Shared.all('parametres', 'e:' + cur.id + ':')).map((e) => ['e:' + id + ':' + e.key.slice(('e:' + cur.id + ':').length), e.v]));
-    await Shared.setMany('parametres', { ...src, etudes: [...etudes, { id, nom }] });
-    Params.setActif(id); await Params.apply(); toast(`Étude « ${nom} » créée à partir de ${cur.nom} ✓`); viewBackoffice();
+    const dossier = nom.replace(/[\\/:*?"<>|]/g, '-');
+    if (!confirm(`Créer l’étude « ${nom} » ?\n\nElle reprend les paramètres et les fiches Actes et Formalités de ${cur.nom}. Ses pré-taxes, tâches, tickets et documents partiront de zéro. Not’axe redémarrera sur la nouvelle étude.`)) return;
+    toast('Création de l’étude…', 8000);
+    const dest = await FS.dir(await FS.dir(await FS.top(), ETUDES_DIR), dossier), destCompta = await FS.dir(dest, 'Comptabilité');
+    for (const sec of SECTIONS.filter((x) => x.kind)) {
+      const from = await FS.find(compta, sec.nom); if (from) await Etudes.copyTree(from, await FS.dir(destCompta, sec.nom));
+    }
+    await Shared.setMany('parametres', { ...src, etudes: [...etudes, { id, nom, dossier }] });
+    Params.setActif(id, dossier); location.hash = 'backoffice'; location.reload();
   };
   $('#boData').onclick = () => viewData();
   $('#boTickets').onclick = () => viewTickets();

@@ -54,7 +54,7 @@ async function viewPretaxeActe(acteId, savedId) {
   const sources = [];
   try {
     const asec = SECTIONS.find((x) => x.id === 'actes');
-    for (const d of (await entries(await sub(compta, asec.nom))).filter((x) => x.kind === 'directory')) {
+    for (const d of (await entries(await secDir(asec))).filter((x) => x.kind === 'directory')) {
       const f = (await readJSON(d, FICHE_FILE)) || {};
       if ((f.formalitesListe || []).length) sources.push({ nom: d.name, liste: f.formalitesListe });
     }

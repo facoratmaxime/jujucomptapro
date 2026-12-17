@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.51', d: '2026-12-17', items: [
+    'Google Drive : un dossier par étude. Le dossier Not’axe contient maintenant « Études » (un sous-dossier par étude : TEST pour l’instant, avec ses actes, formalités, tâches, pré-taxes et tickets) et « Commun » (textes de référence partagés : dispositions générales, règlements, code de déontologie, circulaires, ainsi que la liste des études et leurs paramètres).',
+    'Au premier lancement de cette version, le contenu existant est rangé automatiquement dans Études/TEST et Commun, rien n’est supprimé. Les autres appareils voient le nouveau rangement à leur prochaine synchronisation.',
+    'Nouvelle étude (Backoffice) : son dossier est créé avec les actes et formalités de l’étude active comme point de départ ; changer d’étude relance l’appli sur le dossier de cette étude. Renommer une étude renomme aussi son dossier.',
+  ] },
   { v: '3.50', d: '2026-12-17', items: ['Backoffice : bouton « ✏️ Renommer » pour changer le nom de l’étude active ; ses paramètres sont conservés et la pastille de la barre du haut suit.'] },
   { v: '3.49', d: '2026-12-17', items: ['Barre du haut : une pastille 🏛️ indique l’étude sur laquelle l’appareil travaille (TEST pour l’instant) ; un clic ouvre le Backoffice pour en changer.'] },
   { v: '3.48', d: '2026-12-17', resout: [

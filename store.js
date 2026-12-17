@@ -7,6 +7,8 @@ const DB_NAME = 'fortier-appli';
 const DB_VER = 2;
 const ROOT_ID = 'root';
 const ROOT_NAME = "Not'axe";
+const ETUDES_DIR = 'Études';
+const COMMUN_DIR = 'Commun';
 
 let _db = null;
 function db() {
@@ -75,12 +77,18 @@ const FS = {
   fetchBlob: null,         // set by drive.js: downloads a file that is not on the device yet
   touched() { if (FS.onchange) FS.onchange(); },
 
-  async root() {
+  /* the Not'axe folder itself (synced with Drive). Inside it:
+   *   Études/<study>/  everything the app works on for one client study (the active one: FS.root())
+   *   Commun/          what every study shares (reference texts, the studies' settings) */
+  async top() {
     let r = await Nodes.get(ROOT_ID);
     if (!r) { r = { id: ROOT_ID, parent: null, name: ROOT_NAME, kind: 'directory', dirty: true, rev: 1, mtime: Date.now() }; await Nodes.put(r); }
     else if (r.name !== ROOT_NAME) { r.name = ROOT_NAME; await Nodes.put(r); }
     return r;
   },
+  etudeDossier() { try { return localStorage.getItem('jcp.etudeDossier') || 'TEST'; } catch { return 'TEST'; } },
+  async root() { return FS.dir(await FS.dir(await FS.top(), ETUDES_DIR), FS.etudeDossier()); },
+  async commun() { return FS.dir(await FS.top(), COMMUN_DIR); },
   async list(dir) {
     return (await Nodes.children(dir.id)).filter((n) => !n.deleted).sort((a, b) => fsCollator.compare(a.name, b.name));
   },
