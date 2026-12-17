@@ -177,12 +177,12 @@ function ptPrintHtml(A, inp, r) {
   const rec = [['Émoluments d’acte', emA], ['Émoluments de formalités', emF], ...(ecr ? [['Écrêtement', ecr]] : []), ...(hon ? [['Honoraires', hon]] : []),
     ['Total HT', ht, 'b'], ['TVA 20 %', tva], ['Trésor public', tr], ['Débours', db], ['Total à prévoir', r.total, 'tot']];
   return `<style>
-    .pt-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #FEA31C;padding-bottom:6px;margin-bottom:10px}
+    .pt-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0ABAB5;padding-bottom:6px;margin-bottom:10px}
     .pt-h h1{margin:0;font-size:22px}.pt-meta{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;margin:8px 0 14px}
     .pt-meta dt{color:#6b7280}.pt-meta dd{margin:0}
     table.pt{width:100%;border-collapse:collapse;font-size:12.5px}table.pt th{text-align:left;border-bottom:1px solid #999;padding:4px}
     table.pt td{padding:3px 4px;border-bottom:1px solid #eee}table.pt .r{text-align:right;white-space:nowrap}
-    table.pt tr.sub td{background:#fff4e0;font-weight:700;padding-top:8px}table.pt tr.it td:first-child{padding-left:18px;color:#374151}
+    table.pt tr.sub td{background:#ebf8f7;color:#124265;font-weight:700;padding-top:8px}table.pt tr.it td:first-child{padding-left:18px;color:#374151}
     .pt-sum{display:flex;justify-content:flex-end;margin-top:14px}.pt-sum table{border-collapse:collapse;min-width:300px;font-size:13px}
     .pt-sum td{padding:3px 8px}.pt-sum .r{text-align:right}.pt-sum tr.b td{border-top:1px solid #999;font-weight:700}
     .pt-sum tr.tot td{border-top:2px solid #111;font-size:16px;font-weight:800}.pt-warn{font-size:12px;color:#92400e;margin-top:10px}

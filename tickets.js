@@ -63,7 +63,7 @@ const Tickets = {
       // as soon as there is an answer (message, or a file on a question), the ticket is in progress
       if (t.statut === 'nouveau' && (tkMsgs(t).length || (t.nature === 'question' && t.nfiles))) { t.statut = 'encours'; ch = true; }
       // a release that settles the ticket closes it once, with Claude's note (reopening it afterwards is kept)
-      for (const e of self.CHANGELOG || []) for (const r of e.resout || []) {
+      for (const e of [...(self.CHANGELOG || [])].reverse()) for (const r of e.resout || []) { // oldest release first
         // by unique id (or its first 8+ characters); Claude's questions also by Q number, which is unique
         // r.ouvert: a reply from Claude that leaves the ticket open; r.num + r.titre: a ticket whose id is not known yet
         const ref = String(r.t || r).replace(/^#/, ''), note = r.m || '';

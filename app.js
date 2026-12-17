@@ -164,18 +164,26 @@ async function connectGoogle(chooseAccount = false) {
 /* ---------- navigation ---------- */
 function renderNav() {
   const secBtn = (s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`;
-  $('#nav').innerHTML = `<button id="home" class="${current === 'home' ? 'on' : ''}">🏠 Accueil</button>
+  // one markup for both layouts: a menu bar with drop-down groups on a computer, a drawer on a phone (style.css)
+  const inGroup = (ids) => ids.includes(current) || ids.includes(current?.id);
+  const ref = SECTIONS.filter((s) => !s.kind && s.type !== 'files'), docs = SECTIONS.filter((s) => s.type === 'files');
+  const group = (title, ids, inner) => `<div class="ng${inGroup(ids) ? ' on' : ''}"><h2 class="ngt" tabindex="0">${title}</h2><div class="ngm">${inner}</div></div>`;
+  $('#nav').innerHTML = `<div class="nbar"><button id="home" class="${current === 'home' ? 'on' : ''}">🏠 Accueil</button>
     <button id="todoNav" class="${current === 'taches' ? 'on' : ''}">✅ À faire <span id="todoCount" class="ncount" hidden></span></button>
-    <h2>Tarif</h2><div class="navtarif"><button id="ptNav" class="nk nk-pretaxe ${current === 'pretaxe' ? 'on' : ''}"><span class="nki">🧮</span>Pré-taxe</button>${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}"><span class="nki">${s.icon}</span>${esc(s.nom)}</button>`).join('')}</div>
-    <h2>Textes de référence</h2>${SECTIONS.filter((s) => !s.kind && s.type !== 'files').map(secBtn).join('')}
-    <h2>Documents</h2>${SECTIONS.filter((s) => s.type === 'files').map(secBtn).join('')}
-    <h2>Outils</h2>` +
-    `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>` +
-    `<button id="ctlNav" class="${current === 'controle' ? 'on' : ''}">Contrôler une taxe</button>` +
-    `<button id="tkNav" class="${current === 'tickets' ? 'on' : ''}">🎫 Tickets <span id="tkCount" class="ncount" hidden></span></button>` +
-    `<h2>Ressources humaines</h2><button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>
-     <h2>Données</h2><button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>
+    <h2 class="only-mobile-block">Tarif</h2><div class="navtarif"><button id="ptNav" class="nk nk-pretaxe ${current === 'pretaxe' ? 'on' : ''}"><span class="nki">🧮</span>Pré-taxe</button>${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}"><span class="nki">${s.icon}</span>${esc(s.nom)}</button>`).join('')}</div>
+    <h2 class="only-mobile-block">Suivi</h2><button id="tkNav" class="${current === 'tickets' ? 'on' : ''}">🎫 Tickets <span id="tkCount" class="ncount" hidden></span></button>
+    ${group('Textes de référence', ref.map((s) => s.id), ref.map(secBtn).join(''))}
+    ${group('Documents', docs.map((s) => s.id), docs.map(secBtn).join(''))}
+    ${group('Outils', ['glossaire', 'controle', 'paie', 'data'], `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>
+      <button id="ctlNav" class="${current === 'controle' ? 'on' : ''}">Contrôler une taxe</button>
+      <button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>
+      <button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>`)}</div>
      <p class="version">${esc(versionText())}</p>`;
+  // drop-down groups: open on hover (mouse) or on tap / Enter (touch, keyboard); one open at a time
+  $('#nav').querySelectorAll('.ngt').forEach((t) => {
+    const tog = () => { const g = t.parentElement, o = !g.classList.contains('open'); $('#nav').querySelectorAll('.ng.open').forEach((x) => x.classList.remove('open')); g.classList.toggle('open', o); };
+    t.onclick = tog; t.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
+  });
   $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
   $('#home').onclick = () => { if (leave()) { viewHome(); $('#nav').classList.remove('open'); } };
   $('#todoNav').onclick = () => { if (leave()) { viewTaches(); $('#nav').classList.remove('open'); } };
@@ -189,6 +197,7 @@ function renderNav() {
   $('#paie').onclick = () => { if (leave()) { viewPaie(); $('#nav').classList.remove('open'); } };
 }
 $('#menuBtn').onclick = () => { const o = $('#nav').classList.toggle('open'); if (o) AppHistory.overlay(); };
+addEventListener('click', (e) => { if (!e.target.closest('.ng')) document.querySelectorAll('#nav .ng.open').forEach((x) => x.classList.remove('open')); });
 function leave() {
   if (formDirty && !confirm('Tes notes ne sont pas enregistrées. Quitter quand même ?')) return false;
   formDirty = false; return true;
@@ -636,10 +645,10 @@ async function fillArticles() {
 
 /* ---------- PDF export: a clean printable page, saved as PDF with the browser's print dialog ---------- */
 const PRINT_CSS = `body{font:12px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2433;margin:24px}
-h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:18px 0 6px;padding-bottom:3px;border-bottom:2px solid #FEA31C}h3{font-size:13px;margin:12px 0 4px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:18px 0 6px;padding-bottom:3px;border-bottom:2px solid #0ABAB5}h3{font-size:13px;margin:12px 0 4px}
 .muted{color:#667085}.meta{color:#667085;margin:0 0 10px}table{width:100%;border-collapse:collapse;margin:6px 0}td,th{border-bottom:1px solid #e3e6eb;padding:3px 5px;text-align:left;vertical-align:top}
-.r{text-align:right;white-space:nowrap}tr.blk td{background:#fff6e8;font-weight:600;color:#9A5800}tr.tot td{font-weight:600}tr.big td{border-top:2px solid #FEA31C}
-.kv td:first-child{width:32%;color:#667085}.j{border-left:3px solid #FEA31C;padding:2px 0 2px 8px;margin:6px 0;white-space:pre-wrap}.chips span{display:inline-block;border:1px solid #d0d5dd;border-radius:999px;padding:0 7px;margin:2px}
+.r{text-align:right;white-space:nowrap}tr.blk td{background:#ebf8f7;font-weight:600;color:#067F7A}tr.tot td{font-weight:600}tr.big td{border-top:2px solid #0ABAB5}
+.kv td:first-child{width:32%;color:#667085}.j{border-left:3px solid #0ABAB5;padding:2px 0 2px 8px;margin:6px 0;white-space:pre-wrap}.chips span{display:inline-block;border:1px solid #d0d5dd;border-radius:999px;padding:0 7px;margin:2px}
 .foot{margin-top:24px;color:#98a2b3;font-size:10px}@page{margin:14mm}.warn{color:#b54708}`;
 // copies the address of the current screen (useful in the installed app, which has no address bar)
 async function copyLink() {
