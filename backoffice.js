@@ -9,7 +9,13 @@ const Params = {
   // the offices (clients) set up in the app; for now one study, "TEST", where Justine refines the models
   async etudes() { return (await Shared.get('parametres', 'etudes')) || [{ id: 'test', nom: 'TEST' }]; },
   actif() { try { return localStorage.getItem('jcp.etude') || 'test'; } catch { return 'test'; } },
-  setActif(id) { try { localStorage.setItem('jcp.etude', id); } catch { /* private mode */ } },
+  setActif(id) { try { localStorage.setItem('jcp.etude', id); } catch { /* private mode */ } Params.chip(); },
+  // the study this device works on, shown in the top bar
+  async chip() {
+    const b = document.getElementById('etudeChip'); if (!b) return;
+    try { const e = (await Params.etudes()).find((x) => x.id === Params.actif()); b.textContent = '🏛️ ' + (e ? e.nom : 'TEST'); b.hidden = false; } catch { b.hidden = true; }
+    b.onclick = () => { if (leave()) viewBackoffice(); };
+  },
   key: (k) => 'e:' + Params.actif() + ':' + k, // settings are stored per study
   // every setting of the active study, its values over the defaults written in the code
   async load() {
@@ -19,7 +25,7 @@ const Params = {
     for (const [k] of Params.DEBOURS) cfg.debours[k] = (await g('debours:' + k)) || null;
     return { cfg: { ...cfg, provision: gen.provision, arrondi: gen.arrondi, dept: gen.dept }, defauts: d };
   },
-  async apply() { try { PT.configure((await Params.load()).cfg); } catch { /* defaults stay */ } },
+  async apply() { try { PT.configure((await Params.load()).cfg); } catch { /* defaults stay */ } Params.chip(); },
 };
 
 async function viewBackoffice() {

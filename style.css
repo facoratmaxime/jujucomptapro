@@ -340,7 +340,7 @@ b.late{color:#b42318}
  .nav .navtarif{flex-direction:row;gap:3px;margin:0 2px}
  .nav button.nk{padding:5px 9px;border-radius:999px;font-weight:600}
  .nav button.nk.on{box-shadow:inset 0 0 0 2px currentColor}
- .nav .nk .nki{font-size:14px}
+ .nav .nk .nki{display:none}
  .ng{position:relative}
  .nav .ngt{margin:0;padding:6px 7px;font:500 14px/1.5 Roboto,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--head);border-radius:4px;border-bottom:2px solid transparent;white-space:nowrap}
  .nav .ngt::after{content:'▾';margin-left:5px;font-size:11px;color:var(--mute)}
@@ -395,3 +395,7 @@ b.late{color:#b42318}
 /* the backoffice is reached by the ⚙️ button on a wide screen; in the drawer it is a group of the menu */
 @media(min-width:1381px){.nbar>.ng:last-child{display:none}.top .nav .ng:nth-last-child(2) .ngm{left:auto;right:0}}
 .bo-etudes{display:flex;flex-wrap:wrap;gap:6px}
+.etudechip{flex:none;max-width:130px;font:600 12px/1 Roboto,system-ui,sans-serif;padding:5px 10px;border-radius:999px;background:var(--tint);color:var(--brand-ink);border:1px solid var(--tint2);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}.etudechip:hover{background:var(--tint2);border-color:var(--brand)}
+@media(max-width:800px){.etudechip{max-width:90px;padding:4px 8px}}
+@media(max-width:800px){#boBtn{display:none}#themeBtn{margin-left:auto;width:32px;height:32px}.top .status{max-width:40vw}}
+@media(max-width:480px){.top h1{display:none}.top{gap:8px}}

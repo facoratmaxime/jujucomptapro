@@ -1,5 +1,6 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.49', d: '2026-12-17', items: ['Barre du haut : une pastille 🏛️ indique l’étude sur laquelle l’appareil travaille (TEST pour l’instant) ; un clic ouvre le Backoffice pour en changer.'] },
   { v: '3.48', d: '2026-12-17', resout: [
     { t: 'cl-parametres-etude', m: 'Fait : bouton ⚙️ en haut à droite › Backoffice › Paramètres de l’étude (étude TEST pour l’instant : c’est là que tu peaufines les modèles). Identité de l’office (en tête du Projet de taxe), département par défaut, provision sur débours, arrondi de la provision à demander, modèles de formalités (copropriété, maison, terrain, prêt dans la vente, prêt seul), débours et forfaits des actes fixes. Chaque partie peut être rétablie aux valeurs d’origine (celles de ton étude).' },
   ], items: [

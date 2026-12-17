@@ -212,6 +212,7 @@ const Theme = {
 };
 Theme.set(Theme.get(), false);
 $('#boBtn').onclick = () => { if (leave()) viewBackoffice(); };
+setTimeout(() => Params.apply(), 0); // study chip + settings, once the stores can be read
 $('#themeBtn').onclick = () => Theme.set(Theme.get() === 'dark' ? 'light' : 'dark');
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => { let saved = null; try { saved = localStorage.getItem('jcp.theme'); } catch {} if (!saved) Theme.set(e.matches ? 'dark' : 'light', false); });
 $('#menuBtn').onclick = () => { const o = $('#nav').classList.toggle('open'); if (o) AppHistory.overlay(); };
