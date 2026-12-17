@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.43', d: '2026-12-17', resout: [
+    { t: 'b46566a7-d88b-417e-9c81-0837ffb5781c', m: 'C’est fait depuis la version 3.42 : la rubrique « Tarif » (avec l’ancien tarif) a disparu de la pré-taxe de vente, seul le tarif en vigueur est appliqué. Si tu la vois encore, recharge l’appli.' },
+  ], items: ['Tickets : réponse au ticket « Prétaxes » (rubrique Tarif retirée en 3.42).'] },
   { v: '3.42', d: '2026-12-17', resout: [
     { t: 'f67f447d-89ac-4bfa-99be-9221260878de', m: 'Corrigé : la réponse en cours d’écriture est gardée quand tu joins un fichier (et même si la page se recharge). Tu peux aussi coller une capture d’écran directement dans la réponse.' },
     { t: 'Q22', m: 'Fait : le prêt professionnel suit son propre barème (A. 444-139 : 2,128 % / 0,878 % / 0,585 % / 0,439 %). Nouvelle pré-taxe « Prêt hypothécaire » (prêt seul) : particulier ou pro, hypothèque légale / conventionnelle / les deux / sans inscription, enregistrement 125 €, CSI d’inscription 0,05 %, TPF 0,715 % sur la part conventionnelle (25 € au minimum). Elle retombe au centime sur ta pré-taxe de prêt pro (2 482,25 €) et sur le simulateur Notafrais (931 € d’émoluments, 858 € de TPF, 180 € de CSI). La vente + prêt propose aussi le prêt pro. Une question reste sur la CSI du prêt dans une vente : Q23.' },
