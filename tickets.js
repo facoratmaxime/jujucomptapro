@@ -109,7 +109,7 @@ async function tkNotify(t, what, who) {
     const c = await tkNtfyCfg();
     if (!c.on || !c.topic || who === 'Justine') return;
     const click = location.origin + location.pathname + '#ticket/' + encodeURIComponent(t.id);
-    await fetch(c.server.replace(/\/+$/, ''), { method: 'POST', body: JSON.stringify({
+    await fetch(c.server.replace(/\/+$/, ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
       topic: c.topic, title: `Not’axe · #${tkNum(t)} ${t.titre}`.slice(0, 120), message: String(what).slice(0, 400),
       tags: [who === 'Claude' ? 'robot' : 'ticket'], click }) });
   } catch { /* offline or blocked: the change is still in the ticket */ }
@@ -155,7 +155,7 @@ async function viewTickets() {
     $('#nfTest').onclick = async () => {
       const g = get();
       try {
-        const r = await fetch(g.server.replace(/\/+$/, ''), { method: 'POST', body: JSON.stringify({ topic: g.topic, title: 'Not’axe', message: 'Test : les notifications des tickets arrivent bien ✓', tags: ['ticket'] }) });
+        const r = await fetch(g.server.replace(/\/+$/, ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: g.topic, title: 'Not’axe', message: 'Test : les notifications des tickets arrivent bien ✓', tags: ['ticket'] }) });
         toast(r.ok ? 'Test envoyé ✓ : il doit arriver dans ntfy.' : 'Le serveur ntfy a refusé le test (' + r.status + ').', 5000);
       } catch (e) { toast(`Impossible de joindre ${g.server} : ${navigator.onLine ? 'bloqué par le réseau, le DNS ou une extension du navigateur' : 'appareil hors ligne'} (${e.message}).`, 9000); }
     };
