@@ -1,5 +1,11 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.15', d: '2026-12-17', items: [
+    'Nouvel espace 🧮 Pré-taxe (menu Tarif) : catalogue des actes, et première pré-taxe calculable, la vente dans l’ancien (version 0, à valider).',
+    'Vente dans l’ancien : émoluments par tranches (A. 444-91), remise jusqu’à 20 %, écrêtement à 10 %, TVA, CSI, droits de mutation selon le département (taux DGFiP au 1er juin 2026), primo-accédant, meubles ; aide sur chaque question ; calcul mis à jour en direct et détaillé ligne par ligne.',
+    'Formalités et débours : forfaits provisoires modifiables en attendant la liste de Justine.',
+    'Pré-taxes enregistrées, dupliquées et exportées en PDF ; lien direct …/#pretaxe et raccourci « Pré-taxe » sur l’icône de l’application.',
+  ] },
   { v: '3.14', d: '2026-12-16', items: ['Mobile : le menu défile jusqu’en bas (Contrôler une taxe, Tickets, Fiche de paie, Google Drive…).'] },
   { v: '3.13', d: '2026-12-16', items: [
     'Formalités : quand un nouveau PDF (nouvelle version du commentaire) est ajouté ou remplace l’ancien, la base des émoluments reprend son montant, même si elle avait été saisie à la main. L’ancienne valeur s’affiche sous la case avec « Rétablir » et « OK ».',

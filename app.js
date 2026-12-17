@@ -126,6 +126,7 @@ async function boot() {
   Search.onIndex((i) => { const el = $('#idxInfo'); if (el) el.textContent = i.total ? `Indexation du contenu des fichiers : ${i.done}/${i.total}…` : ''; });
   $('.logo').onclick = $('.top h1').onclick = () => { if (leave()) viewHome(); };
   if (!Drive.state.connected && !(await kvGet('welcomeDone'))) viewData();
+  else if (location.hash === '#pretaxe') viewPretaxe(); // direct link / home-screen shortcut
   else viewHome();
 }
 
@@ -165,7 +166,7 @@ function renderNav() {
   const secBtn = (s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`;
   $('#nav').innerHTML = `<button id="home" class="${current === 'home' ? 'on' : ''}">🏠 Accueil</button>
     <button id="todoNav" class="${current === 'taches' ? 'on' : ''}">✅ À faire <span id="todoCount" class="ncount" hidden></span></button>
-    <h2>Tarif</h2><div class="navtarif">${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}"><span class="nki">${s.icon}</span>${esc(s.nom)}</button>`).join('')}</div>
+    <h2>Tarif</h2><div class="navtarif"><button id="ptNav" class="nk nk-pretaxe ${current === 'pretaxe' ? 'on' : ''}"><span class="nki">🧮</span>Pré-taxe</button>${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}"><span class="nki">${s.icon}</span>${esc(s.nom)}</button>`).join('')}</div>
     <h2>Textes de référence</h2>${SECTIONS.filter((s) => !s.kind && s.type !== 'files').map(secBtn).join('')}
     <h2>Documents</h2>${SECTIONS.filter((s) => s.type === 'files').map(secBtn).join('')}
     <h2>Outils</h2>` +
@@ -179,6 +180,7 @@ function renderNav() {
   $('#home').onclick = () => { if (leave()) { viewHome(); $('#nav').classList.remove('open'); } };
   $('#todoNav').onclick = () => { if (leave()) { viewTaches(); $('#nav').classList.remove('open'); } };
   $('#tkNav').onclick = () => { if (leave()) { viewTickets(); $('#nav').classList.remove('open'); } };
+  $('#ptNav').onclick = () => { if (leave()) { viewPretaxe(); $('#nav').classList.remove('open'); } };
   Tickets.count().then((n) => { const el = $('#tkCount'); if (el) { el.hidden = !n; el.textContent = n; } }).catch(() => {});
   todoCount();
   $('#ctlNav').onclick = () => { if (leave()) { viewControle(); $('#nav').classList.remove('open'); } };
@@ -1404,6 +1406,7 @@ const AppHistory = (() => {
     viewControle: (o = {}) => 'controle:' + (o.card?.id || o.saved?.id || ''), show: (sec) => 'sec:' + sec.id,
     viewMulti: (sec, dir) => 'multi:' + sec.id + ':' + dir?.id, viewFiles: (sec, dir) => 'files:' + sec.id + ':' + dir?.id,
     viewFolder: (dir) => 'folder:' + dir?.id,
+    viewPretaxe: () => 'pretaxe', viewPretaxeActe: (a, id) => 'pretaxe:' + a + ':' + (id || 'new'),
   };
   function record(name, args) {
     if (restoring) return;

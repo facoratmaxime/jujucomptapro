@@ -1,0 +1,130 @@
+/* Pre-tax ("pré-taxe") engine: shared rules and the calculation of each act.
+ * Pure functions (no page access): every act's compute(inputs) returns the lines of the pre-tax,
+ * its totals, the split notary / State / disbursements and the warnings. */
+'use strict';
+
+const PT = (() => {
+  const r2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
+  const num = (v) => { const x = parseFloat(String(v ?? '').replace(/[\s\u00a0\u202f€]/g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
+  const pct = (x) => (Math.round(x * 1e5) / 1e5).toLocaleString('fr-FR', { maximumFractionDigits: 5 }) + ' %';
+  const eur = (x) => (x ?? 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+
+  /* Sale of a property (Code de commerce A. 444-91, n° 54 of table 5), tariff in force since 1 January 2021. */
+  const BAREME_VENTE = [[0, 6500, 3.870], [6500, 17000, 1.596], [17000, 60000, 1.064], [60000, Infinity, 0.799]];
+  // the scale is checked against the text fetched from Légifrance: a change is flagged
+  function baremeConforme(lexText) {
+    if (!lexText) return null;
+    const t = lexText.replace(/\s+/g, ' ');
+    return ['3,870 %', '1,596 %', '1,064 %', '0,799 %', '6 500 €', '17 000 €', '60 000 €'].every((x) => t.includes(x));
+  }
+  // proportional fee by brackets, with the detail of each bracket
+  function tranches(base, bareme) {
+    const det = []; let tot = 0;
+    for (const [a, b, taux] of bareme) {
+      if (base <= a) break;
+      const part = Math.min(base, b) - a, v = part * taux / 100;
+      det.push({ de: a, a: Math.min(base, b), taux, montant: v }); tot += v;
+    }
+    return { total: tot, det };
+  }
+  // A. 444-174 2°: discount of at most 20 % on the part of the fee computed on brackets from 100 000 €
+  function partAuDela(base, bareme, seuil) {
+    let v = 0;
+    for (const [a, b, taux] of bareme) { const lo = Math.max(a, seuil), hi = Math.min(base, b); if (hi > lo) v += (hi - lo) * taux / 100; }
+    return v;
+  }
+
+  /* ---------- catalogue (as in Notafrais; only the acts marked ok can be computed) ---------- */
+  const CATALOGUE = [
+    { rub: 'Immobilier', sous: 'Ventes', actes: [['vente-ancien', 'Vente dans l’ancien (bien achevé depuis plus de 5 ans)', true], ['vente-ancien-pret', 'Vente dans l’ancien avec prêt hypothécaire'], ['vente-neuf', 'Vente bien achevé depuis moins de 5 ans'], ['vefa', 'Vente en l’état futur d’achèvement'], ['terrain', 'Terrain à bâtir'], ['viager', 'Vente en viager'], ['echange', 'Échange de biens immobiliers']] },
+    { rub: 'Immobilier', sous: 'Prêts', actes: [['pret', 'Prêt hypothécaire (normal ou pro)'], ['pret-nantissement', 'Prêt avec nantissement']] },
+    { rub: 'Immobilier', sous: 'Mainlevée', actes: [['mainlevee', 'Mainlevée hypothécaire'], ['mainlevee-greffe', 'Mainlevée au greffe']] },
+    { rub: 'Famille', sous: 'Succession', actes: [['attestation', 'Attestation immobilière'], ['declaration-succession', 'Déclaration de succession']] },
+    { rub: 'Famille', sous: 'Donation, partage', actes: [['donation-immo', 'Donation immobilière'], ['donation-partage', 'Donation-partage'], ['donation-especes', 'Donation de créances, d’espèces, de parts sociales'], ['partage', 'Partage immobilier ou de biens indivis'], ['divorce', 'Divorce'], ['licitation', 'Licitation']] },
+    { rub: 'Droits de mutation', sous: '', actes: [['droits-donation', 'Droits de donation'], ['droits-succession', 'Droits de succession']] },
+    { rub: 'Petits actes', sous: '', actes: [['dee', 'Donation entre époux'], ['procuration', 'Procuration'], ['contrat-mariage', 'Contrat de mariage'], ['testament', 'Testament authentique'], ['pacs', 'PACS']] },
+    { rub: 'Sociétés et baux', sous: '', actes: [['apport-sci', 'Apport à SCI'], ['cession-parts', 'Cession de parts ou actions'], ['bail-rural', 'Bail rural à long terme']] },
+    { rub: 'Divers', sous: '', actes: [['decomptes', 'Décomptes acquéreur et vendeur'], ['prorata', 'Prorata de charges et de taxe foncière'], ['usufruit', 'Usufruit fiscal'], ['plus-values', 'Plus-values immobilières'], ['echeancier', 'Échéancier de prêt']] },
+  ];
+
+  /* ---------- sale of an old property ---------- */
+  const VENTE_DEFAUTS = {
+    dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: 4.5, tarif: '2021', acquereur: 'aucun', bien: 'copro',
+    revente5: false, contratEnMains: false, prix: '', meubles: '', avant: 'agence', honoraires: '', formalites: 1400, debours: 300, remise: 0, ref: '',
+  };
+  function venteAncien(input, ctx = {}) {
+    const v = { ...VENTE_DEFAUTS, ...input };
+    const prix = num(v.prix), meubles = Math.min(num(v.meubles), prix), immeuble = prix - meubles;
+    const warn = [], lines = [];
+    if (!prix) return { ok: false, warn: ['Saisis le prix de vente.'], lines: [] };
+    const dep = (ctx.dept || (() => null))(v.dept);
+    const tauxDept = v.tauxDept !== '' && v.tauxDept != null ? num(v.tauxDept) : dep ? dep.taux : 5;
+
+    // 1. sale fee: brackets on the price (furniture included: point to confirm)
+    const em = tranches(prix, BAREME_VENTE);
+    lines.push({ k: 'emol', cat: 'notaire', lib: 'Émoluments de vente', montant: r2(em.total), base: prix,
+      detail: em.det.map((d) => `${eur(d.a - d.de)} × ${pct(d.taux)} = ${eur(d.montant)}`), art: 'A444-91' });
+    let emolTotal = r2(em.total);
+    if (num(v.remise) > 0) {
+      const taux = Math.min(num(v.remise), 20), part = partAuDela(prix, BAREME_VENTE, 100000), rem = r2(part * taux / 100);
+      if (rem > 0) { lines.push({ k: 'remise', cat: 'notaire', lib: `Remise de ${pct(taux)} sur la part au-delà de 100 000 €`, montant: -rem, art: 'A444-174' }); emolTotal = r2(emolTotal - rem); }
+      if (num(v.remise) > 20) warn.push('La remise est limitée à 20 % (article A. 444-174) : 20 % appliqués.');
+    }
+    // 2. formalities: provisional lump sum until the list per type of property is defined
+    const form = r2(num(v.formalites));
+    lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form, provisoire: true,
+      detail: ['Forfait provisoire, modifiable : la liste des formalités par type de bien reste à définir avec Justine.'] });
+    // 3. cap: fees of the deed + formalities cannot exceed 10 % of the value, nor go below 90 € (R. 444-9, A. 444-175)
+    const somme = r2(emolTotal + form), plafond = Math.max(r2(prix * 0.10), 90);
+    let ecr = 0;
+    if (somme > plafond) { ecr = r2(somme - plafond); lines.push({ k: 'ecretement', cat: 'notaire', lib: 'Écrêtement (10 % de la valeur, minimum 90 €)', montant: -ecr, art: 'A444-175' }); }
+    // 4. private pre-contract drafted by the office: fees excl. VAT
+    const hon = v.avant === 'ssp' ? r2(num(v.honoraires)) : 0;
+    if (hon) lines.push({ k: 'honoraires', cat: 'notaire', lib: 'Honoraires d’avant-contrat sous seing privé (HT)', montant: hon });
+    if (v.avant === 'authentique') warn.push('Avant-contrat authentique : son émolument (acte distinct) n’est pas compris dans cette pré-taxe.');
+    const notaireHT = r2(emolTotal + form - ecr + hon);
+    // 5. VAT on fees
+    const tva = r2(notaireHT * 0.20);
+    lines.push({ k: 'tva', cat: 'etat', lib: 'TVA sur émoluments (20 %)', montant: tva, detail: [`20 % × ${eur(notaireHT)}`] });
+    // 6. property security contribution: 0.10 % of the price of the property, at least 15 €
+    const csi = r2(Math.max(immeuble * 0.001, 15));
+    lines.push({ k: 'csi', cat: 'etat', lib: 'Contribution de sécurité immobilière', montant: csi, detail: [`0,10 % × ${eur(immeuble)} (minimum 15 €)`] });
+    // 7. transfer duties on the property (furniture excluded)
+    let droits = 0; const det = [];
+    if (v.acquereur === 'safer' || v.acquereur === 'public') {
+      det.push(v.acquereur === 'safer' ? 'Acquisition par la SAFER : exonération sous conditions (CGI, art. 1028 ter).' : 'Acquisition par l’État ou une collectivité : exonération (CGI, art. 1042).');
+      warn.push('Exonération de droits appliquée : vérifie que ses conditions sont remplies.');
+    } else {
+      let dpt;
+      if (v.primo && tauxDept > 4.5) {
+        const q = Math.min(Math.max(num(v.quotePrimo), 0), 100) / 100, tp = num(v.tauxPrimo) || 4.5;
+        const a = immeuble * q * tp / 100, b = immeuble * (1 - q) * tauxDept / 100; dpt = a + b;
+        det.push(`Droit départemental : ${eur(immeuble * q)} × ${pct(tp)} (primo-accédant)` + (q < 1 ? ` + ${eur(immeuble * (1 - q))} × ${pct(tauxDept)}` : '') + ` = ${eur(dpt)}`);
+      } else {
+        dpt = immeuble * tauxDept / 100; det.push(`Droit départemental : ${eur(immeuble)} × ${pct(tauxDept)} = ${eur(dpt)}`);
+        if (v.primo) det.push('Primo-accédant : sans effet, le département n’applique pas le taux de 5 %.');
+      }
+      const com = immeuble * 0.012, ass = dpt * 0.0237;
+      det.push(`Taxe communale : ${eur(immeuble)} × 1,20 % = ${eur(com)}`, `Frais d’assiette : ${eur(dpt)} × 2,37 % = ${eur(ass)}`);
+      droits = r2(dpt + com + ass);
+      if (v.acquereur === 'preneur') warn.push('Preneur en place (CGI, art. 1594 F quinquies) : le taux réduit n’est pas encore calculé, les droits affichés sont ceux du régime normal.');
+      if (v.revente5) warn.push('Engagement de revendre dans les 5 ans (CGI, art. 1115) : le régime réduit n’est pas encore calculé, les droits affichés sont ceux du régime normal.');
+    }
+    if (meubles) det.push(`Meubles (${eur(meubles)}) exclus de l’assiette des droits.`);
+    lines.push({ k: 'droits', cat: 'etat', lib: 'Droits de mutation (taxe de publicité foncière)', montant: droits, detail: det });
+    // 8. disbursements: provisional lump sum
+    const deb = r2(num(v.debours));
+    lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: deb, provisoire: true, detail: ['Forfait provisoire, modifiable : détail à définir avec Justine.'] });
+    if (v.contratEnMains) warn.push('Vente « contrat en mains » : les frais sont à la charge du vendeur ; le recalcul de l’assiette n’est pas encore fait (point à confirmer).');
+    if (meubles && meubles > prix * 0.15) warn.push('Les meubles dépassent 15 % du prix : vérifie que leur valeur est justifiée.');
+
+    const part = (c) => r2(lines.filter((l) => l.cat === c).reduce((s, l) => s + l.montant, 0));
+    const notaire = part('notaire'), etat = part('etat'), debours = part('debours'), total = r2(notaire + etat + debours);
+    return { ok: true, lines, total, repartition: { notaire, etat, debours }, warn, tauxDept, dept: dep };
+  }
+
+  const ACTES = { 'vente-ancien': { titre: 'Vente dans l’ancien', compute: venteAncien, defauts: VENTE_DEFAUTS } };
+  return { CATALOGUE, ACTES, BAREME_VENTE, baremeConforme, tranches, venteAncien, eur, pct, num, r2 };
+})();
+
+if (typeof module !== 'undefined') module.exports = PT;
