@@ -15,7 +15,7 @@ const PT_AIDE = {
   meubles: 'La valeur des meubles vendus avec le bien est retirée de l’assiette des droits de mutation et de la CSI. Elle doit correspondre à des meubles réels, listés et estimés.',
   avant: 'Un avant-contrat authentique est un acte distinct, avec son propre émolument. Un avant-contrat sous seing privé rédigé par l’étude donne lieu à des honoraires libres, soumis à TVA.',
   remise: 'Le notaire peut consentir une remise de 20 % au plus sur la part de l’émolument calculée sur les tranches à partir de 100 000 € (article A. 444-174).',
-  forfaits: 'Montants provisoires repris de l’exemple Notafrais, à remplacer par la liste détaillée des formalités et débours quand Justine l’aura définie.',
+  forfaits: 'Les émoluments de formalités viennent de la fiche de l’acte (Actes › fiche › « 2. Émoluments de formalités ») : chaque formalité cochée, avec son montant repris de la rubrique Formalités. À défaut, un forfait. Les débours restent un forfait provisoire.',
 };
 
 const ptH = (k) => `<button type="button" class="pth" data-h="${k}" title="Aide">?</button>`;
@@ -45,6 +45,17 @@ async function viewPretaxeActe(acteId, savedId) {
   const saved = savedId ? await Shared.get('pretaxes', 'p:' + savedId) : null;
   const v = { ...A.defauts, ...(saved?.inputs || {}) };
   const lex = Lex.data?.articles?.['A444-91']?.text;
+  // act sheets whose formalities are ticked (Actes › …): their list feeds the pre-tax
+  const sources = [];
+  try {
+    const asec = SECTIONS.find((x) => x.id === 'actes');
+    for (const d of (await entries(await sub(compta, asec.nom))).filter((x) => x.kind === 'directory')) {
+      const f = (await readJSON(d, FICHE_FILE)) || {};
+      if ((f.formalitesListe || []).length) sources.push({ nom: d.name, liste: f.formalitesListe });
+    }
+  } catch { /* no sheets yet */ }
+  sources.sort((a, b) => (/vente/i.test(b.nom) - /vente/i.test(a.nom)) || a.nom.localeCompare(b.nom, 'fr'));
+  if (!saved && !v.formSource && sources[0] && /vente/i.test(sources[0].nom)) v.formSource = sources[0].nom;
   const conforme = PT.baremeConforme(lex);
   $('#main').innerHTML = `<div class="ftop"><button class="sec" id="ptBack">← Pré-taxe</button>
       <div class="fttl"><h2><span class="kbadge kb-acte">📜 Acte</span>${esc(A.titre)}</h2><div class="fmeta muted sm">${saved ? `Enregistrée ${when(saved.maj)}` : 'Nouvelle pré-taxe'}</div></div>
@@ -73,9 +84,12 @@ async function viewPretaxeActe(acteId, savedId) {
         <div class="ptsub" data-if="ssp"><label>Honoraires hors taxes (€)</label><input type="text" name="honoraires" inputmode="decimal" value="${esc(v.honoraires)}"></div>
         <label>Remise sur émoluments (%, 20 au plus) ${ptH('remise')}</label>${ptAide('remise')}<input type="text" name="remise" inputmode="decimal" value="${esc(v.remise)}">
       </fieldset>
-      <fieldset><legend>Formalités et débours (provisoire) ${ptH('forfaits')}</legend>${ptAide('forfaits')}
-        <div class="ptrow"><div><label>Émoluments de formalités HT (€)</label><input type="text" name="formalites" inputmode="decimal" value="${esc(v.formalites)}"></div>
-          <div><label>Débours (€)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}"></div></div></fieldset>
+      <fieldset><legend>Formalités et débours ${ptH('forfaits')}</legend>${ptAide('forfaits')}
+        <label>Émoluments de formalités</label>
+        <select name="formSource"><option value="">Forfait (montant ci-dessous)</option>${sources.map((x) => `<option value="${esc(x.nom)}" ${v.formSource === x.nom ? 'selected' : ''}>Formalités cochées dans la fiche « ${esc(x.nom)} » (${x.liste.length})</option>`).join('')}</select>
+        ${sources.length ? '' : '<p class="muted sm">Coche les formalités d’un acte dans Actes › fiche de l’acte › « 2. Émoluments de formalités » pour les reprendre ici.</p>'}
+        <div class="ptrow"><div data-if="forfait"><label>Forfait de formalités HT (€)</label><input type="text" name="formalites" inputmode="decimal" value="${esc(v.formalites)}"></div>
+          <div><label>Débours (€, provisoire)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}"></div></div></fieldset>
       <fieldset><legend>Références</legend><input type="text" name="ref" value="${esc(v.ref)}" placeholder="ex. Dossier 2026-148, vente Martin"></fieldset>
     </form>
     <div class="ptres card" id="ptRes"></div></div>`;
@@ -83,16 +97,28 @@ async function viewPretaxeActe(acteId, savedId) {
   const read = () => {
     const o = {}; for (const el of form.elements) { if (!el.name) continue; if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else o[el.name] = el.value; }
     for (const b of ['primo', 'revente5', 'contratEnMains']) o[b] = o[b] === 'true';
+    // the list is copied at the time of the pre-tax, so a saved pre-tax does not change when the sheet does
+    const src = sources.find((x) => x.nom === o.formSource);
+    o.formalitesListe = src ? src.liste : o.formSource && saved?.inputs?.formSource === o.formSource ? saved.inputs.formalitesListe : null;
+    if (!o.formalitesListe) o.formSource = '';
     return o;
   };
-  let last = null;
+  let last = null; const openK = new Set();
+  let lastKey = '';
   const draw = () => {
-    const inp = read();
+    const inp = read(), key = JSON.stringify(inp);
+    if (key === lastKey) return; // a "change" after the same "input": nothing new (and a redraw would swallow a click)
+    lastKey = key;
     form.querySelector('[data-if="primo"]').hidden = !inp.primo;
     form.querySelector('[data-if="ssp"]').hidden = inp.avant !== 'ssp';
+    form.querySelector('[data-if="forfait"]').hidden = !!inp.formSource;
     const r = last = A.compute(inp, { dept: ptDept });
     $('#ptRes').innerHTML = ptResultHtml(A, inp, r);
-    $('#ptRes').querySelectorAll('.ptl').forEach((row) => (row.onclick = () => row.classList.toggle('open')));
+    // lines opened by the user stay open when the pre-tax is redrawn
+    $('#ptRes').querySelectorAll('.ptl').forEach((row) => {
+      if (openK.has(row.dataset.k)) row.classList.add('open');
+      row.onclick = () => { row.classList.toggle('open'); openK[row.classList.contains('open') ? 'add' : 'delete'](row.dataset.k); };
+    });
   };
   form.addEventListener('input', () => { formDirty = true; $('#ptSave').classList.add('dirty'); draw(); });
   form.addEventListener('change', draw);
@@ -124,7 +150,7 @@ function ptResultHtml(A, inp, r, print = false) {
   return `<h3>Pré-taxe ${print ? '' : '<span class="muted sm">mise à jour en direct</span>'}</h3>
     <div class="ptdata muted sm">${data.map((x) => `<div>${x}</div>`).join('')}</div>
     <div class="pttotal"><span>Total des frais</span><b>${PT.eur(r.total)}</b></div>
-    <div class="ptlines">${r.lines.map((l) => `<div class="ptl ${l.montant < 0 ? 'neg' : ''} ${print ? 'open' : ''}"><div class="ptlh"><span>${esc(l.lib)}${l.provisoire ? ' <span class="ptprov">provisoire</span>' : ''}${l.art && !print ? ` <a href="${ptLexUrl(l.art)}" target="_blank" rel="noopener" class="lf" onclick="event.stopPropagation()">${l.art.replace(/^A(\d{3})/, 'A. $1')} ↗</a>` : ''}</span><b>${PT.eur(l.montant)}</b></div>
+    <div class="ptlines">${r.lines.map((l) => `<div class="ptl ${l.montant < 0 ? 'neg' : ''} ${print ? 'open' : ''}" data-k="${l.k}"><div class="ptlh"><span>${esc(l.lib)}${l.provisoire ? ' <span class="ptprov">provisoire</span>' : ''}${l.art && !print ? ` <a href="${ptLexUrl(l.art)}" target="_blank" rel="noopener" class="lf" onclick="event.stopPropagation()">${l.art.replace(/^A(\d{3})/, 'A. $1')} ↗</a>` : ''}</span><b>${PT.eur(l.montant)}</b></div>
       ${(l.detail || []).length ? `<div class="ptld">${l.detail.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}</div>`).join('')}</div>
     <h4>Répartition</h4><table class="stats"><tr><td>Notaire (émoluments et honoraires HT)</td><td class="r">${PT.eur(R.notaire)}</td><td class="r muted">${share(R.notaire)}</td></tr>
       <tr><td>État (TVA, CSI, droits)</td><td class="r">${PT.eur(R.etat)}</td><td class="r muted">${share(R.etat)}</td></tr>

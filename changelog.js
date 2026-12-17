@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.18', d: '2026-12-17', items: [
+    'Pré-taxe : les émoluments de formalités viennent des formalités cochées dans la fiche de l’acte (Actes › fiche › « 2. Émoluments de formalités »), avec le détail ligne par ligne ; le forfait ne sert plus qu’à défaut.',
+    'Tickets : bouton « 📋 Réponses pour Claude » qui copie les réponses aux questions, à coller dans la conversation avec Claude.',
+    'Pré-taxe : une ligne ouverte reste ouverte quand le calcul se met à jour.',
+  ] },
   { v: '3.17', d: '2026-12-17', items: [
     'Tickets : les questions de Claude arrivent automatiquement comme tickets « Q1, Q2… » de nature « Question » ; Justine y répond dans les échanges (bouton « Répondre »).',
     'Chaque ticket et chaque échange indique son auteur : Justine, Maxime ou Claude ; filtres par nature et par auteur.',

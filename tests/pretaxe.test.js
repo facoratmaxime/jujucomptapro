@@ -34,6 +34,10 @@ eq('Remise 20 %', line(r, 'remise'), -r2(200000 * 0.00799 * 0.2));
 // 7. CSI minimum 15 €
 r = PT.venteAncien({ prix: 1000, dept: '60' }, { dept: ptDept });
 eq('CSI minimum', line(r, 'csi'), 15);
+// 8. formalities from an act sheet: 194 (339,58) + 195 (15,31) + gel des avoirs (56,60) + 214 × 50 (0,19)
+r = PT.venteAncien({ prix: 300000, dept: '60', formSource: 'Vente', formalitesListe: [{ code: '194', libelle: 'Forfait', qte: 1, pu: 339.58 }, { code: '195', libelle: 'CSN', qte: 1, pu: 15.31 }, { code: '', libelle: 'Gel des avoirs', qte: 1, pu: 56.6 }, { code: '214', libelle: 'Archivage', qte: 50, pu: 0.19 }] }, { dept: ptDept });
+eq('Formalités de la fiche', line(r, 'formalites'), 420.99);
+eq('TVA avec formalités de la fiche', line(r, 'tva'), r2((2794.25 + 420.99) * 0.2));
 function r2(x) { return Math.round(x * 100) / 100; }
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);

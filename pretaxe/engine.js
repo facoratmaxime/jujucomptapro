@@ -50,7 +50,7 @@ const PT = (() => {
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
     dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: 4.5, tarif: '2021', acquereur: 'aucun', bien: 'copro',
-    revente5: false, contratEnMains: false, prix: '', meubles: '', avant: 'agence', honoraires: '', formalites: 1400, debours: 300, remise: 0, ref: '',
+    revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, avant: 'agence', honoraires: '', formalites: 1400, debours: 300, remise: 0, ref: '',
   };
   function venteAncien(input, ctx = {}) {
     const v = { ...VENTE_DEFAUTS, ...input };
@@ -70,10 +70,19 @@ const PT = (() => {
       if (rem > 0) { lines.push({ k: 'remise', cat: 'notaire', lib: `Remise de ${pct(taux)} sur la part au-delà de 100 000 €`, montant: -rem, art: 'A444-174' }); emolTotal = r2(emolTotal - rem); }
       if (num(v.remise) > 20) warn.push('La remise est limitée à 20 % (article A. 444-174) : 20 % appliqués.');
     }
-    // 2. formalities: provisional lump sum until the list per type of property is defined
-    const form = r2(num(v.formalites));
-    lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form, provisoire: true,
-      detail: ['Forfait provisoire, modifiable : la liste des formalités par type de bien reste à définir avec Justine.'] });
+    // 2. formalities: those ticked in the act's sheet (Actes › …), otherwise a provisional lump sum
+    const liste = Array.isArray(v.formalitesListe) && v.formSource ? v.formalitesListe : null;
+    let form;
+    if (liste) {
+      form = r2(liste.reduce((a, f) => a + (num(f.qte) || 0) * (num(f.pu) || 0), 0));
+      lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form,
+        detail: [`D’après la fiche d’acte « ${v.formSource} » :`, ...liste.map((f) => `${f.code ? f.code + ' · ' : ''}${f.libelle} : ${num(f.qte) || 0} × ${num(f.pu) != null ? eur(num(f.pu)) : '? €'}`)] });
+      if (liste.some((f) => num(f.pu) == null)) warn.push('Certaines formalités cochées n’ont pas de montant : complète leur base dans la rubrique Formalités.');
+    } else {
+      form = r2(num(v.formalites));
+      lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form, provisoire: true,
+        detail: ['Forfait provisoire, modifiable : choisis plutôt la fiche d’acte dont les formalités sont cochées.'] });
+    }
     // 3. cap: fees of the deed + formalities cannot exceed 10 % of the value, nor go below 90 € (R. 444-9, A. 444-175)
     const somme = r2(emolTotal + form), plafond = Math.max(r2(prix * 0.10), 90);
     let ecr = 0;

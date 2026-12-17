@@ -63,7 +63,7 @@ async function viewTickets() {
   const shown = all.filter((t) => (f.st === 'ouverts' ? tkOpen(t) : f.st === 'tous' ? true : t.statut === f.st)
     && (!f.z || t.zone === f.z) && (!f.n || t.nature === f.n) && (!f.a || t.auteur === f.a) && (!f.q || (t.titre + ' ' + t.description).toLowerCase().includes(f.q.toLowerCase())));
   const cnt = (k) => all.filter((t) => t.statut === k).length;
-  $('#main').innerHTML = `<div class="hhead"><h2>🎫 Tickets <span class="muted">(${all.filter(tkOpen).length} ouvert(s))</span></h2><button id="tkNew">＋ Nouveau ticket</button></div>
+  $('#main').innerHTML = `<div class="hhead"><h2>🎫 Tickets <span class="muted">(${all.filter(tkOpen).length} ouvert(s))</span></h2><span class="row"><button class="sec" id="tkCopy" title="Copie les questions de Claude et leurs réponses, à coller dans la conversation avec Claude">📋 Réponses pour Claude</button><button id="tkNew">＋ Nouveau ticket</button></span></div>
     <p class="muted">Idées, améliorations et erreurs à corriger dans Not’axe. Chaque ticket précise la partie concernée, une description, des fichiers (captures d’écran, PDF d’exemple…) et son statut.</p>
     <div class="card"><div class="tkfil">
       ${[['ouverts', `Ouverts (${all.filter(tkOpen).length})`], ...TK_STATUTS.map(([k, l]) => [k, `${l} (${cnt(k)})`]), ['tous', `Tous (${all.length})`]]
@@ -77,6 +77,15 @@ async function viewTickets() {
           <span class="tkr">${tkBadge(t.statut)}<span class="muted sm">${when(t.maj)}</span></span></button>`).join('')
         || `<p class="muted">${all.length ? 'Aucun ticket avec ces filtres.' : 'Aucun ticket pour l’instant. Crée le premier avec « Nouveau ticket ».'}</p>`}</div></div>`;
   $('#tkNew').onclick = () => viewTicket(null);
+  $('#tkCopy').onclick = async () => {
+    // questions answered since the last copy (or all answered ones), as plain text
+    const qs = all.filter((t) => t.nature === 'question' && (t.echanges || []).some((m) => m.a !== 'Claude' && !/^Statut :/.test(m.t)));
+    if (!qs.length) { toast('Aucune réponse aux questions pour l’instant.'); return; }
+    const txt = 'Réponses aux questions (Not’axe, ' + new Date().toLocaleString('fr-FR') + ')\n\n' + qs.map((t) => `#${tkNum(t)} ${t.titre}\nStatut : ${tkLabel(TK_STATUTS, t.statut)}\n`
+      + (t.echanges || []).filter((m) => !/^Statut :/.test(m.t)).map((m) => `- ${m.a || '?'} (${new Date(m.d).toLocaleDateString('fr-FR')}) : ${m.t}`).join('\n')).join('\n\n');
+    try { await navigator.clipboard.writeText(txt); toast(`${qs.length} question(s) copiée(s) : colle-les dans la conversation avec Claude ✓`, 5000); }
+    catch { const w = printPage('Réponses pour Claude'); if (w) w(`<pre style="white-space:pre-wrap">${esc(txt)}</pre>`); }
+  };
   $('#main').querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { viewTickets.f = { ...f, st: b.dataset.st }; viewTickets(); }));
   $('#tkZ').onchange = (e) => { viewTickets.f = { ...f, z: e.target.value }; viewTickets(); };
   $('#tkNa').onchange = (e) => { viewTickets.f = { ...f, n: e.target.value }; viewTickets(); };
