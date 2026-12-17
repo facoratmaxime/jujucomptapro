@@ -103,11 +103,19 @@ function tkZone(z) { const k = z === 'Acte' ? 'acte' : z === 'Formalité' ? 'for
 /* ---------- notifications through ntfy (https://ntfy.sh): Justine subscribes to the topic in the ntfy app ----------
    The settings live in the shared "tickets" store, so every device of the office publishes to the same topic.
    Changes made by Justine herself are not announced to her. */
+// with a GitHub token: ask GitHub to run .github/workflows/notify.yml, which sends the message from its servers
+// (ntfy.sh refuses messages sent straight from a web page); without one: direct to the ntfy server
+const TK_REPO = 'facoratmaxime/jujucomptapro';
 function tkNtfyPost(c, title, message, tags, click) {
+  if (c.token) {
+    return fetch(`https://api.github.com/repos/${TK_REPO}/actions/workflows/notify.yml/dispatches`, { method: 'POST',
+      headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: 'main', inputs: { topic: c.topic, title, message, click: click || '', tags: tags.join(',') } }) });
+  }
   const q = new URLSearchParams({ title, tags: tags.join(',') }); if (click) q.set('click', click);
   return fetch(`${c.server.replace(/\/+$/, '')}/${encodeURIComponent(c.topic)}?${q}`, { method: 'POST', body: message });
 }
-async function tkNtfyCfg() { return (await Shared.get('tickets', 'cfg:ntfy')) || { server: 'https://ntfy.sh', topic: '', on: false }; }
+async function tkNtfyCfg() { return (await Shared.get('tickets', 'cfg:ntfy')) || { server: 'https://ntfy.sh', topic: '', on: false, token: '' }; }
 async function tkNotify(t, what, who) {
   try {
     const c = await tkNtfyCfg();
@@ -149,17 +157,20 @@ async function viewTickets() {
       <p class="muted sm">Avec l’application gratuite <b>ntfy</b> (Android, iPhone), Justine reçoit une notification à chaque nouveau message, changement de statut ou ticket réglé par une version (pas pour ses propres changements). Dans ntfy : « + » puis le sujet ci-dessous. Le nom du sujet fait office de mot de passe : ne le diffuse pas, et les notifications ne reprennent que le titre et le message du ticket.</p>
       <label class="row"><input type="checkbox" id="nfOn" ${c.on ? 'checked' : ''}> Envoyer les notifications</label>
       <div class="ptrow"><div><label>Sujet ntfy</label><input type="text" id="nfTopic" value="${esc(c.topic)}"></div>
-        <div><label>Serveur</label><input type="text" id="nfSrv" value="${esc(c.server)}"></div></div>
+        <div><label>Jeton GitHub (envoi par GitHub)</label><input type="password" id="nfTok" value="${esc(c.token || '')}" autocomplete="off" placeholder="github_pat_…"></div></div>
+      <p class="muted sm">ntfy.sh refuse les envois faits directement depuis une page web : Not’axe demande donc à GitHub d’envoyer la notification (20 à 60 secondes de délai). Le jeton se crée sur GitHub › Settings › Developer settings › Fine-grained tokens, limité au dépôt <b>jujucomptapro</b> avec la seule permission <b>Actions : Read and write</b>. Il est enregistré dans tes données (Drive), jamais dans le code.</p>
+      <details><summary class="muted sm">Envoi direct (sans GitHub)</summary><label>Serveur ntfy</label><input type="text" id="nfSrv" value="${esc(c.server)}"></details>
       <p><button id="nfSave">Enregistrer</button> <button class="sec" id="nfTest">Envoyer un test</button> <button class="sec" id="nfCopy">Copier le sujet</button></p></div>`;
-    const get = () => ({ on: $('#nfOn').checked, topic: $('#nfTopic').value.trim(), server: $('#nfSrv').value.trim() || 'https://ntfy.sh' });
+    const get = () => ({ on: $('#nfOn').checked, topic: $('#nfTopic').value.trim(), server: $('#nfSrv').value.trim() || 'https://ntfy.sh', token: $('#nfTok').value.trim() });
     $('#nfSave').onclick = async () => { await Shared.set('tickets', 'cfg:ntfy', get()); toast('Notifications enregistrées ✓ (partagées avec les autres appareils par le Drive)'); };
     $('#nfCopy').onclick = async () => { try { await navigator.clipboard.writeText(get().topic); toast('Sujet copié ✓'); } catch { prompt('Sujet ntfy', get().topic); } };
     $('#nfTest').onclick = async () => {
       const g = get();
       try {
         const r = await tkNtfyPost(g, 'Not’axe', 'Test : les notifications des tickets arrivent bien ✓', ['ticket']);
-        toast(r.ok ? 'Test envoyé ✓ : il doit arriver dans ntfy.' : 'Le serveur ntfy a refusé le test (' + r.status + ').', 5000);
-      } catch (e) { toast(`Impossible de joindre ${g.server} : ${navigator.onLine ? 'bloqué par le réseau, le DNS ou une extension du navigateur' : 'appareil hors ligne'} (${e.message}).`, 9000); }
+        toast(r.ok ? (g.token ? 'Test confié à GitHub ✓ : il doit arriver dans ntfy d’ici une minute.' : 'Test envoyé ✓ : il doit arriver dans ntfy.')
+          : g.token ? `GitHub a refusé (${r.status}) : ${r.status === 401 ? 'jeton invalide ou expiré' : r.status === 403 || r.status === 404 ? 'le jeton n’a pas la permission Actions (Read and write) sur jujucomptapro' : 'réessaie plus tard'}.` : 'Le serveur ntfy a refusé le test (' + r.status + ').', 7000);
+      } catch (e) { toast(`Impossible de joindre ${g.token ? 'GitHub' : g.server} : ${navigator.onLine ? 'bloqué par le réseau, le DNS ou une extension du navigateur' : 'appareil hors ligne'} (${e.message}).`, 9000); }
     };
   };
   $('#tkCopy').onclick = async () => {

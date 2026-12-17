@@ -1,0 +1,32 @@
+# Sends one Not'axe notification to the phone through ntfy.
+# Started by the app itself (GitHub API "workflow dispatch") with a token that can only run this repository's workflows:
+# ntfy.sh refuses messages sent straight from a web page, but accepts them from GitHub's servers.
+name: Notification ntfy
+on:
+  workflow_dispatch:
+    inputs:
+      topic: { description: 'ntfy topic (notaxe-…)', required: true, type: string }
+      title: { description: 'Title', required: false, type: string, default: "Not'axe" }
+      message: { description: 'Message', required: true, type: string }
+      click: { description: 'Link opened by the notification', required: false, type: string, default: '' }
+      tags: { description: 'Tags, comma separated', required: false, type: string, default: 'ticket' }
+permissions: {}
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send to ntfy
+        env:
+          TOPIC: ${{ inputs.topic }}
+          TITLE: ${{ inputs.title }}
+          MESSAGE: ${{ inputs.message }}
+          CLICK: ${{ inputs.click }}
+          TAGS: ${{ inputs.tags }}
+        run: |
+          [[ "$TOPIC" =~ ^notaxe-[a-z0-9-]+$ ]] || { echo "Topic refused: $TOPIC"; exit 1; }
+          [[ -z "$CLICK" || "$CLICK" == https://facoratmaxime.github.io/* ]] || CLICK=""
+          jq -n --arg topic "$TOPIC" --arg title "$TITLE" --arg message "$MESSAGE" --arg click "$CLICK" --arg tags "$TAGS" \
+            '{topic: $topic, title: $title, message: $message, tags: ($tags | split(",") | map(select(length > 0)))}
+             + (if $click == "" then {} else {click: $click} end)' \
+            | curl -sS --fail-with-body -d @- https://ntfy.sh/
