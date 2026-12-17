@@ -319,3 +319,4 @@ b.late{color:#b42318}
 .tkreply{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
 .tkreply textarea{width:100%;min-height:0}
 .tkedit{margin-top:10px}.tkedit summary{cursor:pointer;color:var(--muted,#6b7280);font-size:13px}
+.tkid{font-size:11px;background:#f3f4f6;padding:1px 5px;border-radius:4px;user-select:all}

@@ -44,8 +44,10 @@ const Tickets = {
       if (t.statut === 'nouveau' && (tkMsgs(t).length || (t.nature === 'question' && t.nfiles))) { t.statut = 'encours'; ch = true; }
       // a release that settles the ticket closes it once, with Claude's note (reopening it afterwards is kept)
       for (const e of self.CHANGELOG || []) for (const r of e.resout || []) {
+        // by unique id (or its first 8+ characters); Claude's questions also by Q number, which is unique
         const ref = String(r.t || r).replace(/^#/, ''), note = r.m || '';
-        if (String(tkNum(t)) !== ref || (/^\d+$/.test(ref) && t.qnum) || (t.resolu || {})[e.v]) continue;
+        const hit = ref === t.id || (ref.length >= 8 && t.id.startsWith(ref)) || (t.qnum && ref === 'Q' + t.qnum);
+        if (!hit || (t.resolu || {})[e.v]) continue;
         t.resolu = { ...(t.resolu || {}), [e.v]: true }; ch = true;
         if (['termine', 'abandonne'].includes(t.statut)) continue;
         (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: `Résolu dans la version ${e.v}.${note ? ' ' + note : ''}` },
@@ -127,7 +129,7 @@ async function viewTickets() {
       .sort((x, y) => (x.qnum ? 0 : 1) - (y.qnum ? 0 : 1) || (+x.qnum || +x.num || 0) - (+y.qnum || +y.num || 0));
     const fn = {}; for (const t of qs) if (t.nfiles) fn[t.id] = (await Tickets.files(t)).map((n) => n.name).join(', ');
     if (!qs.length) { toast('Aucune réponse ni modification dans les tickets pour l’instant.'); return; }
-    const txt = 'Tickets Not’axe (' + new Date().toLocaleString('fr-FR') + ')\n\n' + qs.map((t) => `#${tkNum(t)} ${t.titre}\nNature : ${tkLabel(TK_NATURES, t.nature)} · Statut : ${tkLabel(TK_STATUTS, t.statut)}${t.auteur ? ' · Auteur : ' + t.auteur : ''}\n`
+    const txt = 'Tickets Not’axe (' + new Date().toLocaleString('fr-FR') + ')\n\n' + qs.map((t) => `#${tkNum(t)} ${t.titre}\nID : ${t.id} · Nature : ${tkLabel(TK_NATURES, t.nature)} · Statut : ${tkLabel(TK_STATUTS, t.statut)}${t.auteur ? ' · Auteur : ' + t.auteur : ''}\n`
       + (t.nature !== 'question' || edited(t) ? `Texte${edited(t) ? ' (modifié)' : ''} : ${(t.description || '').trim() || '—'}\n` : '')
       + (t.nfiles ? `Fichiers joints : ${fn[t.id] || t.nfiles} (dans le ZIP)\n` : '')
       + msgs(t).map((m) => `- ${m.a || '?'} (${new Date(m.d).toLocaleDateString('fr-FR')}) : ${m.t}`).join('\n')).join('\n\n');
@@ -183,7 +185,7 @@ async function viewTicket(id) {
   const files = isNew ? [] : await Tickets.files(t);
   const img = (n) => /\.(png|jpe?g|gif|webp)$/i.test(n.name);
   $('#main').innerHTML = `<div class="ftop"><button class="sec" id="tkBack">← Tickets</button>
-      <div class="fttl"><h2>${isNew ? 'Nouveau ticket' : `#${tkNum(t)} ${esc(t.titre)}`}</h2>${isNew ? '' : `<div class="fmeta">${tkBadge(t.statut)} ${tkWho(t.auteur)} <span class="muted sm">créé ${when(t.cree)} · modifié ${when(t.maj)}</span></div>`}</div>
+      <div class="fttl"><h2>${isNew ? 'Nouveau ticket' : `#${tkNum(t)} ${esc(t.titre)}`}</h2>${isNew ? '' : `<div class="fmeta">${tkBadge(t.statut)} ${tkWho(t.auteur)} <span class="muted sm">créé ${when(t.cree)} · modifié ${when(t.maj)} · ID <code class="tkid">${esc(t.id)}</code></span></div>`}</div>
       <div class="factions">${isNew ? '' : '<button class="sec small" id="tkLnk" title="Copier le lien de ce ticket">🔗 Lien</button><button class="sec small" id="tkDel">🗑 Supprimer</button>'}<button id="tkSave">${isNew ? 'Créer le ticket' : 'Enregistrer'}</button></div></div>
     <div class="fgrid two">${isNew ? `<div class="fcol"><div class="card">${tkForm(t, 10)}</div></div>` : `<div class="fcol"><div class="card tkchat"><h3>${t.nature === 'question' ? 'Question et réponses' : 'Discussion'}</h3>
         <div class="tkthread">${tkBubble({ d: t.cree, a: t.auteur, t: t.description || '(pas de texte)' }, true, t.nature === 'question' ? 'Question' : 'Demande')}
