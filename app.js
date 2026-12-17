@@ -174,9 +174,11 @@ function renderNav() {
     <h2 class="only-mobile-block">Suivi</h2><button id="tkNav" class="${current === 'tickets' ? 'on' : ''}">🎫 Tickets <span id="tkCount" class="ncount" hidden></span></button>
     ${group('<span class="dk-hide">Textes de référence</span><span class="dk-only">Textes</span>', ref.map((s) => s.id), ref.map(secBtn).join(''))}
     ${group('Documents', docs.map((s) => s.id), docs.map(secBtn).join(''))}
-    ${group('Outils', ['glossaire', 'controle', 'paie', 'data'], `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>
+    ${group('Outils', ['glossaire', 'controle', 'paie'], `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>
       <button id="ctlNav" class="${current === 'controle' ? 'on' : ''}">Contrôler une taxe</button>
-      <button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>
+      <button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>`)}
+    <h2 class="only-mobile-block">Backoffice</h2>${group('⚙️ Backoffice', ['backoffice', 'parametres', 'data'], `<button id="boNav" class="${current === 'backoffice' ? 'on' : ''}">Accueil du backoffice</button>
+      <button id="paramNav" class="${current === 'parametres' ? 'on' : ''}">Paramètres de l’étude</button>
       <button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>`)}</div>
      <p class="version">${esc(versionText())}</p>`;
   // drop-down groups: open on hover (mouse) or on tap / Enter (touch, keyboard); one open at a time
@@ -195,6 +197,8 @@ function renderNav() {
   $('#glos').onclick = () => { if (leave()) { viewGlossaire(); $('#nav').classList.remove('open'); } };
   $('#data').onclick = () => { if (leave()) { viewData(); $('#nav').classList.remove('open'); } };
   $('#paie').onclick = () => { if (leave()) { viewPaie(); $('#nav').classList.remove('open'); } };
+  $('#boNav').onclick = () => { if (leave()) { viewBackoffice(); $('#nav').classList.remove('open'); } };
+  $('#paramNav').onclick = () => { if (leave()) { viewParametres(); $('#nav').classList.remove('open'); } };
 }
 // light / dark theme: the button switches and remembers; without a choice, the device's setting is followed
 const Theme = {
@@ -207,6 +211,7 @@ const Theme = {
   },
 };
 Theme.set(Theme.get(), false);
+$('#boBtn').onclick = () => { if (leave()) viewBackoffice(); };
 $('#themeBtn').onclick = () => Theme.set(Theme.get() === 'dark' ? 'light' : 'dark');
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => { let saved = null; try { saved = localStorage.getItem('jcp.theme'); } catch {} if (!saved) Theme.set(e.matches ? 'dark' : 'light', false); });
 $('#menuBtn').onclick = () => { const o = $('#nav').classList.toggle('open'); if (o) AppHistory.overlay(); };
@@ -1445,6 +1450,7 @@ const AppHistory = (() => {
     viewMulti: (sec, dir) => 'multi:' + sec.id + ':' + dir?.id, viewFiles: (sec, dir) => 'files:' + sec.id + ':' + dir?.id,
     viewFolder: (dir) => 'folder:' + dir?.id,
     viewPretaxe: () => 'pretaxe', viewPretaxeActe: (a, id) => 'pretaxe:' + a + ':' + (id || 'new'),
+    viewBackoffice: () => 'backoffice', viewParametres: (o) => 'parametres:' + (o || 'general'),
   };
   /* address of a screen, after the # of the URL: copied and pasted, it opens the same place (on any device) */
   const enc = encodeURIComponent;
@@ -1466,6 +1472,8 @@ const AppHistory = (() => {
       case 'viewSearch': return 'recherche/' + enc(a || '');
       case 'viewControle': return 'controle';
       case 'viewPretaxe': return 'pretaxe';
+      case 'viewBackoffice': return 'backoffice';
+      case 'viewParametres': return 'parametres' + (a && a !== 'general' ? '/' + enc(a) : '');
       case 'viewPretaxeActe': return 'pretaxe/' + enc(a) + (b ? '/' + enc(b) : '');
       case 'show': return a.id;
       case 'viewMulti': case 'viewFiles': return a.id + (b ? await rel(b) : '');
@@ -1538,6 +1546,8 @@ const AppHistory = (() => {
       case 'glossaire': return viewGlossaire();
       case 'donnees': return viewData();
       case 'paie': return viewPaie();
+      case 'backoffice': return viewBackoffice();
+      case 'parametres': return viewParametres(['general', 'modeles', 'debours', 'forfaits'].includes(p1) ? p1 : 'general');
       case 'recherche': return p1 ? viewSearch(p1) : viewHome();
       case 'controle': return viewControle();
       case 'pretaxe':

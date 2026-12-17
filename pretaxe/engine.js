@@ -128,7 +128,7 @@ const PT = (() => {
     const pages = num(v.pages) || 0;
     const withPages = (l) => l.map((f) => (pages && String(f.code).trim() === '214' ? { ...f, qte: pages } : f));
     const fromSheet = Array.isArray(v.formalitesListe) && v.formSource && v.formSource !== '__forfait';
-    const modele = v.bien === 'maison' ? MODELE_MAISON : v.bien === 'terrain' ? MODELE_TERRAIN : MODELE_COPRO;
+    const modele = v.bien === 'maison' ? mod('maison', MODELE_MAISON) : v.bien === 'terrain' ? mod('terrain', MODELE_TERRAIN) : mod('copro', MODELE_COPRO);
     const liste = fromSheet ? withPages(v.formalitesListe) : v.formSource === '__forfait' ? null : withPages(modele);
     let form;
     if (liste) {
@@ -153,7 +153,7 @@ const PT = (() => {
       const pro = v.typePret === 'pro', ep = tranches(pret, pro ? BAREME_PRET_PRO : BAREME_PRET);
       lines.push({ k: 'emolPret', cat: 'notaire', lib: pro ? 'Émoluments du prêt professionnel' : 'Émoluments du prêt', montant: r2(ep.total), base: pret,
         detail: ep.det.map((d) => `${eur(d.a - d.de)} × ${pct(d.taux)} = ${eur(d.montant)}`), art: pro ? 'A444-139' : 'A444-143' });
-      const pp = num(v.pagesPret) || 0, lp = FORMALITES_PRET.map((f) => (pp && f.code === '212' ? { ...f, qte: pp } : f));
+      const pp = num(v.pagesPret) || 0, lp = mod('pretVente', FORMALITES_PRET).map((f) => (pp && f.code === '212' ? { ...f, qte: pp } : f));
       const fp = r2(lp.reduce((a, f) => a + f.qte * f.pu, 0));
       lines.push({ k: 'formPret', cat: 'notaire', lib: 'Émoluments de formalités du prêt', montant: fp,
         items: lp.map((f) => ({ ...f, montant: r2(f.qte * f.pu) })),
@@ -211,9 +211,9 @@ const PT = (() => {
     lines.push(...pretEtat);
     // 8. disbursements: provisional lump sum
     const debModele = v.debours === '' || v.debours == null;
-    const debListe = v.bien === 'terrain' ? DEBOURS_TERRAIN : DEBOURS_MODELE;
-    const deb = debModele ? r2(debListe.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
-    lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: deb,
+    const debListe = v.bien === 'terrain' ? deb('terrain', DEBOURS_TERRAIN) : deb('standard', DEBOURS_MODELE);
+    const debM = debModele ? r2(debListe.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
+    lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: debM,
       items: debModele ? debListe.map(([l, m]) => ({ code: '', libelle: l, qte: 1, pu: m, montant: m })) : null,
       detail: debModele ? ['Modèle de l’étude :', ...debListe.map(([l, m]) => `${l} : ${eur(m)}`)] : ['Montant saisi à la main.'] });
     // provision on disbursements, for every deed so they are not forgotten (400 € by default, Justine, Q21)
@@ -225,7 +225,7 @@ const PT = (() => {
     const part = (c) => r2(lines.filter((l) => l.cat === c).reduce((s, l) => s + l.montant, 0));
     const notaire = part('notaire'), etat = part('etat'), debours = part('debours'), total = r2(notaire + etat + debours);
     // the amount asked of the client: the total rounded up to the next hundred euros (Justine, Q21)
-    const arrondi = Math.ceil(total / 100 - 1e-9) * 100;
+    const arrondi = arrondir(total);
     return { ok: true, lines, total, arrondi, repartition: { notaire, etat, debours }, warn, tauxDept, dept: dep };
   }
 
@@ -254,7 +254,7 @@ const PT = (() => {
         detail: [`${v.caution === 'dans' ? 'Caution d’un tiers dans l’acte de prêt : le quart' : 'Caution par acte séparé : la moitié'} des émoluments du prêt`, `${eur(r2(ep.total))} × ${v.caution === 'dans' ? '1/4' : '1/2'}${n > 1 ? ` × ${n}` : ''} = ${eur(cau)}`] });
     }
     const pc = num(v.pagesCopie) || 0, pa = num(v.pages) || 0;
-    const liste = FORMALITES_PRET_SEUL.map((f) => (pc && f.code === '212' ? { ...f, qte: pc } : pa && f.code === '214' ? { ...f, qte: pa } : f));
+    const liste = mod('pretSeul', FORMALITES_PRET_SEUL).map((f) => (pc && f.code === '212' ? { ...f, qte: pc } : pa && f.code === '214' ? { ...f, qte: pa } : f));
     const form = r2(liste.reduce((a, f) => a + f.qte * f.pu, 0));
     lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form,
       items: liste.map((f) => ({ ...f, montant: r2(f.qte * f.pu) })), detail: ['Modèle de l’étude — prêt :', ...liste.map((f) => `${f.code} · ${f.libelle} : ${f.qte} × ${eur(f.pu)}`)] });
@@ -276,15 +276,16 @@ const PT = (() => {
       lines.push({ k: 'csi', cat: 'etat', lib: 'Contribution de sécurité immobilière (inscription 0,05 %)', montant: csi, detail: [`0,05 % × (${eur(inscrit)} + ${pct(acc)} = ${eur(r2(inscrit * k))}), arrondi à l’euro`] });
     } else warn.push('Prêt sans inscription (caution…) : ni taxe de publicité foncière ni CSI. Les émoluments de caution viendront plus tard.');
     const debModele = v.debours === '' || v.debours == null;
-    const deb = debModele ? r2(DEBOURS_MODELE.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
-    lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: deb,
-      items: debModele ? DEBOURS_MODELE.map(([l, mm]) => ({ code: '', libelle: l, qte: 1, pu: mm, montant: mm })) : null,
-      detail: debModele ? ['Modèle de l’étude :', ...DEBOURS_MODELE.map(([l, mm]) => `${l} : ${eur(mm)}`)] : ['Montant saisi à la main.'] });
+    const dm = deb('standard', DEBOURS_MODELE);
+    const debT = debModele ? r2(dm.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
+    lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: debT,
+      items: debModele ? dm.map(([l, mm]) => ({ code: '', libelle: l, qte: 1, pu: mm, montant: mm })) : null,
+      detail: debModele ? ['Modèle de l’étude :', ...dm.map(([l, mm]) => `${l} : ${eur(mm)}`)] : ['Montant saisi à la main.'] });
     const prov = r2(num(v.provision));
     if (prov) lines.push({ k: 'provision', cat: 'debours', lib: 'Provision sur débours', montant: prov, detail: ['Prévisionnel de l’étude, modifiable (400 € par défaut).'] });
     const part = (c) => r2(lines.filter((l) => l.cat === c).reduce((a, l) => a + l.montant, 0));
     const notaire = part('notaire'), etat = part('etat'), debours = part('debours'), total = r2(notaire + etat + debours);
-    return { ok: true, lines, total, arrondi: Math.ceil(total / 100 - 1e-9) * 100, repartition: { notaire, etat, debours }, warn };
+    return { ok: true, lines, total, arrondi: arrondir(total), repartition: { notaire, etat, debours }, warn };
   }
 
   /* ---------- acts with a fixed fee: the office's all-in amounts to ask (Justine's list, September 2026) ---------- */
@@ -297,7 +298,7 @@ const PT = (() => {
   ];
   const FIXE_DEFAUTS = { acte: 'dee', ecFrance: '', ecEtranger: '', autres: '', ref: '' };
   function acteFixe(input) {
-    const v = { ...FIXE_DEFAUTS, ...input }, f = FORFAITS_FIXES.find((x) => x[0] === v.acte) || FORFAITS_FIXES[0], lines = [];
+    const v = { ...FIXE_DEFAUTS, ...input }, f = forfaits().find((x) => x[0] === v.acte) || forfaits()[0], lines = [];
     lines.push({ k: 'forfait', cat: 'notaire', lib: f[1], montant: f[2], detail: ['Forfait de l’étude : émoluments, TVA, formalités et débours habituels compris.'] });
     const nf = num(v.ecFrance) || 0, ne = num(v.ecEtranger) || 0;
     if (nf) lines.push({ k: 'ecFrance', cat: 'debours', lib: 'Demandes d’état civil en France', montant: r2(nf * 3.84), detail: [`${nf} × 3,84 €`] });
@@ -308,12 +309,32 @@ const PT = (() => {
     return { ok: true, lines, total, arrondi: total, repartition: { notaire, etat: 0, debours }, warn: [] };
   }
 
+  /* ---------- the office's settings (Backoffice › Paramètres de l'étude): they replace the models above ---------- */
+  let CFG = {};
+  const BASE = {};
+  const mod = (k, def) => (Array.isArray(CFG.modeles?.[k]) && CFG.modeles[k].length ? CFG.modeles[k] : def);
+  const deb = (k, def) => (Array.isArray(CFG.debours?.[k]) ? CFG.debours[k] : def);
+  const forfaits = () => (Array.isArray(CFG.forfaits) && CFG.forfaits.length ? CFG.forfaits : FORFAITS_FIXES);
+  function arrondir(t) {
+    const pas = { centaine: 100, dizaine: 10, euro: 1 }[CFG.arrondi || 'centaine'];
+    return pas ? Math.ceil(t / pas - 1e-9) * pas : t;
+  }
+  function configure(c) {
+    CFG = c || {};
+    if (!('provision' in BASE)) Object.assign(BASE, { provision: VENTE_DEFAUTS.provision, dept: VENTE_DEFAUTS.dept });
+    const prov = CFG.provision !== undefined && CFG.provision !== '' ? num(CFG.provision) : BASE.provision;
+    VENTE_DEFAUTS.provision = prov; PRET_DEFAUTS.provision = prov;
+    VENTE_DEFAUTS.dept = CFG.dept || BASE.dept;
+  }
+
   const ACTES = {
     'vente-ancien': { titre: 'Vente dans l’ancien', compute: venteAncien, defauts: VENTE_DEFAUTS },
     pret: { titre: 'Prêt hypothécaire', compute: pretSeul, defauts: PRET_DEFAUTS, requis: 'le montant du prêt' },
     'actes-fixes': { titre: 'Acte à émolument fixe', compute: acteFixe, defauts: FIXE_DEFAUTS, requis: 'l’acte' },
   };
-  return { CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, BAREME_PRET_PRO, FORFAITS_FIXES, MODELE_TERRAIN, pretSeul, acteFixe, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
+  const DEFAUTS_ETUDE = () => ({ modeles: { copro: MODELE_COPRO, maison: MODELE_MAISON, terrain: MODELE_TERRAIN, pretVente: FORMALITES_PRET, pretSeul: FORMALITES_PRET_SEUL },
+    debours: { standard: DEBOURS_MODELE, terrain: DEBOURS_TERRAIN }, forfaits: FORFAITS_FIXES, provision: BASE.provision ?? VENTE_DEFAUTS.provision, dept: BASE.dept ?? VENTE_DEFAUTS.dept, arrondi: 'centaine' });
+  return { configure, forfaits, arrondir, arrondiMode: () => CFG.arrondi || 'centaine', identite: () => CFG.identite || {}, DEFAUTS_ETUDE, CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, BAREME_PRET_PRO, FORFAITS_FIXES, MODELE_TERRAIN, pretSeul, acteFixe, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
 })();
 
 if (typeof module !== 'undefined') module.exports = PT;

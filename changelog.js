@@ -1,5 +1,13 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.48', d: '2026-12-17', resout: [
+    { t: 'cl-parametres-etude', m: 'Fait : bouton ⚙️ en haut à droite › Backoffice › Paramètres de l’étude (étude TEST pour l’instant : c’est là que tu peaufines les modèles). Identité de l’office (en tête du Projet de taxe), département par défaut, provision sur débours, arrondi de la provision à demander, modèles de formalités (copropriété, maison, terrain, prêt dans la vente, prêt seul), débours et forfaits des actes fixes. Chaque partie peut être rétablie aux valeurs d’origine (celles de ton étude).' },
+  ], items: [
+    'Nouveau Backoffice (bouton ⚙️ en haut à droite) : études clientes, paramètres de l’étude, Google Drive, notifications, tickets et nouveautés des versions.',
+    'Études clientes : chaque étude a ses propres paramètres. Le premier client est l’étude TEST, où Justine peaufine les modèles ; une nouvelle étude part des paramètres de l’étude active.',
+    'Paramètres de l’étude : identité sur le Projet de taxe, département par défaut, provision sur débours, arrondi, modèles de formalités, débours et forfaits des actes fixes, modifiables sans toucher au code et partagés entre les appareils.',
+    'Sur un écran moyen (moins de 1 380 px), le menu passe dans le bouton ☰ pour que la barre du haut tienne sur une ligne.',
+  ] },
   { v: '3.47', d: '2026-12-17', items: ['Tickets : écran « Paramètres de l’étude » et import d’une pré-taxe Notafrais, pour pouvoir configurer d’autres études.'] },
   { v: '3.46', d: '2026-12-17', items: ['Tickets : 6 nouveaux tickets (prochains actes de la pré-taxe, validation en double avec Notafrais, taux départementaux, contrôle des barèmes, jeton GitHub, Projet de taxe dans le dossier ou par e-mail).'] },
   { v: '3.45', d: '2026-12-17', items: ['Thème sombre : le bouton 🌙 / ☀️ en haut à droite passe du thème clair au thème sombre, et le choix est mémorisé sur l’appareil. Sans choix, Not’axe suit le réglage de l’appareil. Les impressions et PDF restent en clair.'] },

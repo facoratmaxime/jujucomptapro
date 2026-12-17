@@ -328,7 +328,7 @@ b.late{color:#b42318}
 /* ---------- menu: a bar under the header on a computer (drop-down groups), a drawer on a phone ---------- */
 .only-mobile-block{display:none}
 .nav .ngt{cursor:pointer;user-select:none}
-@media(min-width:1241px){
+@media(min-width:1381px){
  .layout{display:block;min-height:0}
  .top{gap:10px;padding:8px 18px}
  .top h1{margin-right:6px}
@@ -360,7 +360,7 @@ b.late{color:#b42318}
 }
 .nav .dk-only{display:none}
 /* between a phone and a wide screen: the menu stays in the ☰ drawer, the header keeps one line */
-@media(min-width:801px) and (max-width:1240px){
+@media(min-width:801px) and (max-width:1380px){
  #menuBtn{display:inline-block}
  .nav{position:fixed;top:var(--hh,57px);bottom:0;left:0;width:290px;z-index:4;transform:translateX(-100%);transition:.2s;overflow-y:auto;box-shadow:none}
  .nav.open{transform:none;box-shadow:4px 0 20px rgba(0,0,0,.2)}
@@ -373,4 +373,25 @@ b.late{color:#b42318}
 }
 .ptarr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-4px 0 12px;padding:8px 14px;border:1px dashed var(--brand);border-radius:8px;font-size:14px;color:var(--brand-ink)}.ptarr b{font-size:18px}
 .themebtn{background:none;border:1px solid var(--line);color:inherit;border-radius:999px;width:36px;height:36px;padding:0;font-size:16px;line-height:1;flex:none}.themebtn:hover{background:var(--tint);border-color:var(--brand)}
-.top .status{margin-left:6px}.themebtn{margin-left:auto}
+.top .status{margin-left:6px}#boBtn{margin-left:auto}
+/* ---------- backoffice ---------- */
+.bo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:14px 0 20px}
+.bo-card{text-align:left;align-items:flex-start;gap:14px;padding:16px;cursor:pointer;font:inherit;color:inherit;width:100%}
+.bo-ico{font-size:26px;line-height:1}
+.bo-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px;border-bottom:1px solid var(--line)}
+.bo-tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--head);padding:8px 12px;font-weight:500}
+.bo-tabs button:hover{background:var(--tint);color:var(--brand-ink)}
+.bo-tabs button.on{border-bottom-color:var(--brand);color:var(--brand-ink);font-weight:600}
+.bo-table{width:100%;border-collapse:collapse;margin:6px 0}
+.bo-table th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:4px}
+.bo-table td{padding:3px 4px;vertical-align:middle}
+.bo-table input{width:100%;padding:5px 8px}
+.bo-table .bo-code{width:70px}.bo-table .bo-n{width:100px;text-align:right}
+.bo-table .bo-tot,.bo-table .bo-sum{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bo-table .bo-sum{font-weight:700}
+.bo-log li{margin:4px 0;font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--tint);color:var(--brand-ink);border:1px solid var(--tint2);vertical-align:middle}
+@media(max-width:700px){.bo-table thead{display:none}.bo-table tr{display:grid;grid-template-columns:70px 1fr 40px;gap:4px;padding:6px 0;border-bottom:1px solid var(--line)}}
+/* the backoffice is reached by the ⚙️ button on a wide screen; in the drawer it is a group of the menu */
+@media(min-width:1381px){.nbar>.ng:last-child{display:none}.top .nav .ng:nth-last-child(2) .ngm{left:auto;right:0}}
+.bo-etudes{display:flex;flex-wrap:wrap;gap:6px}

@@ -139,7 +139,7 @@ const Drive = (() => {
   /* ---------- one full sync pass. Returns true if local data changed. ---------- */
   /* ---------- review of the changes before they are applied ---------- */
   // files merged key by key by the app itself: never asked about
-  const AUTO = /^(?:taches|accueil|controles|agenda|tickets|pretaxes)(?: \(conflit[^)]*\))?\.json$/;
+  const AUTO = /^(?:taches|accueil|controles|agenda|tickets|pretaxes|parametres)(?: \(conflit[^)]*\))?\.json$/;
   const reviewMode = () => localStorage.getItem('jcp.review') || 'entrant'; // 'entrant' | 'tout' | 'jamais'
   let deferredUntil = 0;
   class ReviewLater extends Error { constructor() { super('Changements à valider'); this.review = true; } }

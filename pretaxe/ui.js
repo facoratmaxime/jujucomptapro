@@ -27,6 +27,7 @@ const ptRadio = (name, opts, val) => `<div class="ptr">${opts.map(([v, l, dis]) 
 const ptLexUrl = (num) => 'https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=' + encodeURIComponent(num) + '&typePagination=DEFAULT&pageSize=10&page=1';
 
 async function viewPretaxe() {
+  await Params.apply();
   current = 'pretaxe'; renderNav(); formDirty = false; rerender = () => viewPretaxe();
   const saved = (await Shared.all('pretaxes', 'p:')).map((e) => e.v).sort((a, b) => b.maj - a.maj);
   const groups = [];
@@ -43,6 +44,7 @@ async function viewPretaxe() {
 }
 
 async function viewPretaxeActe(acteId, savedId) {
+  await Params.apply(); // the office's settings (Backoffice) before the defaults are read
   current = 'pretaxe'; renderNav(); formDirty = false; rerender = null;
   const A = PT.ACTES[acteId]; if (!A) return viewPretaxe();
   const saved = savedId ? await Shared.get('pretaxes', 'p:' + savedId) : null;
@@ -168,8 +170,8 @@ function ptFormPret(v) {
 // acts with a fixed fee: the office's amounts to ask
 function ptFormFixe(v) {
   return `<fieldset><legend>Acte</legend>
-      <select name="acte">${PT.FORFAITS_FIXES.map(([id, nom, m]) => `<option value="${id}" ${v.acte === id ? 'selected' : ''}>${esc(nom)} — ${PT.eur(m)}</option>`).join('')}</select>
-      <p class="muted sm">Montants à demander de la liste de l’étude (septembre 2026) : émoluments, TVA, formalités et débours habituels compris.</p></fieldset>
+      <select name="acte">${PT.forfaits().map(([id, nom, m]) => `<option value="${id}" ${v.acte === id ? 'selected' : ''}>${esc(nom)} — ${PT.eur(m)}</option>`).join('')}</select>
+      <p class="muted sm">Montants à demander de l’étude (réglables dans Backoffice › Paramètres de l’étude) : émoluments, TVA, formalités et débours habituels compris.</p></fieldset>
     <fieldset><legend>Frais en plus</legend>
       <div class="ptrow"><div><label>Demandes d’état civil en France (3,84 € chacune)</label><input type="text" name="ecFrance" inputmode="numeric" value="${esc(v.ecFrance)}" placeholder="0"></div>
         <div><label>Demandes d’état civil à l’étranger (0,66 € chacune)</label><input type="text" name="ecEtranger" inputmode="numeric" value="${esc(v.ecEtranger)}" placeholder="0"></div></div>
@@ -216,7 +218,8 @@ function ptPrintHtml(A, inp, r) {
     .pt-sum{display:flex;justify-content:flex-end;margin-top:14px}.pt-sum table{border-collapse:collapse;min-width:300px;font-size:13px}
     .pt-sum td{padding:3px 8px}.pt-sum .r{text-align:right}.pt-sum tr.b td{border-top:1px solid #999;font-weight:700}
     .pt-sum tr.tot td{border-top:2px solid #111;font-size:16px;font-weight:800}.pt-warn{font-size:12px;color:#92400e;margin-top:10px}
-    .pt-note{font-size:11px;color:#6b7280;margin-top:14px}</style>
+    .pt-note{font-size:11px;color:#6b7280;margin-top:14px}.pt-office{font-size:12.5px;line-height:1.4;margin-bottom:10px;color:#124265}</style>
+    ${(() => { const id = PT.identite(); return id.office || id.adresse || id.notaire ? `<div class="pt-office"><b>${esc(id.office || '')}</b>${id.notaire ? '<br>' + esc(id.notaire) : ''}${id.adresse ? '<br>' + esc(id.adresse).replace(/\n/g, '<br>') : ''}${id.contact ? '<br>' + esc(id.contact) : ''}</div>` : ''; })()}
     <div class="pt-h"><h1>Projet de taxe</h1><span>${new Date().toLocaleDateString('fr-FR')}</span></div>
     <dl class="pt-meta">${meta.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <table class="pt"><tr><th>Désignation</th><th class="r">Base / quantité</th><th class="r">Montant unitaire</th><th class="r">Montant</th></tr>${body}</table>
@@ -231,14 +234,14 @@ function ptResultHtml(A, inp, r, print = false) {
   const data = 'montant' in inp ? [`Prêt : ${PT.eur(PT.num(inp.montant))}, ${inp.typePret === 'pro' ? 'professionnel (A. 444-139)' : 'particulier (A. 444-143)'}`,
       `Garantie : ${{ hlpd: 'hypothèque légale du prêteur de deniers', hc: 'hypothèque conventionnelle', mixte: 'hypothèque légale + conventionnelle', aucune: 'sans inscription' }[inp.garantie]}, accessoires ${PT.num(inp.accessoires)} %`,
       ...(inp.caution && inp.caution !== 'aucune' ? [`Caution : ${inp.caution === 'dans' ? 'dans l’acte (¼)' : 'acte séparé (½)'}`] : []), 'Tarif : arrêté du 28/02/2020']
-    : 'acte' in inp ? [`Acte : ${esc((PT.FORFAITS_FIXES.find((x) => x[0] === inp.acte) || [])[1] || '')}`, 'Montants à demander de l’étude (septembre 2026)']
+    : 'acte' in inp ? [`Acte : ${esc((PT.forfaits().find((x) => x[0] === inp.acte) || [])[1] || '')}`, 'Montants à demander de l’étude (Backoffice › Paramètres)']
     : [`Prix : ${PT.eur(PT.num(inp.prix))}${PT.num(inp.meubles) ? ` dont meubles ${PT.eur(PT.num(inp.meubles))}` : ''}`,
     `Département : ${d ? esc(d.code + ' · ' + d.nom) : '—'}, taux ${PT.pct(r.tauxDept)}${inp.primo ? ', primo-accédant' : ''}`,
     'Tarif : arrêté du 28/02/2020 (taux depuis le 01/01/2021)', `Avant-contrat : ${{ agence: 'compromis d’agence ou aucun', authentique: 'authentique', ssp: 'sous seing privé' }[inp.avant]}`];
   return `<h3>Pré-taxe ${print ? '' : '<span class="muted sm">mise à jour en direct</span>'}</h3>
     <div class="ptdata muted sm">${data.map((x) => `<div>${x}</div>`).join('')}</div>
     <div class="pttotal"><span>Total des frais</span><b>${PT.eur(r.total)}</b></div>
-    <div class="ptarr"><span>Provision à demander (arrondie à la centaine supérieure)</span><b>${PT.eur(r.arrondi)}</b></div>
+    <div class="ptarr"><span>Provision à demander${{ centaine: ' (arrondie à la centaine supérieure)', dizaine: ' (arrondie à la dizaine supérieure)', euro: ' (arrondie à l’euro supérieur)', aucun: '' }[PT.arrondiMode()]}</span><b>${PT.eur(r.arrondi)}</b></div>
     <div class="ptlines">${r.lines.map((l) => `<div class="ptl ${l.montant < 0 ? 'neg' : ''} ${print ? 'open' : ''}" data-k="${l.k}"><div class="ptlh"><span>${esc(l.lib)}${l.provisoire ? ' <span class="ptprov">provisoire</span>' : ''}${l.art && !print ? ` <a href="${ptLexUrl(l.art)}" target="_blank" rel="noopener" class="lf" onclick="event.stopPropagation()">${l.art.replace(/^A(\d{3})/, 'A. $1')} ↗</a>` : ''}</span><b>${PT.eur(l.montant)}</b></div>
       ${(l.detail || []).length ? `<div class="ptld">${l.detail.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}</div>`).join('')}</div>
     <h4>Répartition</h4><table class="stats"><tr><td>Notaire (émoluments et honoraires HT)</td><td class="r">${PT.eur(R.notaire)}</td><td class="r muted">${share(R.notaire)}</td></tr>

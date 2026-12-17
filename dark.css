@@ -74,5 +74,5 @@ html[data-theme="dark"] .tkbub.tkq.tka-claude{border-left-color:#8b74ff}
 html[data-theme="dark"] .tka-claude .tkql{color:#b4a3ff}
 html[data-theme="dark"] .tksys{background:#1f2a36}
 html[data-theme="dark"] .tkid{background:#1f2a36}
-@media(min-width:1241px){html[data-theme="dark"] .ngm{background:#18212b}}
+@media(min-width:1381px){html[data-theme="dark"] .ngm{background:#18212b}}
 html[data-theme="dark"] .top{box-shadow:0 2px 15px rgba(0,0,0,.4)}html[data-theme="dark"] img.logo{background:#fff}html[data-theme="dark"] .gs input{background:var(--bg);border-color:var(--line);color:var(--ink)}
