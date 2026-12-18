@@ -379,3 +379,7 @@ b.late{color:#b42318}
 @media(max-width:800px){.etudechip{max-width:90px;padding:4px 8px}}
 @media(max-width:800px){#boBtn{display:none}#themeBtn{margin-left:auto;width:32px;height:32px}.top .status{max-width:40vw}}
 @media(max-width:480px){.top h1{display:none}.top{gap:8px}}
+
+/* tax calendar on the home page: due within 3 days stands out */
+.ech tr.proche td{background:#fff6e5}
+.ech td.r{white-space:nowrap}

@@ -163,5 +163,15 @@ ptDmtoApply(dmto); // back to the real table for the rest
 const trou = JSON.parse(JSON.stringify(dmto)); delete trou.depts['13'];
 eq('Tableau incomplet ignoré', ptDmtoApply(trou) ? 1 : 0, 0);
 
+// duties regimes (ticket #7): reduced rate, commitments, old saved pré-taxes
+const droits = (o) => line(PT.venteAncien({ prix: 300000, dept: '75', provision: 0, ...o }, { dept: ptDept }), 'droits');
+eq('Régime : droit commun par défaut (Paris, 300 000 €)', droits({}), 18956);
+eq('Régime : taux réduit 0,715 %', droits({ regime: 'reduit' }), 2145);
+eq('Régime : engagement de revendre, droit fixe', droits({ regime: 'revendre' }), 125);
+eq('Régime : engagement de construire, droit fixe', droits({ regime: 'construire' }), 125);
+eq('Régime : SAFER exonérée', droits({ regime: 'safer' }), 0);
+eq('Ancienne pré-taxe « preneur en place » → taux réduit', droits({ acquereur: 'preneur' }), 2145);
+eq('Ancienne pré-taxe « engagement de revendre » → droit fixe', droits({ revente5: true }), 125);
+
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);

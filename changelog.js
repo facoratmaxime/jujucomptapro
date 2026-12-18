@@ -1,5 +1,18 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.59', d: '2026-12-18', items: [
+    'Pré-taxe de vente : un menu « Régime des droits » remplace les cases Acquéreur et Engagement de revendre. Le droit commun est choisi par défaut. Les autres régimes sont calculés : taux réduit de 0,715 % (immeuble neuf ou terrain à bâtir avec TVA, preneur en place), engagement de revendre ou de construire (droit fixe de 125 €), exonération (SAFER, État, collectivités). Les pré-taxes déjà enregistrées gardent leur choix.',
+    'Accueil : nouvelle carte « Calendrier fiscal » avec les prochaines échéances de l’étude (TVA le 11, DSN et IFU le 15, enregistrement sur état le 19, CRPCEN le 15 du trimestre) et le nombre de jours restants. Une échéance à 3 jours ou moins est surlignée.',
+    'Sous le choix du département, un lien vers la règle sur Légifrance (CGI, art. 1594 D) en plus du tableau des taux.',
+  ], resout: [
+    { t: 'Q19', m: 'Merci ! On garde cette disposition. Si une autre idée me vient, je te la proposerai dans un ticket.' },
+    { t: 'cl-droits-reduits', m: 'Fait comme tu le proposais : un menu « Régime des droits » dans la pré-taxe de vente, avec le droit commun par défaut. Les autres régimes sont calculés : taux réduit de 0,715 % (immeuble neuf ou terrain à bâtir avec TVA, preneur en place), engagement de revendre ou de construire (droit fixe de 125 €), exonération (SAFER, État, collectivités).' },
+    { t: 'cl-echeances', ouvert: true, pour: 'Justine', m: 'Merci ! Le calendrier est sur l’accueil (carte « Calendrier fiscal »). Trois précisions : 1) l’IFU, c’est chaque mois le 15 ou une seule fois par an (en février) ? 2) La CRPCEN : le 15 de quels mois (janvier, avril, juillet, octobre ?) 3) Quand la date tombe un week-end ou un jour férié, l’échéance passe-t-elle au jour ouvré suivant ?' },
+    { t: 'cl-baremes', ouvert: true, m: 'Non, ce sont deux choses différentes. Le tableau d’impots.gouv donne les taux des droits de mutation des départements (vérifiés chaque jour depuis la 3.58). Les barèmes de ce ticket sont ceux des émoluments du notaire (Code de commerce, articles A. 444), sur Légifrance : je les vérifierai acte par acte.' },
+    { t: 'cl-pdf-dossier', ouvert: true, m: 'Noté, je m’en occupe.' },
+    { t: 'cl-catalogue', ouvert: true, m: 'Merci, c’est bien ce tarif que Not’axe applique pour la prestation de serment.' },
+    { t: '707ffcad', ouvert: true, pour: 'Justine', m: 'Oui, la capture aide beaucoup : la colonne « Mode de calcul » donne l’article exact (ici Art. A. 444-82, 2°), ce qui relie l’acte à son tarif même quand les noms diffèrent. Oui, fais-le pour toutes les pré-taxes à émolument proportionnel (pas besoin pour les actes à montant fixe, déjà faits). Une capture par acte suffit, la partie haute du tableau avec la colonne « Mode de calcul ». Pour les familles du menu, je pars de celles de la pré-taxe actuelle : on ajustera ensemble. L’onglet Formalités reste à part pour l’instant.' },
+  ] },
   { v: '3.58', d: '2026-12-18', items: [
     'Taux départementaux des droits de mutation : GitHub vérifie chaque jour le tableau officiel de la DGFiP (impots.gouv.fr). Quand un nouveau tableau sort, ses taux sont lus pour les 101 départements et la pré-taxe les applique d’elle-même. Les départements qui ont changé de taux sont signalés en rouge dans le choix du département.',
     'Sous le choix du département : la date du tableau, le jour de la dernière vérification et un lien vers le tableau officiel. Si la vérification ne tourne plus depuis plus d’une semaine, la pré-taxe le signale.',

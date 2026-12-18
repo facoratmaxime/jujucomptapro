@@ -7,9 +7,8 @@ const PT_AIDE = {
   dept: 'Le département où se trouve le bien fixe le taux du droit départemental : 5 % dans la plupart des départements (actes signés du 1er avril 2025 au 31 mars 2028), 4,50 % dans onze départements, 3,80 % dans l’Indre. Tu peux forcer un autre taux si le département a changé le sien.',
   primo: 'Primo-accédant : acquéreur qui n’a pas été propriétaire de sa résidence principale dans les deux années précédant l’achat et qui achète sa résidence principale. Dans les départements à 5 %, il reste au taux de 4,50 % pour sa quote-part du prix.',
   tarif: 'Tarif en vigueur : arrêté du 28 février 2020, avec les taux applicables depuis le 1er janvier 2021 (article A. 444-91). L’ancien tarif (arrêté du 26 février 2016) sera ajouté pour les actes concernés.',
-  acquereur: 'Certains acquéreurs sont exonérés de droits : la SAFER (CGI, art. 1028 ter) et l’État ou les collectivités (CGI, art. 1042). Le preneur en place d’un immeuble rural bénéficie d’un taux réduit (CGI, art. 1594 F quinquies), pas encore calculé ici.',
+  regime: 'Le droit commun est le cas habituel : taux du département + taxe communale 1,20 % + frais d’assiette. Les autres régimes s’appliquent sous conditions, à vérifier dans l’acte : taux réduit de 0,715 % (immeuble neuf ou terrain à bâtir vendu avec TVA, preneur en place d’un bien rural), engagement de revendre ou de construire (droit fixe de 125 €), exonération (SAFER, État, collectivités).',
   bien: 'Le type de bien choisit le modèle de formalités de l’étude : lots de copropriété (syndic, Carrez, documents de copropriété…) ou maison individuelle (assainissement non collectif, mérule…). Pas encore de modèle pour un terrain.',
-  revente5: 'L’acquéreur assujetti à la TVA qui s’engage à revendre dans les cinq ans (marchand de biens, CGI, art. 1115) paie des droits réduits ; ce régime n’est pas encore calculé ici.',
   contratEnMains: 'Contrat en mains : les frais sont les mêmes, c’est le vendeur qui les paie (réponse de Justine, Q5).',
   prix: 'Prix de vente, meubles compris. L’émolument de vente est calculé sur ce prix par tranches (article A. 444-91).',
   meubles: 'La valeur des meubles vendus avec le bien est retirée de l’assiette des droits de mutation et de la CSI. Elle doit correspondre à des meubles réels, listés et estimés.',
@@ -31,7 +30,7 @@ function ptDmtoNote() {
   const f = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR') : '—'), age = ptDmtoAge();
   const chg = PT_DMTO.changes.length ? `<div class="ptwarn">Nouveaux taux depuis le ${f(PT_DMTO.date)} : ${PT_DMTO.changes.map((c) => `${esc(c.code)} ${esc(c.nom)} ${PT.pct(c.avant)} → ${PT.pct(c.apres)}`).join(' ; ')}.</div>` : '';
   const vieux = age !== null && age > 7 ? `<div class="ptwarn">La vérification automatique des taux n’a pas tourné depuis ${age} jours : vérifie le tableau officiel avant de conclure.</div>` : '';
-  return `${chg}${vieux}<p class="muted sm">Taux du tableau DGFiP au ${f(PT_DMTO.date)}${PT_DMTO.verifie ? `, vérifié automatiquement chaque jour (dernière fois le ${f(PT_DMTO.verifie)})` : ''}. <a href="${PT_DMTO.url}" target="_blank" rel="noopener">Tableau officiel ↗</a> · <a href="${PT_DMTO.page}" target="_blank" rel="noopener">tous les tableaux ↗</a></p>`;
+  return `${chg}${vieux}<p class="muted sm">Taux du tableau DGFiP au ${f(PT_DMTO.date)}${PT_DMTO.verifie ? `, vérifié automatiquement chaque jour (dernière fois le ${f(PT_DMTO.verifie)})` : ''}. <a href="${PT_DMTO.url}" target="_blank" rel="noopener">Tableau officiel ↗</a> · <a href="${PT_DMTO.page}" target="_blank" rel="noopener">tous les tableaux ↗</a> · <a href="https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=1594+D" target="_blank" rel="noopener">la règle : CGI, art. 1594 D sur Légifrance ↗</a></p>`;
 }
 async function viewPretaxe() {
   await Params.apply();
@@ -84,9 +83,8 @@ async function viewPretaxeActe(acteId, savedId) {
           <label>Taux pour les primo-accédants (%)</label><input type="text" name="tauxPrimo" inputmode="decimal" value="${esc(v.tauxPrimo)}" placeholder="taux de droit commun du département"></div>
       </fieldset>
       <fieldset><legend>Données</legend>
-        <label>Acquéreur ${ptH('acquereur')}</label>${ptAide('acquereur')}${ptRadio('acquereur', [['aucun', 'Aucune particularité'], ['safer', 'SAFER (ou substitution par la SAFER)'], ['public', 'État, département, commune…'], ['preneur', 'Preneur en place (immeuble rural)']], v.acquereur)}
+        <label>Régime des droits ${ptH('regime')}</label>${ptAide('regime')}<select name="regime">${PT.REGIMES.map(([k, l]) => `<option value="${k}" ${PT.ptRegime(v) === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
         <label>Type de bien ${ptH('bien')}</label>${ptAide('bien')}${ptRadio('bien', [['copro', 'Appartement, cave, garage… en copropriété'], ['maison', 'Maison individuelle'], ['terrain', 'Terrain (autre que terrain à bâtir)']], v.bien)}
-        <label>Engagement de revendre dans les 5 ans ${ptH('revente5')}</label>${ptAide('revente5')}${ptRadio('revente5', [['false', 'Non'], ['true', 'Oui']], v.revente5)}
         <label>Vente « contrat en mains » ${ptH('contratEnMains')}</label>${ptAide('contratEnMains')}${ptRadio('contratEnMains', [['false', 'Non'], ['true', 'Oui']], v.contratEnMains)}
         <div class="ptrow"><div><label>Prix de vente, meubles compris (€) ${ptH('prix')}</label>${ptAide('prix')}<input type="text" name="prix" inputmode="decimal" value="${esc(v.prix)}" placeholder="ex. 300 000"></div>
           <div><label>Dont meubles (€) ${ptH('meubles')}</label>${ptAide('meubles')}<input type="text" name="meubles" inputmode="decimal" value="${esc(v.meubles)}" placeholder="0"></div></div>

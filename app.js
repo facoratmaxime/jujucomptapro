@@ -1001,7 +1001,7 @@ function when(t) {
 }
 /* home cards: id, title; order and visibility are chosen per device ("Personnaliser") */
 const HOME_CARDS = [
-  ['jour', 'Aujourd’hui : rendez-vous et dossiers'], ['todo', 'À faire'], ['agenda', 'Agenda'], ['semaine', 'Tâches des rendez-vous de la semaine'],
+  ['jour', 'Aujourd’hui : rendez-vous et dossiers'], ['todo', 'À faire'], ['echeances', 'Calendrier fiscal de l’étude'], ['agenda', 'Agenda'], ['semaine', 'Tâches des rendez-vous de la semaine'],
   ['calc', 'Calculette express'], ['pins', 'Accès épinglés'], ['note', 'Note du moment'],
   ['recent', 'Derniers dossiers consultés'], ['modified', 'Derniers ajouts et modifications'],
   ['controles', 'Derniers contrôles de taxe'], ['incompletes', 'Fiches incomplètes'], ['arevoir', 'Articles modifiés à revoir'], ['anomalies', 'Anomalies fréquentes'],
@@ -1012,8 +1012,27 @@ function homeLayout() {
   let l = null; try { l = JSON.parse(localStorage.getItem('jcp.homeLayout') || 'null'); } catch { /* ignore */ }
   const ids = HOME_CARDS.map(([k]) => k);
   if (!Array.isArray(l)) return ids.map((id) => ({ id, on: true }));
-  const known = l.filter((x) => ids.includes(x.id));
-  return [...known, ...ids.filter((id) => !known.some((x) => x.id === id)).map((id) => ({ id, on: true }))]; // new cards appear at the end
+  // a card added to Not'axe since the layout was saved takes its place after the card that precedes it in HOME_CARDS
+  const out = l.filter((x) => ids.includes(x.id));
+  ids.forEach((id, k) => { if (out.some((x) => x.id === id)) return;
+    const prev = ids.slice(0, k).reverse().find((p) => out.some((x) => x.id === p)), at = prev ? out.findIndex((x) => x.id === prev) + 1 : 0;
+    out.splice(at, 0, { id, on: true }); });
+  return out;
+}
+// the office's tax calendar (Justine, ticket #11); m = months concerned (1-12), all months when absent
+const ECHEANCES = [
+  { lib: 'TVA', j: 11 }, { lib: 'DSN (déclaration sociale nominative)', j: 15 }, { lib: 'IFU', j: 15, note: 'à confirmer : chaque mois ou une fois par an ?' },
+  { lib: 'Enregistrement sur état', j: 19 }, { lib: 'CRPCEN', j: 15, m: [1, 4, 7, 10], note: 'chaque trimestre (mois à confirmer)' },
+];
+function prochaines(today = new Date()) {
+  const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return ECHEANCES.map((e) => {
+    for (let k = 0; k < 13; k++) {
+      const d = new Date(t0.getFullYear(), t0.getMonth() + k, e.j);
+      if (d >= t0 && (!e.m || e.m.includes(d.getMonth() + 1))) return { ...e, d, dans: Math.round((d - t0) / 864e5) };
+    }
+    return null;
+  }).filter(Boolean).sort((a, b) => a.d - b.d);
 }
 // reference values (checked on 16/12/2026); shown with their source
 const VALEURS = [
@@ -1128,6 +1147,11 @@ async function viewHome() {
     todo: () => `<h3>À faire</h3>${taskForm().replace('class="tform"', 'class="tform new"')}${[...tg.retard, ...tg.aujourdhui, ...tg.semaine, ...tg.sansdate.filter((t) => t.prio === 'haute')].slice(0, N).map((t) => taskRow(t)).join('') || '<p class="muted">Rien d’urgent 🎉</p>'}
       <p><button class="sec small" id="toTodo">Toutes les tâches (${tasks.filter((t) => !t.done).length})</button></p>`,
     agenda: () => '',
+    echeances: () => `<h3>Calendrier fiscal <span class="muted sm">prochaines échéances</span></h3><table class="stats ech">${prochaines().map((e) => {
+        const we = [0, 6].includes(e.d.getDay());
+        return `<tr class="${e.dans <= 3 ? 'proche' : ''}"><td><b>${esc(e.lib)}</b>${e.note ? `<br><span class="muted sm">${esc(e.note)}</span>` : ''}</td>
+          <td class="r">${e.d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}${we ? '<br><span class="muted sm">tombe un week-end</span>' : ''}</td>
+          <td class="r">${e.dans === 0 ? '<b class="late">aujourd’hui</b>' : e.dans === 1 ? '<b class="late">demain</b>' : `dans ${e.dans} j`}</td></tr>`; }).join('')}</table>`,
     semaine: () => `<h3>Tâches des rendez-vous de la semaine</h3><div id="hSemaine">${Drive.agendaOn() ? '<p class="muted">Chargement…</p>' : '<p class="muted">Nécessite l’agenda.</p>'}</div>`,
     calc: () => `<h3>Calculette express</h3>${calcOpts.length ? `<div class="xcalc"><select id="cxSit">${calcOpts.map((o, k) => `<option value="${k}">${esc(o.c.card.name)}${(o.c.fiche.bareme.situations.length > 1) ? ' — ' + esc(o.x.label.slice(0, 60)) : ''}</option>`).join('')}</select>
         <label class="cxl"><span id="cxLbl">Base</span> <input type="text" id="cxIn" inputmode="decimal" placeholder="ex. 250 000"></label><div id="cxOut" class="cxout"></div></div>`

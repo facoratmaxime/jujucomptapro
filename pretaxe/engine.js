@@ -101,9 +101,15 @@ const PT = (() => {
 
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
-    dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: '', tarif: '2021', acquereur: 'aucun', bien: 'copro',
+    dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: '', tarif: '2021', regime: '', acquereur: 'aucun', bien: 'copro',
     revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
+  // duties regime (Justine, ticket #7: a drop-down, the usual case first); pré-taxes saved before 3.59 had two separate choices
+  const ptRegime = (v) => v.regime || (v.acquereur === 'safer' || v.acquereur === 'public' ? v.acquereur : v.acquereur === 'preneur' ? 'reduit' : v.revente5 ? 'revendre' : 'commun');
+  const REGIMES = [['commun', 'Droit commun (taux du département)'], ['reduit', 'Taux réduit 0,715 % : immeuble neuf ou terrain à bâtir avec TVA, preneur en place d’un bien rural (CGI, art. 1594 F quinquies)'],
+    ['revendre', 'Engagement de revendre dans les 5 ans : droit fixe 125 € (CGI, art. 1115)'], ['construire', 'Engagement de construire dans les 4 ans : droit fixe 125 € (CGI, art. 1594-0 G A)'],
+    ['safer', 'Acquisition par la SAFER : exonération (CGI, art. 1028 ter)'], ['public', 'Acquisition par l’État ou une collectivité : exonération (CGI, art. 1042)']];
+
   function venteAncien(input, ctx = {}) {
     const v = { ...VENTE_DEFAUTS, ...input };
     if (input && input.provision === undefined && input.provisionPret !== undefined) v.provision = input.provisionPret; // saved before 3.41
@@ -185,9 +191,21 @@ const PT = (() => {
     lines.push({ k: 'csi', cat: 'etat', lib: 'Contribution de sécurité immobilière', montant: csi, detail: [`0,10 % × ${eur(immeuble)} (minimum 15 €)`] });
     // 7. transfer duties on the property (furniture excluded)
     let droits = 0; const det = [];
-    if (v.acquereur === 'safer' || v.acquereur === 'public') {
-      det.push(v.acquereur === 'safer' ? 'Acquisition par la SAFER : exonération sous conditions (CGI, art. 1028 ter).' : 'Acquisition par l’État ou une collectivité : exonération (CGI, art. 1042).');
+    const regime = ptRegime(v);
+    if (regime === 'safer' || regime === 'public') {
+      det.push(regime === 'safer' ? 'Acquisition par la SAFER : exonération sous conditions (CGI, art. 1028 ter).' : 'Acquisition par l’État ou une collectivité : exonération (CGI, art. 1042).');
       warn.push('Exonération de droits appliquée : vérifie que ses conditions sont remplies.');
+    } else if (regime === 'revendre' || regime === 'construire') {
+      // the commitment exempts from transfer duties; a fixed duty of 125 € is due instead
+      droits = 125;
+      det.push(regime === 'revendre' ? 'Engagement de revendre dans les 5 ans (CGI, art. 1115) : exonération des droits de mutation.' : 'Engagement de construire dans les 4 ans (CGI, art. 1594-0 G A) : exonération des droits de mutation.', 'Droit fixe : 125 €.');
+      warn.push(`${regime === 'revendre' ? 'Engagement de revendre' : 'Engagement de construire'} : l’acte doit contenir l’engagement ; s’il n’est pas tenu, les droits du régime normal sont dus avec l’intérêt de retard.`);
+    } else if (regime === 'reduit') {
+      // CGI art. 1594 F quinquies: 0.70 % + assessment fees 2.14 % of it = 0.715 %; no municipal tax (CGI art. 1584)
+      const dpt = Math.round(immeuble * 0.007), ass = Math.round(dpt * 0.0214);
+      det.push(`Taux réduit (CGI, art. 1594 F quinquies) : ${eur(immeuble)} × 0,70 % = ${eur(dpt)}`, `Frais d’assiette : ${eur(dpt)} × 2,14 % = ${eur(ass)}`, 'Pas de taxe communale. Soit 0,715 % du prix, chaque montant arrondi à l’euro.');
+      droits = dpt + ass;
+      warn.push('Taux réduit de 0,715 % : vérifie que la vente y ouvre droit (immeuble neuf ou terrain à bâtir vendu avec TVA, preneur en place d’un bien rural…).');
     } else {
       let dpt;
       if (v.primo && tauxDept > 4.5) {
@@ -203,8 +221,6 @@ const PT = (() => {
       const com = Math.round(immeuble * 0.012), ass = Math.round(dpt * 0.0237);
       det.push(`Taxe communale : ${eur(immeuble)} × 1,20 % = ${eur(com)}`, `Frais d’assiette : ${eur(dpt)} × 2,37 % = ${eur(ass)}`, 'Chaque montant est arrondi à l’euro.');
       droits = dpt + com + ass;
-      if (v.acquereur === 'preneur') warn.push('Preneur en place (CGI, art. 1594 F quinquies) : le taux réduit n’est pas encore calculé, les droits affichés sont ceux du régime normal.');
-      if (v.revente5) warn.push('Engagement de revendre dans les 5 ans (CGI, art. 1115) : le régime réduit n’est pas encore calculé, les droits affichés sont ceux du régime normal.');
     }
     if (meubles) det.push(`Meubles (${eur(meubles)}) exclus de l’assiette des droits.`);
     lines.push({ k: 'droits', cat: 'etat', lib: 'Droits de mutation (taxe de publicité foncière)', montant: droits, detail: det });
@@ -351,7 +367,7 @@ const PT = (() => {
   };
   const DEFAUTS_ETUDE = () => ({ modeles: { copro: MODELE_COPRO, maison: MODELE_MAISON, terrain: MODELE_TERRAIN, pretVente: FORMALITES_PRET, pretSeul: FORMALITES_PRET_SEUL },
     debours: { standard: DEBOURS_MODELE, terrain: DEBOURS_TERRAIN }, forfaits: FORFAITS_FIXES, provision: BASE.provision ?? VENTE_DEFAUTS.provision, dept: BASE.dept ?? VENTE_DEFAUTS.dept, arrondi: 'centaine' });
-  return { configure, forfaits, arrondir, arrondiMode: () => CFG.arrondi || 'centaine', identite: () => CFG.identite || {}, DEFAUTS_ETUDE, CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, BAREME_PRET_PRO, FORFAITS_FIXES, MODELE_TERRAIN, pretSeul, acteFixe, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
+  return { configure, forfaits, ptRegime, REGIMES, arrondir, arrondiMode: () => CFG.arrondi || 'centaine', identite: () => CFG.identite || {}, DEFAUTS_ETUDE, CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, BAREME_PRET_PRO, FORFAITS_FIXES, MODELE_TERRAIN, pretSeul, acteFixe, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
 })();
 
 if (typeof module !== 'undefined') module.exports = PT;
