@@ -28,4 +28,33 @@ const PT_DEPTS = [
 ].map(([code, nom]) => ({ code, nom, taux: PT_DEPTS_AT_380.includes(code) ? 3.8 : PT_DEPTS_AT_450.includes(code) ? 4.5 : 5 }));
 const ptDept = (code) => PT_DEPTS.find((d) => d.code === code) || null;
 
-if (typeof module !== 'undefined') module.exports = { PT_DEPTS, ptDept, PT_DEPTS_DATE };
+/* The table checked every day on GitHub (scripts/dmto-sync.mjs → data/dmto.json). When it is readable and complete,
+ * its rates replace the snapshot above; the pre-tax shows its date, when it was last checked, and what changed. */
+const PT_DMTO = { date: '2026-06-01', fichier: 'dmto_2026-06.pdf', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/3_partenaire/notaires/dmto/dmto_2026-06.pdf',
+  page: 'https://www.impots.gouv.fr/droits-denregistrement', verifie: null, changes: [], lu: false };
+function ptDmtoApply(d) {
+  if (!d?.depts || PT_DEPTS.some((x) => !d.depts[x.code])) return false; // incomplete: keep the snapshot
+  const snap = (c) => (PT_DEPTS_AT_380.includes(c) ? 3.8 : PT_DEPTS_AT_450.includes(c) ? 4.5 : 5);
+  PT_DMTO.changes = [];
+  for (const x of PT_DEPTS) {
+    const e = d.depts[x.code];
+    if (e.taux !== snap(x.code)) PT_DMTO.changes.push({ code: x.code, nom: x.nom, avant: snap(x.code), apres: e.taux });
+    x.taux = e.taux; x.droitCommun = e.droitCommun;
+    if (e.rhoneHorsMetropole) x.rhoneHorsMetropole = e.rhoneHorsMetropole;
+  }
+  Object.assign(PT_DMTO, { date: d.date, fichier: d.fichier, url: d.url || PT_DMTO.url, page: d.source || PT_DMTO.page, verifie: d.verifie, lu: true });
+  return true;
+}
+async function ptDmtoLoad() {
+  if (ptDmtoLoad.p) return ptDmtoLoad.p;
+  return (ptDmtoLoad.p = (async () => {
+    let d = null;
+    try { const r = await fetch('data/dmto.json', { cache: 'no-cache' }); if (r.ok) { d = await r.json(); await kvSet('dmto', d); } } catch { /* offline */ }
+    if (!d) try { d = await kvGet('dmto'); } catch { /* no store yet */ }
+    return ptDmtoApply(d);
+  })());
+}
+// days since the last daily check (null when unknown): a stale check means the GitHub job stopped
+const ptDmtoAge = () => (PT_DMTO.verifie ? Math.floor((Date.now() - Date.parse(PT_DMTO.verifie)) / 864e5) : null);
+
+if (typeof module !== 'undefined') module.exports = { PT_DEPTS, ptDept, PT_DEPTS_DATE, PT_DMTO, ptDmtoApply };

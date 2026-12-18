@@ -26,6 +26,13 @@ const ptAide = (k) => `<div class="ptaide" data-a="${k}" hidden>${esc(PT_AIDE[k]
 const ptRadio = (name, opts, val) => `<div class="ptr">${opts.map(([v, l, dis]) => `<label class="${dis ? 'dis' : ''}"><input type="radio" name="${name}" value="${v}" ${String(val) === String(v) ? 'checked' : ''} ${dis ? 'disabled' : ''}> ${l}</label>`).join('')}</div>`;
 const ptLexUrl = (num) => 'https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=' + encodeURIComponent(num) + '&typePagination=DEFAULT&pageSize=10&page=1';
 
+// rates of the departments: which DGFiP table, when it was last checked, what changed, a link to the official table
+function ptDmtoNote() {
+  const f = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR') : '—'), age = ptDmtoAge();
+  const chg = PT_DMTO.changes.length ? `<div class="ptwarn">Nouveaux taux depuis le ${f(PT_DMTO.date)} : ${PT_DMTO.changes.map((c) => `${esc(c.code)} ${esc(c.nom)} ${PT.pct(c.avant)} → ${PT.pct(c.apres)}`).join(' ; ')}.</div>` : '';
+  const vieux = age !== null && age > 7 ? `<div class="ptwarn">La vérification automatique des taux n’a pas tourné depuis ${age} jours : vérifie le tableau officiel avant de conclure.</div>` : '';
+  return `${chg}${vieux}<p class="muted sm">Taux du tableau DGFiP au ${f(PT_DMTO.date)}${PT_DMTO.verifie ? `, vérifié automatiquement chaque jour (dernière fois le ${f(PT_DMTO.verifie)})` : ''}. <a href="${PT_DMTO.url}" target="_blank" rel="noopener">Tableau officiel ↗</a> · <a href="${PT_DMTO.page}" target="_blank" rel="noopener">tous les tableaux ↗</a></p>`;
+}
 async function viewPretaxe() {
   await Params.apply();
   current = 'pretaxe'; renderNav(); formDirty = false; rerender = () => viewPretaxe();
@@ -44,6 +51,7 @@ async function viewPretaxe() {
 }
 
 async function viewPretaxeActe(acteId, savedId) {
+  await ptDmtoLoad();
   await Params.apply(); // the office's settings (Backoffice) before the defaults are read
   current = 'pretaxe'; renderNav(); formDirty = false; rerender = null;
   const A = PT.ACTES[acteId]; if (!A) return viewPretaxe();
@@ -69,11 +77,11 @@ async function viewPretaxeActe(acteId, savedId) {
       <fieldset><legend>Département</legend>
         <label>Département du bien ${ptH('dept')}</label>${ptAide('dept')}
         <select name="dept">${PT_DEPTS.map((d) => `<option value="${d.code}" ${v.dept === d.code ? 'selected' : ''}>${d.code} · ${esc(d.nom)} (${PT.pct(d.taux)})</option>`).join('')}</select>
-        <p class="muted sm">Taux au ${PT_DEPTS_DATE} (tableau DGFiP). <a href="${PT_DEPTS_SOURCE}" target="_blank" rel="noopener">Source ↗</a></p>
+        ${ptDmtoNote()}
         <label>Taux départemental à appliquer, si différent (%)</label><input type="text" name="tauxDept" inputmode="decimal" value="${esc(v.tauxDept)}" placeholder="automatique">
         <label>Primo-accédant ${ptH('primo')}</label>${ptAide('primo')}${ptRadio('primo', [['false', 'Non'], ['true', 'Oui']], v.primo)}
         <div class="ptsub" data-if="primo"><label>Quote-part du prix pour le primo-accédant (%)</label><input type="text" name="quotePrimo" inputmode="decimal" value="${esc(v.quotePrimo)}">
-          <label>Taux voté pour les primo-accédants (%)</label><input type="text" name="tauxPrimo" inputmode="decimal" value="${esc(v.tauxPrimo)}"></div>
+          <label>Taux pour les primo-accédants (%)</label><input type="text" name="tauxPrimo" inputmode="decimal" value="${esc(v.tauxPrimo)}" placeholder="taux de droit commun du département"></div>
       </fieldset>
       <fieldset><legend>Données</legend>
         <label>Acquéreur ${ptH('acquereur')}</label>${ptAide('acquereur')}${ptRadio('acquereur', [['aucun', 'Aucune particularité'], ['safer', 'SAFER (ou substitution par la SAFER)'], ['public', 'État, département, commune…'], ['preneur', 'Preneur en place (immeuble rural)']], v.acquereur)}

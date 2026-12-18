@@ -1,5 +1,12 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.58', d: '2026-12-18', items: [
+    'Taux départementaux des droits de mutation : GitHub vérifie chaque jour le tableau officiel de la DGFiP (impots.gouv.fr). Quand un nouveau tableau sort, ses taux sont lus pour les 101 départements et la pré-taxe les applique d’elle-même. Les départements qui ont changé de taux sont signalés en rouge dans le choix du département.',
+    'Sous le choix du département : la date du tableau, le jour de la dernière vérification et un lien vers le tableau officiel. Si la vérification ne tourne plus depuis plus d’une semaine, la pré-taxe le signale.',
+    'Primo-accédant : le taux par défaut est maintenant celui du département (taux de droit commun du tableau) et non plus 4,50 % partout.',
+  ], resout: [
+    { t: 'cl-taux-dept', m: 'Fait : vérification automatique chaque jour sur le site des finances publiques, nouveaux taux appliqués automatiquement et signalés, lien vers le tableau officiel sous le choix du département. Le tableau en vigueur (1er juin 2026) donne exactement les mêmes taux que la pré-taxe.' },
+  ] },
   { v: '3.57', d: '2026-12-18', items: [
     'Pré-taxe du prêt : la caution se calcule sur le montant cautionné (tout le prêt si la case est vide), quel que soit le nombre de cautions. Sans hypothèque conventionnelle, plus de taxe de publicité foncière (les 25 € minimum ne s’appliquent qu’avec une hypothèque conventionnelle). La consultation Infogreffe n’est comptée que pour un prêt professionnel.',
     'Actes à émolument fixe : 11 actes ajoutés d’après les modèles de l’étude (procuration, notoriété, renonciation à succession, inventaire, prestation de serment, récépissé + constatation, frais préalables, promesse de vente, option du conjoint survivant, quasi-usufruit, location-gérance).',

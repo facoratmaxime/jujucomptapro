@@ -101,7 +101,7 @@ const PT = (() => {
 
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
-    dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: 4.5, tarif: '2021', acquereur: 'aucun', bien: 'copro',
+    dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: '', tarif: '2021', acquereur: 'aucun', bien: 'copro',
     revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   function venteAncien(input, ctx = {}) {
@@ -191,7 +191,7 @@ const PT = (() => {
     } else {
       let dpt;
       if (v.primo && tauxDept > 4.5) {
-        const q = Math.min(Math.max(num(v.quotePrimo), 0), 100) / 100, tp = num(v.tauxPrimo) || 4.5;
+        const q = Math.min(Math.max(num(v.quotePrimo), 0), 100) / 100, tp = num(v.tauxPrimo) || dep?.droitCommun || 4.5; // first-time buyers: the department's ordinary rate (CGI 1594 D)
         const a = immeuble * q * tp / 100, b = immeuble * (1 - q) * tauxDept / 100; dpt = a + b;
         det.push(`Droit départemental : ${eur(immeuble * q)} × ${pct(tp)} (primo-accédant)` + (q < 1 ? ` + ${eur(immeuble * (1 - q))} × ${pct(tauxDept)}` : '') + ` = ${eur(dpt)}`);
       } else {

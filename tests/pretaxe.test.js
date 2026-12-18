@@ -1,6 +1,6 @@
 // Reference cases for the pre-tax engine: node tests/pretaxe.test.js (must pass before each release)
 const PT = require('../pretaxe/engine.js');
-const { ptDept } = require('../pretaxe/departements.js');
+const { ptDept, PT_DMTO, ptDmtoApply } = require('../pretaxe/departements.js');
 let fails = 0;
 const eq = (name, got, want) => { const ok = Math.abs(got - want) < 0.005; if (!ok) fails++; console.log((ok ? 'OK   ' : 'FAIL ') + name + ` : ${got} (attendu ${want})`); };
 const F = { formSource: '__forfait', formalites: 1400, debours: 300, provision: 0 }; // lump sums of the Notafrais example
@@ -146,6 +146,22 @@ r = PT.pretSeul({ montant: 1, typePret: 'particulier', garantie: 'hlpd', pagesCo
 eq('Modèle prêt particulier n° 59010 — formalités', line(r, 'formalites'), 155.93);
 r = PT.pretSeul({ montant: 1, typePret: 'pro', garantie: 'hlpd', pagesCopie: 1, pages: 1, provision: 0 });
 eq('Modèle prêt professionnel n° 59011 — formalités', line(r, 'formalites'), 167.25);
+
+// departmental rates read every day from the DGFiP table (data/dmto.json): same rates as the snapshot today
+const dmto = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../data/dmto.json'), 'utf8'));
+eq('Tableau DGFiP lu et complet', ptDmtoApply(dmto) ? 1 : 0, 1);
+eq('Tableau DGFiP : aucun écart avec les taux intégrés', PT_DMTO.changes.length, 0);
+eq('Paris : 5 % (droit commun 4,50 %)', ptDept('75').taux * 100 + ptDept('75').droitCommun, 504.5);
+// a department that changes its rate: the new rate is used and reported
+const autre = JSON.parse(JSON.stringify(dmto)); autre.depts['75'] = { taux: 4.5, droitCommun: 4.5 };
+ptDmtoApply(autre);
+eq('Changement de taux signalé', PT_DMTO.changes.map((c) => c.code).join(), '75');
+r = PT.venteAncien({ prix: 300000, dept: '75', provision: 0 }, { dept: ptDept });
+eq('Changement de taux appliqué au calcul', r.tauxDept, 4.5);
+ptDmtoApply(dmto); // back to the real table for the rest
+// an incomplete table is ignored
+const trou = JSON.parse(JSON.stringify(dmto)); delete trou.depts['13'];
+eq('Tableau incomplet ignoré', ptDmtoApply(trou) ? 1 : 0, 0);
 
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);
