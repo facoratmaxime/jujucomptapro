@@ -1,0 +1,32 @@
+name: Taux départementaux (DMTO)
+
+# Checks the DGFiP table of departmental transfer-duty rates and commits data/dmto.json when a new table is out.
+on:
+  schedule:
+    - cron: '41 6 * * *' # every day
+  workflow_dispatch: {}
+  push:
+    paths: ['scripts/dmto-sync.mjs', '.github/workflows/dmto.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dmto
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Outil de lecture des PDF
+        run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: Lire le tableau de la DGFiP
+        env:
+          DMTO_DEBUG: '1'
+        run: node scripts/dmto-sync.mjs
