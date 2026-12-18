@@ -1,5 +1,12 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.56', d: '2026-12-18', items: [
+    'Tickets : une nouvelle version peut aussi indiquer qui doit maintenant agir sur un ticket resté ouvert.',
+    'Q16 est close : les actes à émolument fixe sont dans la pré-taxe depuis la version 3.42. Le ticket « Calendrier fiscal sur l’accueil » passe pour Justine, qui doit fournir la liste des échéances.',
+  ], resout: [
+    { t: 'Q16', m: 'Les actes à émolument fixe sont dans la pré-taxe depuis la version 3.42, d’après ta liste. Pour les actes suivants, classe-les dans le ticket « Prochains actes de la pré-taxe ».' },
+    { t: 'cl-echeances', ouvert: true, pour: 'Justine', m: 'Je reste en attente de ta liste : chaque échéance (TVA, IFU, CRPCEN, IS, enregistrements sur état…) et sa date habituelle. Ensuite je construis le calendrier sur l’accueil.' },
+  ] },
   { v: '3.55', d: '2026-12-18', items: [
     'Le menu revient sur la gauche de l’écran, avec une icône devant chaque entrée.',
     'Le bouton ☰ en haut à gauche le replie en une étroite colonne d’icônes, pour laisser plus de place à la page ; un second clic le déplie. Menu replié, survoler ou toucher 📚 Textes, 📁 Documents, 🧰 Outils ou ⚙️ Backoffice ouvre leur liste à côté. Le choix est gardé d’une visite à l’autre.',

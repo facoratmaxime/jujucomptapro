@@ -84,13 +84,19 @@ const Tickets = {
       // a release that settles the ticket closes it once, with Claude's note (reopening it afterwards is kept)
       for (const e of [...(self.CHANGELOG || [])].reverse()) for (const r of e.resout || []) { // oldest release first
         // by unique id (or its first 8+ characters); Claude's questions also by Q number, which is unique
-        // r.ouvert: a reply from Claude that leaves the ticket open; r.num + r.titre: a ticket whose id is not known yet
+        // r.ouvert: a reply from Claude that leaves the ticket open (r.pour: and hands it to someone); r.num + r.titre: a ticket whose id is not known yet
         const ref = String(r.t || r).replace(/^#/, ''), note = r.m || '';
         const hit = r.num ? +(t.rang || t.num) === +r.num && !t.qnum && (t.titre || '').trim() === r.titre
           : ref === t.id || (ref.length >= 8 && t.id.startsWith(ref)) || (t.qnum && ref === 'Q' + t.qnum);
         if (!hit || (t.resolu || {})[e.v]) continue;
         t.resolu = { ...(t.resolu || {}), [e.v]: true }; ch = true;
-        if (r.ouvert) { (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: note }); tkHandOff(t, 'Claude'); said.push([t, note]); if (t.statut === 'nouveau') t.statut = 'encours'; t.maj = Date.now(); continue; }
+        // r.pour: the release also says who the ticket now waits on (Justine, Claude, Maxime)
+        if (r.ouvert) {
+          if (note) (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: note });
+          if (r.pour && r.pour !== tkPour(t)) { (t.echanges ||= []).push({ d: Date.now() + 1, a: 'Claude', t: `Pour : ${tkPour(t)} → ${r.pour}` }); t.pour = r.pour; }
+          else if (note) tkHandOff(t, 'Claude');
+          said.push([t, note || `Pour ${tkPour(t)}`]); if (t.statut === 'nouveau') t.statut = 'encours'; t.maj = Date.now(); continue;
+        }
         if (['termine', 'abandonne'].includes(t.statut)) continue;
         (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: `Résolu dans la version ${e.v}.${note ? ' ' + note : ''}` },
           { d: Date.now() + 1, a: 'Claude', t: `Statut : ${tkLabel(TK_STATUTS, t.statut)} → Terminé` });
