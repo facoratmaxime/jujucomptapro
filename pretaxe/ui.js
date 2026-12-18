@@ -7,6 +7,7 @@ const PT_AIDE = {
   dept: 'Le département où se trouve le bien fixe le taux du droit départemental : 5 % dans la plupart des départements (actes signés du 1er avril 2025 au 31 mars 2028), 4,50 % dans onze départements, 3,80 % dans l’Indre. Tu peux forcer un autre taux si le département a changé le sien.',
   primo: 'Primo-accédant : acquéreur qui n’a pas été propriétaire de sa résidence principale dans les deux années précédant l’achat et qui achète sa résidence principale. Dans les départements à 5 %, il reste au taux de 4,50 % pour sa quote-part du prix.',
   tarif: 'Tarif en vigueur : arrêté du 28 février 2020, avec les taux applicables depuis le 1er janvier 2021 (article A. 444-91). L’ancien tarif (arrêté du 26 février 2016) sera ajouté pour les actes concernés.',
+  usage: 'En Île-de-France, la vente de bureaux, de locaux commerciaux ou de stockage supporte en plus une taxe additionnelle de 0,60 % au profit de la région (CGI, art. 1599 sexies), sauf locaux achevés depuis moins de 5 ans et ventes exonérées. Ailleurs, l’usage ne change pas les droits.',
   regime: 'Le droit commun est le cas habituel : taux du département + taxe communale 1,20 % + frais d’assiette. Les autres régimes s’appliquent sous conditions, à vérifier dans l’acte : taux réduit de 0,715 % (immeuble neuf ou terrain à bâtir vendu avec TVA, preneur en place d’un bien rural), engagement de revendre ou de construire (droit fixe de 125 €), exonération (SAFER, État, collectivités).',
   bien: 'Le type de bien choisit le modèle de formalités de l’étude : lots de copropriété (syndic, Carrez, documents de copropriété…) ou maison individuelle (assainissement non collectif, mérule…). Pas encore de modèle pour un terrain.',
   contratEnMains: 'Contrat en mains : les frais sont les mêmes, c’est le vendeur qui les paie (réponse de Justine, Q5).',
@@ -84,6 +85,7 @@ async function viewPretaxeActe(acteId, savedId) {
       </fieldset>
       <fieldset><legend>Données</legend>
         <label>Régime des droits ${ptH('regime')}</label>${ptAide('regime')}<select name="regime">${PT.REGIMES.map(([k, l]) => `<option value="${k}" ${PT.ptRegime(v) === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+        <label>Usage du bien ${ptH('usage')}</label>${ptAide('usage')}${ptRadio('usage', [['habitation', 'Habitation'], ['pro', 'Professionnel : bureaux, commerce, stockage']], v.usage || 'habitation')}
         <label>Type de bien ${ptH('bien')}</label>${ptAide('bien')}${ptRadio('bien', [['copro', 'Appartement, cave, garage… en copropriété'], ['maison', 'Maison individuelle'], ['terrain', 'Terrain (autre que terrain à bâtir)']], v.bien)}
         <label>Vente « contrat en mains » ${ptH('contratEnMains')}</label>${ptAide('contratEnMains')}${ptRadio('contratEnMains', [['false', 'Non'], ['true', 'Oui']], v.contratEnMains)}
         <div class="ptrow"><div><label>Prix de vente, meubles compris (€) ${ptH('prix')}</label>${ptAide('prix')}<input type="text" name="prix" inputmode="decimal" value="${esc(v.prix)}" placeholder="ex. 300 000"></div>

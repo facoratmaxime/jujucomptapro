@@ -101,10 +101,11 @@ const PT = (() => {
 
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
-    dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: '', tarif: '2021', regime: '', acquereur: 'aucun', bien: 'copro',
+    dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: '', tarif: '2021', regime: '', usage: 'habitation', acquereur: 'aucun', bien: 'copro',
     revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   // duties regime (Justine, ticket #7: a drop-down, the usual case first); pré-taxes saved before 3.59 had two separate choices
+  const IDF = ['75', '77', '78', '91', '92', '93', '94', '95']; // Île-de-France departments
   const ptRegime = (v) => v.regime || (v.acquereur === 'safer' || v.acquereur === 'public' ? v.acquereur : v.acquereur === 'preneur' ? 'reduit' : v.revente5 ? 'revendre' : 'commun');
   const REGIMES = [['commun', 'Droit commun (taux du département)'], ['reduit', 'Taux réduit 0,715 % : immeuble neuf ou terrain à bâtir avec TVA, preneur en place d’un bien rural (CGI, art. 1594 F quinquies)'],
     ['revendre', 'Engagement de revendre dans les 5 ans : droit fixe 125 € (CGI, art. 1115)'], ['construire', 'Engagement de construire dans les 4 ans : droit fixe 125 € (CGI, art. 1594-0 G A)'],
@@ -221,6 +222,15 @@ const PT = (() => {
       const com = Math.round(immeuble * 0.012), ass = Math.round(dpt * 0.0237);
       det.push(`Taxe communale : ${eur(immeuble)} × 1,20 % = ${eur(com)}`, `Frais d’assiette : ${eur(dpt)} × 2,37 % = ${eur(ass)}`, 'Chaque montant est arrondi à l’euro.');
       droits = dpt + com + ass;
+      // Île-de-France: additional 0.6 % tax on offices, shops and storage premises (CGI art. 1599 sexies, for the region)
+      if (v.usage === 'pro') {
+        if (IDF.includes(v.dept)) {
+          const idf = Math.round(immeuble * 0.006);
+          det.push(`Taxe additionnelle Île-de-France (bureaux, commerces, stockage ; CGI, art. 1599 sexies) : ${eur(immeuble)} × 0,60 % = ${eur(idf)}`);
+          droits += idf;
+          warn.push('Taxe additionnelle de 0,60 % comptée (local professionnel en Île-de-France) : elle ne s’applique pas aux locaux achevés depuis moins de 5 ans ni aux ventes exonérées.');
+        } else det.push('Local professionnel hors Île-de-France : pas de taxe additionnelle régionale.');
+      }
     }
     if (meubles) det.push(`Meubles (${eur(meubles)}) exclus de l’assiette des droits.`);
     lines.push({ k: 'droits', cat: 'etat', lib: 'Droits de mutation (taxe de publicité foncière)', montant: droits, detail: det });

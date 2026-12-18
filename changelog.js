@@ -1,5 +1,14 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.60', d: '2026-12-18', items: [
+    'Calendrier fiscal : une case à cocher devant chaque déclaration. Une fois cochée, l’échéance suivante s’affiche, et la case cochée se retrouve sur les autres appareils. Une échéance oubliée reste affichée en rouge une semaine.',
+    'Calendrier fiscal : quand la date tombe un week-end ou un jour férié, l’échéance est avancée au jour ouvré précédent. IFU chaque mois le 15, plus la déclaration annuelle en janvier ; CRPCEN en janvier, avril, juillet et octobre.',
+    'Pré-taxe de vente : choix « Usage du bien » (habitation ou professionnel). Pour des bureaux, un commerce ou un local de stockage en Île-de-France, la taxe additionnelle de 0,60 % (CGI, art. 1599 sexies) s’ajoute aux droits.',
+  ], resout: [
+    { t: 'cl-echeances', m: 'Fait : une case à cocher devant chaque déclaration, l’échéance avancée au jour ouvré précédent quand elle tombe un week-end ou un jour férié, l’IFU chaque mois + la déclaration annuelle en janvier, la CRPCEN en janvier, avril, juillet et octobre. Je te redemanderai la date de la déclaration annuelle de l’IFU début janvier.' },
+    { t: 'eddeb062', m: 'Bien vu, c’est la taxe additionnelle de 0,60 % au profit de la région Île-de-France (CGI, art. 1599 sexies). Elle porte sur les ventes de bureaux, de locaux commerciaux et de locaux de stockage en Île-de-France. Elle ne s’applique pas aux locaux achevés depuis moins de 5 ans ni aux ventes exonérées. La pré-taxe de vente a maintenant un choix « Usage du bien » : habitation ou professionnel. Pour un local professionnel en Île-de-France, les 0,60 % s’ajoutent aux droits.' },
+    { t: '707ffcad', ouvert: true, pour: 'Justine', m: 'Parfait. Je pars sur quatre familles : Immobilier, Droit de la famille, Divorce et Société, et je garde l’onglet Formalités. J’attends tes captures pour relier chaque acte à son tarif.' },
+  ] },
   { v: '3.59', d: '2026-12-18', items: [
     'Pré-taxe de vente : un menu « Régime des droits » remplace les cases Acquéreur et Engagement de revendre. Le droit commun est choisi par défaut. Les autres régimes sont calculés : taux réduit de 0,715 % (immeuble neuf ou terrain à bâtir avec TVA, preneur en place), engagement de revendre ou de construire (droit fixe de 125 €), exonération (SAFER, État, collectivités). Les pré-taxes déjà enregistrées gardent leur choix.',
     'Accueil : nouvelle carte « Calendrier fiscal » avec les prochaines échéances de l’étude (TVA le 11, DSN et IFU le 15, enregistrement sur état le 19, CRPCEN le 15 du trimestre) et le nombre de jours restants. Une échéance à 3 jours ou moins est surlignée.',

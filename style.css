@@ -383,3 +383,5 @@ b.late{color:#b42318}
 /* tax calendar on the home page: due within 3 days stands out */
 .ech tr.proche td{background:#fff6e5}
 .ech td.r{white-space:nowrap}
+.ech td.ck{width:28px;padding-right:0}.ech input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--brand)}
+.ech tr.passee td{background:#fdecec}

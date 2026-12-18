@@ -1019,17 +1019,38 @@ function homeLayout() {
     out.splice(at, 0, { id, on: true }); });
   return out;
 }
-// the office's tax calendar (Justine, ticket #11); m = months concerned (1-12), all months when absent
+// the office's tax calendar (Justine, ticket #11); m = months concerned (1-12), all months when absent; j = day of the month
 const ECHEANCES = [
-  { lib: 'TVA', j: 11 }, { lib: 'DSN (déclaration sociale nominative)', j: 15 }, { lib: 'IFU', j: 15, note: 'à confirmer : chaque mois ou une fois par an ?' },
-  { lib: 'Enregistrement sur état', j: 19 }, { lib: 'CRPCEN', j: 15, m: [1, 4, 7, 10], note: 'chaque trimestre (mois à confirmer)' },
+  { id: 'tva', lib: 'TVA', j: 11 }, { id: 'dsn', lib: 'DSN', j: 15 }, { id: 'ifu', lib: 'IFU', j: 15 },
+  { id: 'ifu-an', lib: 'IFU : déclaration annuelle', j: 1, m: [1], aConfirmer: true, note: 'début janvier : demande la date exacte à Justine' },
+  { id: 'etat', lib: 'Enregistrement sur état', j: 19 }, { id: 'crpcen', lib: 'CRPCEN', j: 15, m: [1, 4, 7, 10] },
 ];
-function prochaines(today = new Date()) {
+const ECH_DEBUT = new Date(2026, 11, 19); // the calendar started on 19/12/2026
+// French public holidays of a year (fixed dates + Easter Monday, Ascension, Whit Monday)
+function feries(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1, paques = new Date(y, mo - 1, da);
+  const plus = (n) => new Date(paques.getFullYear(), paques.getMonth(), paques.getDate() + n);
+  return [new Date(y, 0, 1), plus(1), new Date(y, 4, 1), new Date(y, 4, 8), plus(39), plus(50), new Date(y, 6, 14), new Date(y, 7, 15), new Date(y, 10, 1), new Date(y, 10, 11), new Date(y, 11, 25)]
+    .map((x) => x.toDateString());
+}
+// a deadline on a weekend or a public holiday must be met the working day BEFORE (Justine: otherwise it is late)
+function jourOuvreAvant(d) {
+  const x = new Date(d);
+  while ([0, 6].includes(x.getDay()) || feries(x.getFullYear()).includes(x.toDateString())) x.setDate(x.getDate() - 1);
+  return x;
+}
+// next occurrence of each deadline that is not ticked yet; a missed one stays shown for a week, marked as passed
+function prochaines(faits = {}, today = new Date()) {
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   return ECHEANCES.map((e) => {
-    for (let k = 0; k < 13; k++) {
-      const d = new Date(t0.getFullYear(), t0.getMonth() + k, e.j);
-      if (d >= t0 && (!e.m || e.m.includes(d.getMonth() + 1))) return { ...e, d, dans: Math.round((d - t0) / 864e5) };
+    for (let k = -1; k < 14; k++) {
+      const prevu = new Date(t0.getFullYear(), t0.getMonth() + k, e.j);
+      if (e.m && !e.m.includes(prevu.getMonth() + 1)) continue;
+      const cle = `${e.id}:${prevu.getFullYear()}-${String(prevu.getMonth() + 1).padStart(2, '0')}`, d = e.aConfirmer ? prevu : jourOuvreAvant(prevu), dans = Math.round((d - t0) / 864e5);
+      if (faits[cle] || dans < (e.aConfirmer ? -31 : -7) || (dans < 0 && d < ECH_DEBUT)) continue; // deadlines before the calendar existed are not reported as missed
+      return { ...e, cle, d, prevu, dans, avance: d.getDate() !== prevu.getDate() };
     }
     return null;
   }).filter(Boolean).sort((a, b) => a.d - b.d);
@@ -1121,6 +1142,7 @@ async function viewHome() {
   const controles = (await Shared.all('controles', 'c:')).map((e) => e.v).sort((a, b) => b.d - a.d);
   const pins = (await Shared.all('accueil', 'pin:')).map((e) => e.v).filter((p) => byId.get(p.id) && !byId.get(p.id).deleted);
   const note = (await Shared.get('accueil', 'note')) || '';
+  const echFaits = Object.fromEntries((await Shared.all('accueil', 'ech:')).map((e) => [e.key.slice(4), e.v]));
   const layout = homeLayout().filter((x) => x.on);
   const chip = (c, cls = '') => `<button class="chip ${cls} ${c.sec.kind ? 'k-' + c.sec.kind : ''}" data-c="${c.card.id}" data-s="${c.sec.id}">${esc(c.card.name)}</button>`;
   const row = (x) => `<button class="item hm ${x.sec.kind ? 'k-' + x.sec.kind : ''}" data-c="${x.card.id}" data-s="${x.sec.id}"><span class="t">${esc(x.card.name)}<br><span class="muted sm">${esc(x.sec.nom)}</span></span><span class="muted sm">${when(x.t)}</span></button>`;
@@ -1147,11 +1169,11 @@ async function viewHome() {
     todo: () => `<h3>À faire</h3>${taskForm().replace('class="tform"', 'class="tform new"')}${[...tg.retard, ...tg.aujourdhui, ...tg.semaine, ...tg.sansdate.filter((t) => t.prio === 'haute')].slice(0, N).map((t) => taskRow(t)).join('') || '<p class="muted">Rien d’urgent 🎉</p>'}
       <p><button class="sec small" id="toTodo">Toutes les tâches (${tasks.filter((t) => !t.done).length})</button></p>`,
     agenda: () => '',
-    echeances: () => `<h3>Calendrier fiscal <span class="muted sm">prochaines échéances</span></h3><table class="stats ech">${prochaines().map((e) => {
-        const we = [0, 6].includes(e.d.getDay());
-        return `<tr class="${e.dans <= 3 ? 'proche' : ''}"><td><b>${esc(e.lib)}</b>${e.note ? `<br><span class="muted sm">${esc(e.note)}</span>` : ''}</td>
-          <td class="r">${e.d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}${we ? '<br><span class="muted sm">tombe un week-end</span>' : ''}</td>
-          <td class="r">${e.dans === 0 ? '<b class="late">aujourd’hui</b>' : e.dans === 1 ? '<b class="late">demain</b>' : `dans ${e.dans} j`}</td></tr>`; }).join('')}</table>`,
+    echeances: () => `<h3>Calendrier fiscal <span class="muted sm">coche quand c’est fait</span></h3><table class="stats ech">${prochaines(echFaits).map((e) => {
+        const quand = e.aConfirmer ? e.d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : e.d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+        return `<tr class="${e.dans < 0 ? 'passee' : e.dans <= 3 ? 'proche' : ''}"><td class="ck"><input type="checkbox" data-ech="${esc(e.cle)}" aria-label="${esc(e.lib)} : fait"></td>
+          <td><b>${esc(e.lib)}</b>${e.note ? `<br><span class="muted sm">${esc(e.note)}</span>` : ''}${e.avance ? `<br><span class="muted sm">avancée : le ${e.prevu.getDate()} tombe un week-end ou un jour férié</span>` : ''}</td>
+          <td class="r">${quand}<br><span class="sm">${e.aConfirmer ? (e.dans <= 0 ? '<b class="late">à faire ce mois-ci</b>' : '<span class="muted">date à confirmer</span>') : e.dans < 0 ? `<b class="late">dépassée de ${-e.dans} j</b>` : e.dans === 0 ? '<b class="late">aujourd’hui</b>' : e.dans === 1 ? '<b class="late">demain</b>' : `<span class="muted">dans ${e.dans} j</span>`}</span></td></tr>`; }).join('')}</table>`,
     semaine: () => `<h3>Tâches des rendez-vous de la semaine</h3><div id="hSemaine">${Drive.agendaOn() ? '<p class="muted">Chargement…</p>' : '<p class="muted">Nécessite l’agenda.</p>'}</div>`,
     calc: () => `<h3>Calculette express</h3>${calcOpts.length ? `<div class="xcalc"><select id="cxSit">${calcOpts.map((o, k) => `<option value="${k}">${esc(o.c.card.name)}${(o.c.fiche.bareme.situations.length > 1) ? ' — ' + esc(o.x.label.slice(0, 60)) : ''}</option>`).join('')}</select>
         <label class="cxl"><span id="cxLbl">Base</span> <input type="text" id="cxIn" inputmode="decimal" placeholder="ex. 250 000"></label><div id="cxOut" class="cxout"></div></div>`
@@ -1207,6 +1229,8 @@ async function viewHome() {
     if (card && sec) viewFolder(card, { title: card.name, sec, back: () => viewHome() });
   }));
   bindOpen(M);
+  // tax calendar: ticking a deadline records it (shared between devices) and shows the next one
+  M.querySelectorAll('[data-ech]').forEach((c) => (c.onchange = async () => { await Shared.set('accueil', 'ech:' + c.dataset.ech, { fait: Date.now(), par: tkMe() || undefined }); viewHome(); }));
   if ($('#hc-todo')) bindTasks($('#hc-todo'), { redraw: viewHome, open: (id, s) => openDossier(id, s, () => viewHome()) });
   M.querySelectorAll('[data-ctl]').forEach((b) => (b.onclick = () => { const k = controles.find((x) => x.id === b.dataset.ctl); if (k) viewControle({ saved: k, back: () => viewHome() }); }));
   M.querySelectorAll('.rvok').forEach((b) => (b.onclick = async () => {

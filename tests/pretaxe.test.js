@@ -173,5 +173,11 @@ eq('Régime : SAFER exonérée', droits({ regime: 'safer' }), 0);
 eq('Ancienne pré-taxe « preneur en place » → taux réduit', droits({ acquereur: 'preneur' }), 2145);
 eq('Ancienne pré-taxe « engagement de revendre » → droit fixe', droits({ revente5: true }), 125);
 
+// ticket #32: additional 0.6 % tax for professional premises in Île-de-France only
+eq('Local pro à Paris : + 0,60 %', droits({ usage: 'pro' }), 18956 + 1800);
+eq('Local pro dans le Rhône : pas de taxe additionnelle', line(PT.venteAncien({ prix: 300000, dept: '69', provision: 0, usage: 'pro' }, { dept: ptDept }), 'droits'),
+  line(PT.venteAncien({ prix: 300000, dept: '69', provision: 0 }, { dept: ptDept }), 'droits'));
+eq('Local pro, engagement de revendre : pas de taxe additionnelle', droits({ usage: 'pro', regime: 'revendre' }), 125);
+
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);
