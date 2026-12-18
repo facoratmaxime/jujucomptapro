@@ -27,6 +27,15 @@ jobs:
       - name: Outil de lecture des PDF
         run: sudo apt-get install -y -qq poppler-utils >/dev/null
       - name: Lire le tableau de la DGFiP
-        env:
-          DMTO_DEBUG: '1'
         run: node scripts/dmto-sync.mjs
+      - name: Enregistrer si changement
+        run: |
+          if [ -n "$(git status --porcelain data/dmto.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/dmto.json
+            git commit -m "Taux départementaux : vérification du tableau DGFiP ($(date -u +%Y-%m-%d))"
+            git pull --rebase -q && git push
+          else
+            echo "Pas de changement."
+          fi
