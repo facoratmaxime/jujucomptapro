@@ -1,5 +1,30 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.57', d: '2026-12-18', items: [
+    'Pré-taxe du prêt : la caution se calcule sur le montant cautionné (tout le prêt si la case est vide), quel que soit le nombre de cautions. Sans hypothèque conventionnelle, plus de taxe de publicité foncière (les 25 € minimum ne s’appliquent qu’avec une hypothèque conventionnelle). La consultation Infogreffe n’est comptée que pour un prêt professionnel.',
+    'Actes à émolument fixe : 11 actes ajoutés d’après les modèles de l’étude (procuration, notoriété, renonciation à succession, inventaire, prestation de serment, récépissé + constatation, frais préalables, promesse de vente, option du conjoint survivant, quasi-usufruit, location-gérance).',
+    'Pré-taxe : une case « Commentaires » pour noter ce qu’il faut vérifier (elle n’est pas imprimée).',
+    'Tickets : nouveau statut « Plus tard » pour ce qui attend (il ne compte pas dans les tickets ouverts). Les tickets de l’hébergement y passent : Not’axe n’est pas vendu pour l’instant.',
+  ], resout: [
+    { t: 'Q24', m: 'Les 4 réponses sont appliquées : 1) sans hypothèque conventionnelle, plus de taxe de publicité foncière (ta pré-taxe n° 4990 avait 25 €, Not’axe met 0 : 2 457,25 € au lieu de 2 482,25 €) ; 2) Infogreffe compté pour tout prêt pro, plus pour un prêt particulier ; 3) états gardés ; 4) caution sur le montant cautionné, quel que soit le nombre de cautions (nouvelle case « Montant cautionné »).' },
+    { t: 'Q25', m: 'Merci. 200 pré-taxes par an, c’est très peu de place. Les pré-taxes ne s’enregistrent pas toutes seules : seulement quand tu cliques sur « Enregistrer ». Dis-moi dans un ticket si tu préfères l’enregistrement automatique. Pas de pièces jointes : à la place, une case « Commentaires » est ajoutée à la pré-taxe.' },
+    { t: 'maxime-ntfy-justine', m: 'Notifications en place sur le téléphone de Justine.' },
+    { t: '009e255a', m: 'La suite de cette idée continue dans ton ticket « NOUVELLE ORGANISATION ».' },
+    { t: 'cl-catalogue', ouvert: true, m: 'Merci pour les 54 pré-taxes ! Déjà fait : 11 actes à montant fixe ajoutés dans « Actes à émolument fixe ». Les actes à émolument proportionnel (donations, partages, apports, cessions, baux, licitation, attestation de propriété…) viendront avec la nouvelle organisation (ton ticket NOUVELLE ORGANISATION), car il faut d’abord relier chaque acte à son tarif. Une question : ta pré-taxe « Prestation de serment » utilise la ligne « Inventaire par acte (continuation + clôture) », 75,46 €. Est-ce bien le tarif à appliquer ?' },
+    { t: '707ffcad', ouvert: true, pour: 'Justine', m: 'Bonne idée, je la vois comme ça. Dis-moi si c’est bien ça :\n1. Un seul onglet « Actes » qui remplace Pré-taxe et Actes. En haut, une barre de familles comme dans Notafrais.\n2. Clic sur une famille : ses actes, rangés par sous-famille (ex. Immobilier › Ventes, Prêts, Mainlevées).\n3. Clic sur un acte : le ou les tarifs à appliquer (fiche du tarif avec le PDF et les commentaires), même quand le tarif porte un autre nom. Ex. « Apport d’un bien propre à la communauté » renvoie à « Contrat de mariage / changement de régime ». Et le bouton « Faire une pré-taxe » quand le calcul existe.\n4. Les pré-taxes enregistrées restent dans une liste « Mes pré-taxes ».\nTrois questions :\na) Quelles familles en haut : celles de Notafrais ? Une capture de leur menu m’aiderait.\nb) Oui pour les captures où Notafrais indique le tarif de chaque acte : je pourrai vérifier les montants et les relier à Légifrance. Tes 54 pré-taxes donnent déjà le tarif de beaucoup d’actes par leur première ligne.\nc) L’onglet « Formalités » reste-t-il à part ?' },
+    { t: 'cl-taux-dept', ouvert: true, m: 'Je m’en occupe. Les taux des départements ne sont pas sur Légifrance mais sur le site des finances publiques (DGFiP) : la pré-taxe aura un lien direct vers leur tableau.' },
+    { t: 'cl-baremes', ouvert: true, m: 'Noté : chaque acte proportionnel aura son barème vérifié contre Légifrance, au fur et à mesure qu’il entre dans la pré-taxe.' },
+    { t: 'cl-jeton-github', ouvert: true, m: 'Rien à faire de ton côté : c’est la clé qui permet à Not’axe d’envoyer les notifications sur ton téléphone. Elle expire au bout d’un moment ; je ferai en sorte que Maxime soit prévenu avant.' },
+    { t: 'cl-pdf-dossier', ouvert: true, m: 'Oui, c’est déjà possible : le bouton « 🖨️ PDF » de la pré-taxe imprime le Projet de taxe, ou l’enregistre sur l’ordinateur (choisir « Enregistrer au format PDF » comme imprimante). Ce ticket ajoutera seulement l’enregistrement direct dans le dossier du Drive.' },
+    { t: 'cl-import-pretaxe', ouvert: true, m: 'Pour tous les actes : tu déposes le PDF d’une pré-taxe Notafrais, Not’axe en lit les lignes et propose d’en faire le modèle de l’acte. C’est ce que j’ai fait à la main avec tes 54 pré-taxes.' },
+    { t: 'cl-serveur-synchro', ouvert: true, statut: 'plustard', pour: 'Maxime', m: 'Entendu, pas de vente pour l’instant : en attente.' },
+    { t: 'cl-comptes-etude', ouvert: true, statut: 'plustard', pour: 'Maxime' },
+    { t: 'cl-sauvegardes', ouvert: true, statut: 'plustard', pour: 'Maxime' },
+    { t: 'cl-espace-etude', ouvert: true, statut: 'plustard', pour: 'Maxime' },
+    { t: 'cl-migration-test', ouvert: true, statut: 'plustard', pour: 'Maxime', m: 'C’est le passage de tes données du Google Drive vers le futur serveur, s’il y a un jour une version vendue. Rien à faire pour l’instant.' },
+    { t: 'maxime-serveur', ouvert: true, statut: 'plustard' },
+    { t: 'maxime-rgpd', ouvert: true, statut: 'plustard' },
+  ] },
   { v: '3.56', d: '2026-12-18', items: [
     'Tickets : une nouvelle version peut aussi indiquer qui doit maintenant agir sur un ticket resté ouvert.',
     'Q16 est close : les actes à émolument fixe sont dans la pré-taxe depuis la version 3.42. Le ticket « Calendrier fiscal sur l’accueil » passe pour Justine, qui doit fournir la liste des échéances.',

@@ -1,0 +1,5026 @@
+{
+ "source": "Modèles de pré-taxe Notafrais de l’étude TEST, transmis le 18/12/2026 (sans nom de client)",
+ "actes": {
+  "Apport d'un bien propre à la communauté": {
+   "numero": "59852",
+   "lignes": [
+    {
+     "libelle": "CHANGEMENT DE REGIME MAT.SUR BIENS",
+     "sous_ligne": false,
+     "base": 675000.0,
+     "unitaire": 1928.26,
+     "montant": 1928.26
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "216- NOTIFICATION(S) ENFANTS MAJEURS (CRM)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "218- PUBLICATIONS DIVERSES - INSERTIONS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 50.0,
+     "unitaire": 0.19,
+     "montant": 9.5
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 50.0,
+     "unitaire": 1.13,
+     "montant": 56.5
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "* PREVIONNEL / DEBOURS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 511.04,
+     "montant": 511.04
+    },
+    {
+     "libelle": "FRAIS DE GREFFE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 500.0,
+     "montant": 500.0
+    },
+    {
+     "libelle": "PUBLICITE FONCIERE (0.715%)",
+     "sous_ligne": false,
+     "base": 337500.0,
+     "unitaire": 2413.0,
+     "montant": 2413.0
+    },
+    {
+     "libelle": "C.S.I. PUBLICATION 0.10% (B1)",
+     "sous_ligne": false,
+     "base": 337500.0,
+     "unitaire": 338.0,
+     "montant": 338.0
+    },
+    {
+     "libelle": "ENREGISTREMENT - SPF B (125 €)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 2876.0,
+    "deb_nt": 1018.18,
+    "em_acte": 1928.26,
+    "em_form": 243.26,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 2171.52,
+    "tva": 171.52,
+    "total": 6500.0,
+    "acompte": 0.0
+   }
+  },
+  "Apport d'une SCI à l'IS (sans provision formalités Greffe)": {
+   "numero": "59122",
+   "lignes": [
+    {
+     "libelle": "SOCIETE: BIENS SOUMIS A PUB FONCIERE",
+     "sous_ligne": false,
+     "base": 921959.0,
+     "unitaire": 3877.54,
+     "montant": 3877.54
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 50.0,
+     "unitaire": 0.19,
+     "montant": 9.5
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "DEBOURS PREVISIONNELS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 300.0,
+     "montant": 300.0
+    },
+    {
+     "libelle": "DEPOT SPF (MONTANT)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.0,
+     "montant": 1.0
+    },
+    {
+     "libelle": "C.S.I. PUBLICATION 0.10% (B1)",
+     "sous_ligne": false,
+     "base": 921959.0,
+     "unitaire": 922.0,
+     "montant": 922.0
+    },
+    {
+     "libelle": "PUBLICITE FONCIERE (5.00%)",
+     "sous_ligne": false,
+     "base": 921959.0,
+     "unitaire": 46098.0,
+     "montant": 46098.0
+    }
+   ],
+   "recap": {
+    "tresor": 47021.0,
+    "deb_nt": 324.0,
+    "em_acte": 3877.54,
+    "em_form": 367.95,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 4245.49,
+    "tva": 245.49,
+    "total": 52439.59,
+    "acompte": 0.0
+   }
+  },
+  "Attestation de propriété suite dissolution SCI (hono)": {
+   "numero": "4866",
+   "lignes": [
+    {
+     "libelle": "ATTESTATION PROPRIETE (DISSOLUTION SCI)",
+     "sous_ligne": false,
+     "base": 6580000.0,
+     "unitaire": 28215.11,
+     "montant": 28215.11
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 50.0,
+     "unitaire": 0.19,
+     "montant": 9.5
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "204- Obtention tout document - GEL DES AVOIRS",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "204- Obtention tout document - LCB-FT",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "DEBOURS PREVISIONNELS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 327.39,
+     "montant": 327.39
+    },
+    {
+     "libelle": "ENREGISTREMENT - SPF B (125 €)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    },
+    {
+     "libelle": "C.S.I. PUBLICATION 0.10% (B1)",
+     "sous_ligne": false,
+     "base": 6580000.0,
+     "unitaire": 6580.0,
+     "montant": 6580.0
+    },
+    {
+     "libelle": "PUBLICITE FONCIERE: TPF (0.715%)",
+     "sous_ligne": false,
+     "base": 6580000.0,
+     "unitaire": 47047.0,
+     "montant": 47047.0
+    }
+   ],
+   "recap": {
+    "tresor": 53752.0,
+    "deb_nt": 358.53,
+    "em_acte": 28215.11,
+    "em_form": 609.44,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 28824.55,
+    "tva": 824.55,
+    "total": 88700.0,
+    "acompte": 0.0
+   }
+  },
+  "Attestation de propriété": {
+   "numero": "58996",
+   "lignes": [
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT - SPF B (125 €)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 140.0,
+    "deb_nt": 31.14,
+    "em_acte": 9.86,
+    "em_form": 373.73,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 383.59,
+    "tva": 76.72,
+    "total": 631.45,
+    "acompte": 0.0
+   }
+  },
+  "Bail d'habitation": {
+   "numero": "58849",
+   "lignes": [
+    {
+     "libelle": "BAIL DE GRE A GRE HABITAT°",
+     "sous_ligne": false,
+     "base": 2040.0,
+     "unitaire": 1020.0,
+     "montant": 1020.0
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "197- ATTESTATION EN GENERAL",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 3.77,
+     "montant": 3.77
+    },
+    {
+     "libelle": "212- COPIE EXECUTOIRE",
+     "sous_ligne": true,
+     "base": 40.0,
+     "unitaire": 1.13,
+     "montant": 45.2
+    },
+    {
+     "libelle": "213- COPIE SUR LIBRE",
+     "sous_ligne": true,
+     "base": 20.0,
+     "unitaire": 0.38,
+     "montant": 7.6
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 20.0,
+     "unitaire": 0.19,
+     "montant": 3.8
+    },
+    {
+     "libelle": "216- NOTIFICATION BAILLEUR ET LOCATAIRE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "* PREVIONNEL / DEBOURS",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 64.82,
+     "montant": 64.82
+    }
+   ],
+   "recap": {
+    "tresor": 0.0,
+    "deb_nt": 71.96,
+    "em_acte": 1020.0,
+    "em_form": 86.7,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 1106.7,
+    "tva": 106.7,
+    "total": 1400.0,
+    "acompte": 0.0
+   }
+  },
+  "Bail emphytéotique": {
+   "numero": "59393",
+   "lignes": [
+    {
+     "libelle": "BAIL EMPHYTEOTIQUE",
+     "sous_ligne": false,
+     "base": 108000.0,
+     "unitaire": 1269.92,
+     "montant": 1269.92
+    },
+    {
+     "libelle": "212- COPIE EXECUTOIRE",
+     "sous_ligne": false,
+     "base": 100.0,
+     "unitaire": 1.13,
+     "montant": 113.0
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 100.0,
+     "unitaire": 0.19,
+     "montant": 19.0
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "219- CONSULTATION INFOGREFFE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "219 - Consultation Base de données GEORISQUES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "216- NOTIFICATION LOCATAIRE IDENT. NOUV.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A URBANISME",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "221B- DIAGNOSTIC PRÉSENCE OU ABSENCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221E- DIAGNOSTIC PERFORMANCE ÉNERGÉTIQUE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221I- DIAGNOSTIC EXPOSITION AU PLOMB",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221J- DIAGNOSTIC PRÉSENCE DE TERMITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "DEBOURS PREVISIONNELS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 400.14,
+     "montant": 400.14
+    },
+    {
+     "libelle": "DEPOT SPF (MONTANT)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.0,
+     "montant": 1.0
+    },
+    {
+     "libelle": "PUBLICITE FONCIERE: TPF (0.715%)",
+     "sous_ligne": false,
+     "base": 108000.0,
+     "unitaire": 772.0,
+     "montant": 772.0
+    },
+    {
+     "libelle": "C.S.I. FIXE (B1) 15€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.0,
+     "montant": 15.0
+    }
+   ],
+   "recap": {
+    "tresor": 788.0,
+    "deb_nt": 424.14,
+    "em_acte": 1269.92,
+    "em_form": 886.63,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 2156.55,
+    "tva": 156.55,
+    "total": 3800.0,
+    "acompte": 0.0
+   }
+  },
+  "Cave": {
+   "numero": "58997",
+   "lignes": [
+    {
+     "libelle": "181-1- VERIFICAT° CASIER JUDICIAIRE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 300.0,
+     "unitaire": 0.19,
+     "montant": 57.0
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "195- TRANSMISSION CSN INFORM. MUTAT° IMMOB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.31,
+     "montant": 15.31
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC POSTERIEURE (ART.20)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC POSTERIEURE (ART.6)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "219 - Consultation Base de données BODACC",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 15.0,
+    "deb_nt": 31.14,
+    "em_acte": 19.73,
+    "em_form": 838.26,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": -767.99,
+    "ht": 90.0,
+    "tva": 18.0,
+    "total": 154.14,
+    "acompte": 0.0
+   }
+  },
+  "Cession de parts (5%) + préts pro": {
+   "numero": "59761",
+   "lignes": [
+    {
+     "libelle": "PRET HYPOTH. DESTINE A FINANCER ACTIVITE",
+     "sous_ligne": false,
+     "base": 105000.0,
+     "unitaire": 679.61,
+     "montant": 679.61
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "212- COPIE EXECUTOIRE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "213- COPIE SUR LIBRE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.38,
+     "montant": 0.38
+    },
+    {
+     "libelle": "216- NOTIFICATION CIE ASSURANCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "191- BORDEREAU INSCRIPT° SUITE IMMEDIATE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.54,
+     "montant": 7.54
+    },
+    {
+     "libelle": "193- DEMANDE D'ETAT (PAR REQUISITION)",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 3.77,
+     "montant": 7.54
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    },
+    {
+     "libelle": "PUBLICITE FONCIERE: TPF (0.715%)",
+     "sous_ligne": false,
+     "base": 126000.0,
+     "unitaire": 901.0,
+     "montant": 901.0
+    },
+    {
+     "libelle": "C.S.I. INSCRIPTION 0.05% (B1)",
+     "sous_ligne": false,
+     "base": 126000.0,
+     "unitaire": 63.0,
+     "montant": 63.0
+    },
+    {
+     "libelle": "PRET HYPOTH. DESTINE A FINANCER ACTIVITE",
+     "sous_ligne": false,
+     "base": 2194705.0,
+     "unitaire": 9853.41,
+     "montant": 9853.41
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "212- COPIE EXECUTOIRE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "213- COPIE SUR LIBRE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.38,
+     "montant": 0.38
+    },
+    {
+     "libelle": "216- NOTIFICATION CIE ASSURANCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "191- BORDEREAU INSCRIPT° SUITE IMMEDIATE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.54,
+     "montant": 7.54
+    },
+    {
+     "libelle": "193- DEMANDE D'ETAT (PAR REQUISITION)",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 3.77,
+     "montant": 7.54
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "DEBOURS PREVISIONNELS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 446.91,
+     "montant": 446.91
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    },
+    {
+     "libelle": "PUBLICITE FONCIERE: TPF (0.715%)",
+     "sous_ligne": false,
+     "base": 2633646.0,
+     "unitaire": 18831.0,
+     "montant": 18831.0
+    },
+    {
+     "libelle": "C.S.I. INSCRIPTION 0.05% (B1)",
+     "sous_ligne": false,
+     "base": 2633646.0,
+     "unitaire": 1317.0,
+     "montant": 1317.0
+    },
+    {
+     "libelle": "MONTANT DES DROITS",
+     "sous_ligne": false,
+     "base": 150000.0,
+     "unitaire": 1.0,
+     "montant": 150000.0
+    }
+   ],
+   "recap": {
+    "tresor": 171362.0,
+    "deb_nt": 494.91,
+    "em_acte": 10533.02,
+    "em_form": 86.22,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 10619.24,
+    "tva": 619.24,
+    "total": 184600.0,
+    "acompte": 0.0
+   }
+  },
+  "Cession ou Transport de droits successifs": {
+   "numero": "59012",
+   "lignes": [
+    {
+     "libelle": "TRANSPORT DE DROITS SUCCESSIFS: AUTRES CAS",
+     "sous_ligne": false,
+     "base": 43344.0,
+     "unitaire": 699.43,
+     "montant": 699.43
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 23.0,
+     "unitaire": 1.13,
+     "montant": 25.99
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 22.0,
+     "unitaire": 0.19,
+     "montant": 4.18
+    }
+   ],
+   "recap": {
+    "tresor": 0.0,
+    "deb_nt": 0.0,
+    "em_acte": 699.43,
+    "em_form": 30.17,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 729.6,
+    "tva": 145.92,
+    "total": 875.52,
+    "acompte": 0.0
+   }
+  },
+  "Consentement à adoption": {
+   "numero": "58995",
+   "lignes": [
+    {
+     "libelle": "ACTES DE CONSENTEMENT D'ADOPTION (ART. 348-3",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 77.11,
+     "montant": 77.11
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "216- NOTIFICATION SERVICES FISCAUX, ADMIN,",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "197- ATTESTATION EN GENERAL",
+     "sous_ligne": true,
+     "base": 2.0,
+     "unitaire": 3.77,
+     "montant": 7.54
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 16.0,
+     "unitaire": 1.13,
+     "montant": 18.08
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 7.0,
+     "unitaire": 0.19,
+     "montant": 1.33
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 7.14,
+    "em_acte": 77.11,
+    "em_form": 53.28,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 130.39,
+    "tva": 26.08,
+    "total": 288.61,
+    "acompte": 0.0
+   }
+  },
+  "Contrat de mariage sans apport": {
+   "numero": "59000",
+   "lignes": [
+    {
+     "libelle": "CONTRAT DE MARIAGE (AUCUN APPORT OU < à",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 188.68,
+     "montant": 188.68
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "197- ATTESTATION EN GENERAL",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 3.77,
+     "montant": 3.77
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 16.0,
+     "unitaire": 1.13,
+     "montant": 18.08
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 7.0,
+     "unitaire": 0.19,
+     "montant": 1.33
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 0.0,
+    "deb_nt": 7.14,
+    "em_acte": 188.68,
+    "em_form": 34.42,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 223.1,
+    "tva": 44.62,
+    "total": 274.86,
+    "acompte": 0.0
+   }
+  },
+  "Depot de testament": {
+   "numero": "58999",
+   "lignes": [
+    {
+     "libelle": "PROCES-VERBAL OUVERTURE DESCRIPT°",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 26.41,
+     "montant": 26.41
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "219- INTERROGATION FCDDV",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "199- REMISE PIECES AU GREFFE TESTAMENT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 16.0,
+     "unitaire": 1.13,
+     "montant": 18.08
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 15.0,
+     "unitaire": 0.19,
+     "montant": 2.85
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    },
+    {
+     "libelle": "GARDE TESTAMENT OLOGRAPHE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 26.41,
+     "montant": 26.41
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 0.0,
+    "em_acte": 52.82,
+    "em_form": 62.36,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 115.18,
+    "tva": 23.04,
+    "total": 263.22,
+    "acompte": 0.0
+   }
+  },
+  "Donation conjonctive": {
+   "numero": "58999",
+   "lignes": [
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT DMTG (DEPOT SIE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.0,
+     "montant": 1.0
+    }
+   ],
+   "recap": {
+    "tresor": 41.0,
+    "deb_nt": 31.14,
+    "em_acte": 49.32,
+    "em_form": 373.73,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 423.05,
+    "tva": 84.61,
+    "total": 579.8,
+    "acompte": 0.0
+   }
+  },
+  "Donation de parts": {
+   "numero": "58999",
+   "lignes": [
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "199- REMISE PIECES AU GREFFE AUTRES ACTES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "219- CONSULTATION INFOGREFFE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "218- PUBLICATIONS DIVERSES - INSERTIONS",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT DMTG (DEPOT SIE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 1.0,
+     "montant": 1.0
+    }
+   ],
+   "recap": {
+    "tresor": 1.0,
+    "deb_nt": 7.14,
+    "em_acte": 24.66,
+    "em_form": 80.48,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 105.14,
+    "tva": 21.03,
+    "total": 134.31,
+    "acompte": 0.0
+   }
+  },
+  "Donation de sommes d'argent": {
+   "numero": "58999",
+   "lignes": [
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT DMTG (DEPOT SIE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.0,
+     "montant": 1.0
+    }
+   ],
+   "recap": {
+    "tresor": 1.0,
+    "deb_nt": 7.14,
+    "em_acte": 11.84,
+    "em_form": 12.56,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 24.4,
+    "tva": 4.88,
+    "total": 37.42,
+    "acompte": 0.0
+   }
+  },
+  "Donation entre époux": {
+   "numero": "58999",
+   "lignes": [
+    {
+     "libelle": "DONATION ENTRE EPOUX (EMOL. X 2)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 113.2,
+     "montant": 226.4
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "216- NOTIFICATION INSCRIPT° FCDDV",
+     "sous_ligne": true,
+     "base": 2.0,
+     "unitaire": 15.09,
+     "montant": 30.18
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 15.0,
+     "unitaire": 0.19,
+     "montant": 2.85
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 30.0,
+     "unitaire": 1.13,
+     "montant": 33.9
+    },
+    {
+     "libelle": "FICHIER ADSN Réponse Positive (26.38€)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 26.38,
+     "montant": 26.38
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 0.0,
+    "deb_nt": 33.52,
+    "em_acte": 226.4,
+    "em_form": 78.17,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 304.57,
+    "tva": 60.91,
+    "total": 399.0,
+    "acompte": 0.0
+   }
+  },
+  "Donation par une personne": {
+   "numero": "58999",
+   "lignes": [
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT DMTG (DEPOT SIE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.0,
+     "montant": 1.0
+    }
+   ],
+   "recap": {
+    "tresor": 41.0,
+    "deb_nt": 31.14,
+    "em_acte": 24.66,
+    "em_form": 486.93,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 511.59,
+    "tva": 102.32,
+    "total": 686.05,
+    "acompte": 0.0
+   }
+  },
+  "Déclaration de succession": {
+   "numero": "59109",
+   "lignes": [
+    {
+     "libelle": "197- ATTESTATION DEVOLUTIVE",
+     "sous_ligne": false,
+     "base": 3.0,
+     "unitaire": 3.77,
+     "montant": 11.31
+    },
+    {
+     "libelle": "197- ATTESTATION EN GENERAL",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 3.77,
+     "montant": 3.77
+    },
+    {
+     "libelle": "198- LEGISLATION SOCIALE (DEMANDE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 3.77,
+     "montant": 3.77
+    },
+    {
+     "libelle": "213- COPIE SUR LIBRE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.38,
+     "montant": 0.38
+    },
+    {
+     "libelle": "178- ATTESTATION DE CREANCIER",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.54,
+     "montant": 7.54
+    },
+    {
+     "libelle": "207- PAIEMENT FRACTIONNE GARANTIE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "208- PAIEMENT FRACTIONNE AUTRES CAS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 75.46,
+     "montant": 75.46
+    },
+    {
+     "libelle": "217- DEMANDE REMISE PENALITE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    }
+   ],
+   "recap": {
+    "tresor": 0.0,
+    "deb_nt": 0.0,
+    "em_acte": 7.89,
+    "em_form": 177.69,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 185.58,
+    "tva": 37.12,
+    "total": 222.7,
+    "acompte": 0.0
+   }
+  },
+  "Délivrance de legs avec décharge": {
+   "numero": "59013",
+   "lignes": [
+    {
+     "libelle": "DELIVRANCE DE LEGS AVEC DECHARGE",
+     "sous_ligne": false,
+     "base": 130644.0,
+     "unitaire": 867.3,
+     "montant": 867.3
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 7.14,
+    "em_acte": 867.3,
+    "em_form": 1.32,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 868.62,
+    "tva": 173.72,
+    "total": 1174.48,
+    "acompte": 0.0
+   }
+  },
+  "Frais préalables": {
+   "numero": "59001",
+   "lignes": [
+    {
+     "libelle": "181-1- VERIFICAT° CASIER JUDICIAIRE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "206- IMPOSITION DES PLUS VALUES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "182- VERIFICAT° RESPECT ART. L.711-2 CCH",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "187- PURGE TOUT DROIT PREEMPTION",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "219 - Consultation Base de données BODACC",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "220 - CERTIFICAT DE MESURAGE (LOI CARREZ)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221A- DIAGNOSTIC TECHNIQUES, PAR DOCUMENT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    }
+   ],
+   "recap": {
+    "tresor": 0.0,
+    "deb_nt": 0.0,
+    "em_acte": 0.0,
+    "em_form": 430.14,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 430.14,
+    "tva": 86.03,
+    "total": 516.17,
+    "acompte": 0.0
+   }
+  },
+  "Inventaire": {
+   "numero": "59000",
+   "lignes": [
+    {
+     "libelle": "INVENTAIRE PAR ACTE (CONTINUAT° + CLOTURE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 75.46,
+     "montant": 75.46
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 7.14,
+    "em_acte": 75.46,
+    "em_form": 1.32,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 76.78,
+    "tva": 15.36,
+    "total": 224.28,
+    "acompte": 0.0
+   }
+  },
+  "Licitation maintenant l'indivision - DMTO": {
+   "numero": "59002",
+   "lignes": [
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 345.0,
+     "unitaire": 0.19,
+     "montant": 65.55
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A URBANISME",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "187- PURGE TOUT DROIT PREEMPTION",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "221B- DIAGNOSTIC PRÉSENCE OU ABSENCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221J- DIAGNOSTIC PRÉSENCE DE TERMITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221E- DIAGNOSTIC PERFORMANCE ÉNERGÉTIQUE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221G- DIAGNOSTIC D'ASSAINISSEMENT NON",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "219 - Consultation Base de données GEORISQUES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "182- VERIFICAT° RESPECT ART. L.711-2 CCH",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "220 - CERTIFICAT DE MESURAGE (LOI CARREZ)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC POSTERIEURE (ART.20)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC POSTERIEURE (ART.6)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 39.0,
+    "deb_nt": 31.14,
+    "em_acte": 660.55,
+    "em_form": 850.35,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 1510.9,
+    "tva": 510.9,
+    "total": 1883.22,
+    "acompte": 0.0
+   }
+  },
+  "Liquidation sans partage + changement de régime C vers S": {
+   "numero": "59458",
+   "lignes": [
+    {
+     "libelle": "LIQUIDATION SANS PARTAGE",
+     "sous_ligne": false,
+     "base": 695490.0,
+     "unitaire": 2974.04,
+     "montant": 2974.04
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "197- ATTESTATION EN GENERAL",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 3.77,
+     "montant": 7.54
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 50.0,
+     "unitaire": 1.13,
+     "montant": 56.5
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 50.0,
+     "unitaire": 0.19,
+     "montant": 9.5
+    },
+    {
+     "libelle": "* PREVIONNEL / DEBOURS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 749.62,
+     "montant": 749.62
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    },
+    {
+     "libelle": "CHANGEMENT DE REGIME MAT. (AUCUN APPORT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 188.68,
+     "montant": 188.68
+    },
+    {
+     "libelle": "216- NOTIFICATION(S) ENFANTS MAJEURS (CRM)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "218- PUBLICATIONS DIVERSES - INSERTIONS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "HONORAIRES CONSULTATIONS DETACHABLES",
+     "sous_ligne": false,
+     "base": 200.0,
+     "unitaire": 1.0,
+     "montant": 200.0
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 250.0,
+    "deb_nt": 749.62,
+    "em_acte": 3162.72,
+    "em_form": 137.6,
+    "hono": 200.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 3500.32,
+    "tva": 500.32,
+    "total": 5200.0,
+    "acompte": 0.0
+   }
+  },
+  "Liquidation sans partage puis changement de régime + droits": {
+   "numero": "58364",
+   "lignes": [
+    {
+     "libelle": "CHANGEMENT DE REGIME MAT.SUR BIENS",
+     "sous_ligne": false,
+     "base": 712500.0,
+     "unitaire": 2028.01,
+     "montant": 2028.01
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "213- COPIE SUR LIBRE",
+     "sous_ligne": false,
+     "base": 100.0,
+     "unitaire": 0.38,
+     "montant": 38.0
+    },
+    {
+     "libelle": "216- NOTIFICATION(S) ENFANTS MAJEURS (CRM)",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 15.09,
+     "montant": 30.18
+    },
+    {
+     "libelle": "218- PUBLICATIONS DIVERSES - INSERTIONS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 100.0,
+     "unitaire": 0.19,
+     "montant": 19.0
+    },
+    {
+     "libelle": "219 - Consultation Base de données GEL DES AVOIRS",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 11.32,
+     "montant": 22.64
+    },
+    {
+     "libelle": "219 - Consultation Base de données BODACC",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 11.32,
+     "montant": 22.64
+    },
+    {
+     "libelle": "219 - Consultation Base de données DOW JONES",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 11.32,
+     "montant": 22.64
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 15.09,
+     "montant": 30.18
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 18.87,
+     "montant": 37.74
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 125.0,
+     "montant": 250.0
+    },
+    {
+     "libelle": "PUBLICITE FONCIERE: TPF (0.715%)",
+     "sous_ligne": false,
+     "base": 712500.0,
+     "unitaire": 5094.0,
+     "montant": 5094.0
+    },
+    {
+     "libelle": "C.S.I. PUBLICATION 0.10% (B2)",
+     "sous_ligne": false,
+     "base": 712500.0,
+     "unitaire": 713.0,
+     "montant": 713.0
+    },
+    {
+     "libelle": "C.S.I. REQUISIT° ETAT HORS FORMALITE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "C.S.I. REQUISIT° ETAT SUR FORMALITE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "LIQUIDATION SANS PARTAGE",
+     "sous_ligne": false,
+     "base": 1125000.0,
+     "unitaire": 4687.78,
+     "montant": 4687.78
+    },
+    {
+     "libelle": "DEBOURS PREVISIONNELS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 500.0,
+     "montant": 500.0
+    },
+    {
+     "libelle": "HONORAIRES AUTRES CONSULTAT° JURIDIQUES &",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 300.0,
+     "montant": 300.0
+    }
+   ],
+   "recap": {
+    "tresor": 6081.0,
+    "deb_nt": 500.0,
+    "em_acte": 6715.79,
+    "em_form": 271.99,
+    "hono": 300.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 7287.78,
+    "tva": 287.78,
+    "total": 15326.34,
+    "acompte": 0.0
+   }
+  },
+  "Liquidation sans partage puis changement de régime": {
+   "numero": "59458",
+   "lignes": [
+    {
+     "libelle": "LIQUIDATION SANS PARTAGE",
+     "sous_ligne": false,
+     "base": 695490.0,
+     "unitaire": 2974.04,
+     "montant": 2974.04
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "197- ATTESTATION EN GENERAL",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 3.77,
+     "montant": 7.54
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 50.0,
+     "unitaire": 1.13,
+     "montant": 56.5
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 50.0,
+     "unitaire": 0.19,
+     "montant": 9.5
+    },
+    {
+     "libelle": "* PREVIONNEL / DEBOURS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 749.62,
+     "montant": 749.62
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    },
+    {
+     "libelle": "CHANGEMENT DE REGIME MAT. (AUCUN APPORT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 188.68,
+     "montant": 188.68
+    },
+    {
+     "libelle": "216- NOTIFICATION(S) ENFANTS MAJEURS (CRM)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "218- PUBLICATIONS DIVERSES - INSERTIONS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "HONORAIRES CONSULTATIONS DETACHABLES",
+     "sous_ligne": false,
+     "base": 200.0,
+     "unitaire": 1.0,
+     "montant": 200.0
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 250.0,
+    "deb_nt": 749.62,
+    "em_acte": 3162.72,
+    "em_form": 137.6,
+    "hono": 200.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 3500.32,
+    "tva": 500.32,
+    "total": 5200.0,
+    "acompte": 0.0
+   }
+  },
+  "Location Gérance": {
+   "numero": "59015",
+   "lignes": [
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 0.0,
+    "em_acte": 0.0,
+    "em_form": 0.0,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 0.0,
+    "tva": 0.0,
+    "total": 125.0,
+    "acompte": 0.0
+   }
+  },
+  "Mainlevée + 77090": {
+   "numero": "59003",
+   "lignes": [
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "188- REQUISITION DE MENTION (PUB. FONCIERE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENT D'UN CREANCIER PR",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "216- NOTIFICATION CIE ASSURANCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 25€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 25.0,
+     "montant": 25.0
+    }
+   ],
+   "recap": {
+    "tresor": 40.0,
+    "deb_nt": 7.14,
+    "em_acte": 150.0,
+    "em_form": 91.88,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 241.88,
+    "tva": 48.38,
+    "total": 337.4,
+    "acompte": 0.0
+   }
+  },
+  "Mainlevée - 77090": {
+   "numero": "59003",
+   "lignes": [
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 58.0,
+     "unitaire": 1.13,
+     "montant": 65.54
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "188- REQUISITION DE MENTION (PUB. FONCIERE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENT D'UN CREANCIER PR",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "216- NOTIFICATION CIE ASSURANCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 25€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 25.0,
+     "montant": 25.0
+    }
+   ],
+   "recap": {
+    "tresor": 48.0,
+    "deb_nt": 7.14,
+    "em_acte": 78.0,
+    "em_form": 156.29,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 234.29,
+    "tva": 46.86,
+    "total": 336.29,
+    "acompte": 0.0
+   }
+  },
+  "Mandat de protection future": {
+   "numero": "59003",
+   "lignes": [
+    {
+     "libelle": "MANDAT DE PROTECTION FUTURE :",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 113.2,
+     "montant": 113.2
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 32.0,
+     "unitaire": 1.13,
+     "montant": 36.16
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 15.0,
+     "unitaire": 0.19,
+     "montant": 2.85
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 7.14,
+    "em_acte": 113.2,
+    "em_form": 50.25,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 163.45,
+    "tva": 32.69,
+    "total": 328.28,
+    "acompte": 0.0
+   }
+  },
+  "Modificatif EDD RCP": {
+   "numero": "59004",
+   "lignes": [
+    {
+     "libelle": "REGL.CO-PPTE: MODIFICATION SUIV. VOLONTE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 188.66,
+     "montant": 188.66
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB. FONCIERE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT - SPF B (125 €)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    },
+    {
+     "libelle": "C.S.I. FIXE (B1) 15€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.0,
+     "montant": 15.0
+    },
+    {
+     "libelle": "REGLEMENT DE COPROPRIETE: MISE EN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 5.66,
+     "montant": 5.66
+    }
+   ],
+   "recap": {
+    "tresor": 140.0,
+    "deb_nt": 7.14,
+    "em_acte": 194.32,
+    "em_form": 358.64,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 552.96,
+    "tva": 110.59,
+    "total": 810.69,
+    "acompte": 0.0
+   }
+  },
+  "Notoriété": {
+   "numero": "59002",
+   "lignes": [
+    {
+     "libelle": "NOTORIETE APRES DECES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "219- INTERROGATION FCDDV",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "197- ATTESTATION DEVOLUTIVE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 3.77,
+     "montant": 3.77
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 25€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 25.0,
+     "montant": 25.0
+    }
+   ],
+   "recap": {
+    "tresor": 25.0,
+    "deb_nt": 7.14,
+    "em_acte": 56.6,
+    "em_form": 27.65,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 84.25,
+    "tva": 16.85,
+    "total": 133.24,
+    "acompte": 0.0
+   }
+  },
+  "Option conjoint survivant": {
+   "numero": "59006",
+   "lignes": [
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 0.0,
+    "em_acte": 0.0,
+    "em_form": 0.0,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 0.0,
+    "tva": 0.0,
+    "total": 125.0,
+    "acompte": 0.0
+   }
+  },
+  "PACS": {
+   "numero": "59004",
+   "lignes": [
+    {
+     "libelle": "PACTE CIVIL DE SOLIDARITE INITIAL",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 84.51,
+     "montant": 84.51
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 32.0,
+     "unitaire": 1.13,
+     "montant": 36.16
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 15.0,
+     "unitaire": 0.19,
+     "montant": 2.85
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "200- PUBLICITE DECLARAT° PACS (POUR 2",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "216- NOTIFICATION SERVICES FISCAUX, ADMIN,",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 15.09,
+     "montant": 30.18
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 7.14,
+    "em_acte": 84.51,
+    "em_form": 91.75,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 176.26,
+    "tva": 35.25,
+    "total": 343.65,
+    "acompte": 0.0
+   }
+  },
+  "PMA (consentement et reconnaissance)": {
+   "numero": "58998",
+   "lignes": [
+    {
+     "libelle": "CONSENTEMENT EPOUX OU CONCUBINS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 75.46,
+     "montant": 75.46
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "197- ATTESTATION EN GENERAL",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 3.77,
+     "montant": 7.54
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 32.0,
+     "unitaire": 1.13,
+     "montant": 36.16
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 15.0,
+     "unitaire": 0.19,
+     "montant": 2.85
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "CONSENTEMENT EPOUX OU CONCUBINS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 75.46,
+     "montant": 75.46
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "197- ATTESTATION EN GENERAL",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 3.77,
+     "montant": 3.77
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 32.0,
+     "unitaire": 1.13,
+     "montant": 36.16
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 15.0,
+     "unitaire": 0.19,
+     "montant": 2.85
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 0.0,
+    "deb_nt": 14.28,
+    "em_acte": 150.92,
+    "em_form": 111.81,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 262.73,
+    "tva": 52.55,
+    "total": 329.56,
+    "acompte": 0.0
+   }
+  },
+  "PV de carence": {
+   "numero": "59002",
+   "lignes": [
+    {
+     "libelle": "PROCES VERBAL DE CARENCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 75.46,
+     "montant": 75.46
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 15.0,
+     "unitaire": 0.19,
+     "montant": 2.85
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 16.0,
+     "unitaire": 1.13,
+     "montant": 18.08
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 7.14,
+    "em_acte": 75.46,
+    "em_form": 32.17,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 107.63,
+    "tva": 21.53,
+    "total": 261.3,
+    "acompte": 0.0
+   }
+  },
+  "Partage de communauté ou de succession": {
+   "numero": "59007",
+   "lignes": [
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 40.0,
+    "deb_nt": 31.14,
+    "em_acte": 24.66,
+    "em_form": 373.73,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 398.39,
+    "tva": 79.68,
+    "total": 549.21,
+    "acompte": 0.0
+   }
+  },
+  "Partage indivis": {
+   "numero": "59007",
+   "lignes": [
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "DEPOT SPF (MONTANT)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.0,
+     "montant": 1.0
+    }
+   ],
+   "recap": {
+    "tresor": 16.0,
+    "deb_nt": 31.14,
+    "em_acte": 13.15,
+    "em_form": 373.73,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 386.88,
+    "tva": 77.38,
+    "total": 511.4,
+    "acompte": 0.0
+   }
+  },
+  "Partage partinaires pacsés": {
+   "numero": "59414",
+   "lignes": [
+    {
+     "libelle": "PARTAGE BIENS INDIVIS (PUBLIE)",
+     "sous_ligne": false,
+     "base": 1000000.0,
+     "unitaire": 5585.09,
+     "montant": 5585.09
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 100.0,
+     "unitaire": 0.19,
+     "montant": 19.0
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "DEBOURS PREVISIONNELS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 401.02,
+     "montant": 401.02
+    },
+    {
+     "libelle": "DEPOT SPF (MONTANT)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.0,
+     "montant": 1.0
+    },
+    {
+     "libelle": "C.S.I. PUBLICATION 0.10% (B1)",
+     "sous_ligne": false,
+     "base": 1000000.0,
+     "unitaire": 1000.0,
+     "montant": 1000.0
+    },
+    {
+     "libelle": "PUBLICITE FONCIERE: DROIT de PARTAGE (1.1%)",
+     "sous_ligne": false,
+     "base": 283782.67,
+     "unitaire": 3122.0,
+     "montant": 3122.0
+    }
+   ],
+   "recap": {
+    "tresor": 4123.0,
+    "deb_nt": 432.16,
+    "em_acte": 5585.09,
+    "em_form": 618.94,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 6204.03,
+    "tva": 204.03,
+    "total": 12000.0,
+    "acompte": 0.0
+   }
+  },
+  "Partage-dissolution SCI": {
+   "numero": "59573",
+   "lignes": [
+    {
+     "libelle": "PARTAGE COMMUNAUTE, SUCCESSION... (PUBLIE)",
+     "sous_ligne": false,
+     "base": 2000000.0,
+     "unitaire": 20456.98,
+     "montant": 20456.98
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 100.0,
+     "unitaire": 0.19,
+     "montant": 19.0
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "* PREVIONNEL / DEBOURS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 303.0,
+     "montant": 303.0
+    },
+    {
+     "libelle": "C.S.I. PUBLICATION 0.10% (B1)",
+     "sous_ligne": false,
+     "base": 2000000.0,
+     "unitaire": 2000.0,
+     "montant": 2000.0
+    },
+    {
+     "libelle": "PUBLICITE FONCIERE: DROIT de PARTAGE (2.5%)",
+     "sous_ligne": false,
+     "base": 2000000.0,
+     "unitaire": 50000.0,
+     "montant": 50000.0
+    }
+   ],
+   "recap": {
+    "tresor": 52000.0,
+    "deb_nt": 327.0,
+    "em_acte": 20456.98,
+    "em_form": 603.85,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 21060.83,
+    "tva": 60.83,
+    "total": 77600.0,
+    "acompte": 0.0
+   }
+  },
+  "Prestation de serment": {
+   "numero": "59000",
+   "lignes": [
+    {
+     "libelle": "INVENTAIRE PAR ACTE (CONTINUAT° + CLOTURE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 75.46,
+     "montant": 75.46
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 7.14,
+    "em_acte": 75.46,
+    "em_form": 1.32,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 76.78,
+    "tva": 15.36,
+    "total": 224.28,
+    "acompte": 0.0
+   }
+  },
+  "Procuration": {
+   "numero": "59002",
+   "lignes": [
+    {
+     "libelle": "PROCURATION (MINUTE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 26.41,
+     "montant": 26.41
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 25€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 25.0,
+     "montant": 25.0
+    }
+   ],
+   "recap": {
+    "tresor": 25.0,
+    "deb_nt": 7.14,
+    "em_acte": 26.41,
+    "em_form": 12.56,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 38.97,
+    "tva": 7.79,
+    "total": 78.9,
+    "acompte": 0.0
+   }
+  },
+  "Promesse de vente": {
+   "numero": "59002",
+   "lignes": [
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 7.14,
+    "em_acte": 0.0,
+    "em_form": 0.0,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 0.0,
+    "tva": 0.0,
+    "total": 132.14,
+    "acompte": 0.0
+   }
+  },
+  "Prêt particulier": {
+   "numero": "59010",
+   "lignes": [
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "216- NOTIFICATION CIE ASSURANCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "193- DEMANDE D'ETAT (PAR REQUISITION)",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 3.77,
+     "montant": 7.54
+    },
+    {
+     "libelle": "191- BORDEREAU INSCRIPT° SUITE IMMEDIATE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.54,
+     "montant": 7.54
+    },
+    {
+     "libelle": "212- COPIE EXECUTOIRE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 158.0,
+    "deb_nt": 31.14,
+    "em_acte": 6.58,
+    "em_form": 155.93,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 162.51,
+    "tva": 32.5,
+    "total": 384.15,
+    "acompte": 0.0
+   }
+  },
+  "Prêt professionnel": {
+   "numero": "59011",
+   "lignes": [
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "212- COPIE EXECUTOIRE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "216- NOTIFICATION CIE ASSURANCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "191- BORDEREAU INSCRIPT° SUITE IMMEDIATE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.54,
+     "montant": 7.54
+    },
+    {
+     "libelle": "193- DEMANDE D'ETAT (PAR REQUISITION)",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 3.77,
+     "montant": 7.54
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "219- CONSULTATION INFOGREFFE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 158.0,
+    "deb_nt": 31.14,
+    "em_acte": 10.85,
+    "em_form": 167.25,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 178.1,
+    "tva": 35.62,
+    "total": 402.86,
+    "acompte": 0.0
+   }
+  },
+  "Quasi-usufruit (convention et constitution)": {
+   "numero": "59014",
+   "lignes": [
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 0.0,
+    "em_acte": 0.0,
+    "em_form": 0.0,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 0.0,
+    "tva": 0.0,
+    "total": 125.0,
+    "acompte": 0.0
+   }
+  },
+  "Renonciation à la succession": {
+   "numero": "59011",
+   "lignes": [
+    {
+     "libelle": "ABANDON DE BIENS OU DROITS MOBILIERS - ACTE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 26.41,
+     "montant": 26.41
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 1.13,
+     "montant": 1.13
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 7.14,
+    "em_acte": 26.41,
+    "em_form": 12.56,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 38.97,
+    "tva": 7.79,
+    "total": 178.9,
+    "acompte": 0.0
+   }
+  },
+  "Récépissé du tribunal + constatation": {
+   "numero": "59011",
+   "lignes": [
+    {
+     "libelle": "ACTE COMPLEMENTAIRE OU INTERPRETATIF NON",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 75.46,
+     "montant": 75.46
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 9.0,
+     "unitaire": 0.19,
+     "montant": 1.71
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 10.0,
+     "unitaire": 1.13,
+     "montant": 11.3
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    }
+   ],
+   "recap": {
+    "tresor": 125.0,
+    "deb_nt": 7.14,
+    "em_acte": 75.46,
+    "em_form": 13.01,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 88.47,
+    "tva": 17.69,
+    "total": 238.3,
+    "acompte": 0.0
+   }
+  },
+  "Testament authentique": {
+   "numero": "58999",
+   "lignes": [
+    {
+     "libelle": "TESTAMENT AUTHENTIQUE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 113.19,
+     "montant": 113.19
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "216- NOTIFICATION INSCRIPT° FCDDV",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 15.0,
+     "unitaire": 0.19,
+     "montant": 2.85
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 16.0,
+     "unitaire": 1.13,
+     "montant": 18.08
+    },
+    {
+     "libelle": "FICHIER ADSN Réponse Positive (13.19€)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 13.19,
+     "montant": 13.19
+    }
+   ],
+   "recap": {
+    "tresor": 0.0,
+    "deb_nt": 13.19,
+    "em_acte": 113.19,
+    "em_form": 47.26,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 160.45,
+    "tva": 32.09,
+    "total": 205.73,
+    "acompte": 0.0
+   }
+  },
+  "Vente avec notaire vendeur": {
+   "numero": "59011",
+   "lignes": [
+    {
+     "libelle": "181-1- VERIFICAT° CASIER JUDICIAIRE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 300.0,
+     "unitaire": 0.19,
+     "montant": 57.0
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "195- TRANSMISSION CSN INFORM. MUTAT° IMMOB.",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.31,
+     "montant": 15.31
+    },
+    {
+     "libelle": "219 - Consultation Base de données BODACC",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "219 - Consultation Base de données GAFI",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 15.0,
+    "deb_nt": 7.14,
+    "em_acte": 19.73,
+    "em_form": 619.42,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": -549.15,
+    "ht": 90.0,
+    "tva": 18.0,
+    "total": 130.14,
+    "acompte": 0.0
+   }
+  },
+  "Vente de parking": {
+   "numero": "59007",
+   "lignes": [
+    {
+     "libelle": "181-1- VERIFICAT° CASIER JUDICIAIRE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 300.0,
+     "unitaire": 0.19,
+     "montant": 57.0
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "206- IMPOSITION DES PLUS VALUES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "187- PURGE DROIT PREEMPTION URBAIN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "221I- DIAGNOSTIC EXPOSITION AU PLOMB",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 15.09,
+     "montant": 30.18
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A URBANISME",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "195- TRANSMISSION CSN INFORM. MUTAT° IMMOB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.31,
+     "montant": 15.31
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC POSTERIEURE (ART.20)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC POSTERIEURE (ART.6)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "220 - CERTIFICAT DE MESURAGE (LOI CARREZ)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "219 - Consultation Base de données GEORISQUES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "221B- DIAGNOSTIC PRÉSENCE OU ABSENCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221G- DIAGNOSTIC D'ASSAINISSEMENT NON",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 15.0,
+    "deb_nt": 31.14,
+    "em_acte": 19.73,
+    "em_form": 1064.64,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": -994.37,
+    "ht": 90.0,
+    "tva": 18.0,
+    "total": 154.14,
+    "acompte": 0.0
+   }
+  },
+  "Vente lots de copropriété": {
+   "numero": "59011",
+   "lignes": [
+    {
+     "libelle": "181-1- VERIFICAT° CASIER JUDICIAIRE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 0.19,
+     "montant": 0.19
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "206- IMPOSITION DES PLUS VALUES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "187- PURGE DROIT PREEMPTION URBAIN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "221B- DIAGNOSTIC PRÉSENCE OU ABSENCE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221C- DIAGNOSTIC INSTALLATION INTERIEURE DE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221D- DIAGNOSTIC INSTALLATION INT.",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221E- DIAGNOSTIC PERFORMANCE ÉNERGÉTIQUE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221I- DIAGNOSTIC EXPOSITION AU PLOMB",
+     "sous_ligne": true,
+     "base": 2.0,
+     "unitaire": 15.09,
+     "montant": 30.18
+    },
+    {
+     "libelle": "221J- DIAGNOSTIC PRÉSENCE DE TERMITES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "195- TRANSMISSION CSN INFORM. MUTAT° IMMOB.",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.31,
+     "montant": 15.31
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC POSTERIEURE (ART.20)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC POSTERIEURE (ART.6)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "216- NOTIFICATION SYNDIC",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "220 - CERTIFICAT DE MESURAGE (LOI CARREZ)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "219 - Consultation Base de données GEORISQUES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "219 - Consultation Base de données BODACC",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "219 - Consultation Base de données GAFI",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": true,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": true,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 15.0,
+    "deb_nt": 31.14,
+    "em_acte": 19.73,
+    "em_form": 1060.65,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": -990.38,
+    "ht": 90.0,
+    "tva": 18.0,
+    "total": 154.14,
+    "acompte": 0.0
+   }
+  },
+  "Vente maison individuelle": {
+   "numero": "59002",
+   "lignes": [
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 300.0,
+     "unitaire": 0.19,
+     "montant": 57.0
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 18.87,
+     "montant": 18.87
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 339.58,
+     "montant": 339.58
+    },
+    {
+     "libelle": "181-1- VERIFICAT° CASIER JUDICIAIRE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "206- IMPOSITION DES PLUS VALUES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "187- PURGE DROIT PREEMPTION URBAIN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 37.73,
+     "montant": 37.73
+    },
+    {
+     "libelle": "221I- DIAGNOSTIC EXPOSITION AU PLOMB",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221B- DIAGNOSTIC PRÉSENCE OU ABSENCE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221J- DIAGNOSTIC PRÉSENCE DE TERMITES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221C- DIAGNOSTIC INSTALLATION INTERIEURE DE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221F- ETATS DES RISQUES NATURELS ET TECHNO",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221E- DIAGNOSTIC PERFORMANCE ÉNERGÉTIQUE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221D- DIAGNOSTIC INSTALLATION INT.",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221G- DIAGNOSTIC D'ASSAINISSEMENT NON",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "221H- DIAGNOSTIC PRÉSENCE D'UN RISQUE DE",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A URBANISME",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "195- TRANSMISSION CSN INFORM. MUTAT° IMMOB.",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 15.31,
+     "montant": 15.31
+    },
+    {
+     "libelle": "219 - Consultation Base de données GEORISQUES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "219 - Consultation Base de données BODACC",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.32,
+     "montant": 11.32
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS - PROTECT° DES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": true,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": true,
+     "base": 2.0,
+     "unitaire": 56.6,
+     "montant": 113.2
+    },
+    {
+     "libelle": "ETAT SUR FORMALITES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ETAT HORS FORMALITES",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 12.0,
+     "montant": 12.0
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 15.0,
+    "deb_nt": 31.14,
+    "em_acte": 19.73,
+    "em_form": 1060.87,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": -990.6,
+    "ht": 90.0,
+    "tva": 18.0,
+    "total": 154.14,
+    "acompte": 0.0
+   }
+  },
+  "Pretaxe_Cpt_0_Fact0_487329e3-1a5f-4c61-a8fb-287dfbb7f703": {
+   "numero": "59408",
+   "lignes": [
+    {
+     "libelle": "PRET HYPOTH. DESTINE A FINANCER ACTIVITE",
+     "sous_ligne": false,
+     "base": 110000.0,
+     "unitaire": 701.56,
+     "montant": 701.56
+    },
+    {
+     "libelle": "CAUTION PRET HYPOTH. DESTINE A FINANCER",
+     "sous_ligne": false,
+     "base": 701.56,
+     "unitaire": 175.39,
+     "montant": 175.39
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "212- COPIE EXECUTOIRE",
+     "sous_ligne": false,
+     "base": 50.0,
+     "unitaire": 1.13,
+     "montant": 56.5
+    },
+    {
+     "libelle": "216- NOTIFICATION CIE ASSURANCE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 15.09,
+     "montant": 15.09
+    },
+    {
+     "libelle": "191- BORDEREAU INSCRIPT° SUITE IMMEDIATE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.54,
+     "montant": 7.54
+    },
+    {
+     "libelle": "193- DEMANDE D'ETAT (PAR REQUISITION)",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 3.77,
+     "montant": 7.54
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 50.0,
+     "unitaire": 0.19,
+     "montant": 9.5
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - GEL DES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "204- OBTENTION TOUT DOCUMENT - LCB-FT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 56.6,
+     "montant": 56.6
+    },
+    {
+     "libelle": "DEBOURS PREVISIONNELS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 198.26,
+     "montant": 198.26
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    },
+    {
+     "libelle": "ENREGISTREMENT S/ETAT A 125€",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    },
+    {
+     "libelle": "C.S.I. INSCRIPTION 0.05% (B1)",
+     "sous_ligne": false,
+     "base": 126500.0,
+     "unitaire": 63.0,
+     "montant": 63.0
+    }
+   ],
+   "recap": {
+    "tresor": 188.0,
+    "deb_nt": 205.4,
+    "em_acte": 876.95,
+    "em_form": 220.61,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 1097.56,
+    "tva": 97.56,
+    "total": 1710.47,
+    "acompte": 0.0
+   }
+  },
+  "Décalaration de loi applicable": {
+   "numero": "58920",
+   "lignes": [
+    {
+     "libelle": "DECLARATION DE LOI APPLICABLE",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 188.68,
+     "montant": 188.68
+    },
+    {
+     "libelle": "196- ACTES ETAT CIVIL (DEMANDE)",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 11.24,
+     "montant": 11.24
+    },
+    {
+     "libelle": "197- ATTESTATION EN GENERAL",
+     "sous_ligne": true,
+     "base": 2.0,
+     "unitaire": 3.77,
+     "montant": 7.54
+    },
+    {
+     "libelle": "212- COPIE AUTHENTIQUE",
+     "sous_ligne": true,
+     "base": 16.0,
+     "unitaire": 1.13,
+     "montant": 18.08
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": true,
+     "base": 7.0,
+     "unitaire": 0.19,
+     "montant": 1.33
+    },
+    {
+     "libelle": "ADSN - MICEN",
+     "sous_ligne": true,
+     "base": 1.0,
+     "unitaire": 7.14,
+     "montant": 7.14
+    }
+   ],
+   "recap": {
+    "tresor": 0.0,
+    "deb_nt": 7.14,
+    "em_acte": 188.68,
+    "em_form": 38.19,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 226.87,
+    "tva": 45.37,
+    "total": 279.38,
+    "acompte": 0.0
+   }
+  },
+  "TUP + dépot de traité de fusion": {
+   "numero": "132130",
+   "lignes": [
+    {
+     "libelle": "SOCIETE: BIENS SOUMIS A PUB FONCIERE*",
+     "sous_ligne": false,
+     "base": 2700000.0,
+     "unitaire": 14921.82,
+     "montant": 14921.82
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 35.0,
+     "unitaire": 0.26,
+     "montant": 9.04
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 461.83,
+     "montant": 461.83
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 25.66,
+     "montant": 25.66
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A URBANISME",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 76.98,
+     "montant": 76.98
+    },
+    {
+     "libelle": "199- REMISE PIECES AU GREFFE AUTRES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 25.66,
+     "montant": 25.66
+    },
+    {
+     "libelle": "204 - Accomplissement des obligations LCB-FT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 76.98,
+     "montant": 76.98
+    },
+    {
+     "libelle": "DIVERS",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 350.0,
+     "montant": 350.0
+    },
+    {
+     "libelle": "C.S.I. PUBLICATION 0.10% (B1)",
+     "sous_ligne": false,
+     "base": 2700000.0,
+     "unitaire": 2700.0,
+     "montant": 2700.0
+    },
+    {
+     "libelle": "PROVISION ETATS HYPOTHECAIRES",
+     "sous_ligne": false,
+     "base": 2.0,
+     "unitaire": 50.0,
+     "montant": 100.0
+    },
+    {
+     "libelle": "PUBLICITE FONCIERE: TPF (0.715%)",
+     "sous_ligne": false,
+     "base": 2700000.0,
+     "unitaire": 19305.0,
+     "montant": 19305.0
+    },
+    {
+     "libelle": "SOCIETE: BIENS SOUMIS A PUB FONCIERE*",
+     "sous_ligne": false,
+     "base": 2700000.0,
+     "unitaire": 14921.82,
+     "montant": 14921.82
+    },
+    {
+     "libelle": "214- COPIE ARCHIVAGE NUMERISE DES ACTES",
+     "sous_ligne": false,
+     "base": 70.0,
+     "unitaire": 0.26,
+     "montant": 18.09
+    },
+    {
+     "libelle": "188- REQUISITION DE PUBLICATION (PUB.",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 25.66,
+     "montant": 25.66
+    },
+    {
+     "libelle": "194- FORMALITES FORFAITAIRES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 461.83,
+     "montant": 461.83
+    },
+    {
+     "libelle": "204- OBTENT° DOCUMENTS RELATIFS A URBANISME",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 76.98,
+     "montant": 76.98
+    },
+    {
+     "libelle": "199- REMISE PIECES AU GREFFE AUTRES ACTES",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 25.66,
+     "montant": 25.66
+    },
+    {
+     "libelle": "204 - Accomplissement des obligations LCB-FT",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 76.98,
+     "montant": 76.98
+    },
+    {
+     "libelle": "ENREGISTREMENT - SPF B (125 €)",
+     "sous_ligne": false,
+     "base": 1.0,
+     "unitaire": 125.0,
+     "montant": 125.0
+    },
+    {
+     "libelle": "C.S.I. PUBLICATION 0.10% (B1)",
+     "sous_ligne": false,
+     "base": 2700000.0,
+     "unitaire": 2700.0,
+     "montant": 2700.0
+    }
+   ],
+   "recap": {
+    "tresor": 24930.0,
+    "deb_nt": 350.0,
+    "em_acte": 29843.64,
+    "em_form": 1361.35,
+    "hono": 0.0,
+    "deb_t": 0.0,
+    "remise": 0.0,
+    "ecret": 0.0,
+    "ht": 31204.99,
+    "tva": 0.0,
+    "total": 59137.41,
+    "acompte": 0.0
+   }
+  }
+ }
+}

@@ -15,7 +15,7 @@ const PT_AIDE = {
   meubles: 'La valeur des meubles vendus avec le bien est retirée de l’assiette des droits de mutation et de la CSI. Elle doit correspondre à des meubles réels, listés et estimés.',
   avant: 'Un avant-contrat authentique est un acte distinct, avec son propre émolument. Un avant-contrat sous seing privé rédigé par l’étude donne lieu à des honoraires libres, soumis à TVA.',
   remise: 'Rare à l’étude. Le notaire peut consentir une remise de 20 % au plus sur la part de l’émolument calculée sur les tranches à partir de 100 000 € (article A. 444-174).',
-  caution: 'Cautionnement (A. 444-127) : quand un tiers se porte caution dans l’acte de prêt, le quart des émoluments du prêt ; par acte séparé, la moitié. À multiplier par le nombre de cautions si chacune s’engage séparément (à confirmer avec Justine).',
+  caution: 'Cautionnement (A. 444-127) : quand un tiers se porte caution dans l’acte de prêt, le quart des émoluments du prêt ; par acte séparé, la moitié. L’émolument se calcule sur le montant cautionné, quel que soit le nombre de cautions (confirmé par Justine, Q24).',
   pretSeul: 'Acte de prêt seul. Émolument : barème du prêt (A. 444-143) ou du prêt professionnel (A. 444-139). Droit fixe d’enregistrement de 125 €. Inscription : CSI de 0,05 % sur tout le prêt inscrit + accessoires ; taxe de publicité foncière de 0,715 % sur la part en hypothèque conventionnelle + accessoires (25 € au minimum).',
   pret: 'Prêt signé dans le même acte que la vente (A. 444-143). Avec une hypothèque conventionnelle : taxe de publicité foncière (0,715 %) et CSI (0,10 %) sur le prêt plus les accessoires ; sans hypothèque conventionnelle : CSI seule, sur la même base. Le taux des accessoires dépend de l’offre de prêt (20 % par défaut).',
   forfaits: 'Par défaut, les formalités et débours du modèle de taxe de l’étude (copropriété ou maison selon le type de bien). Tu peux choisir à la place les formalités cochées dans une fiche d’acte ou un forfait. Le nombre de pages fixe la quantité de la copie d’archivage (code 214, 0,19 € par page). « Débours » vide reprend ceux du modèle (31,14 €). La provision sur débours (400 € par défaut) s’ajoute pour ne pas les oublier ; le total est ensuite arrondi à la centaine supérieure pour la provision à demander.',
@@ -99,7 +99,8 @@ async function viewPretaxeActe(acteId, savedId) {
           <div data-if="forfait"><label>Forfait de formalités HT (€)</label><input type="text" name="formalites" inputmode="decimal" value="${esc(v.formalites)}"></div>
           <div><label>Débours (€)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}" placeholder="31,14 (modèle de l’étude)"></div>
           <div><label>Provision sur débours (€)</label><input type="text" name="provision" inputmode="decimal" value="${esc(v.provision ?? v.provisionPret ?? 400)}"></div></div></fieldset>`}
-      <fieldset><legend>Références</legend><input type="text" name="ref" value="${esc(v.ref)}" placeholder="ex. Dossier 2026-148, vente Martin"></fieldset>
+      <fieldset><legend>Références</legend><input type="text" name="ref" value="${esc(v.ref)}" placeholder="ex. Dossier 2026-148, vente Martin">
+        <label>Commentaires</label><textarea name="note" rows="3" placeholder="Notes pour toi : points à vérifier, échanges avec le client… (pas imprimées)">${esc(v.note || '')}</textarea></fieldset>
     </form>
     <div class="ptres card" id="ptRes"></div></div>`;
   const form = $('#ptForm');
@@ -155,11 +156,11 @@ async function viewPretaxeActe(acteId, savedId) {
 function ptFormPret(v) {
   return `<fieldset><legend>Prêt ${ptH('pretSeul')}</legend>${ptAide('pretSeul')}
       <label>Montant du prêt (€)</label><input type="text" name="montant" inputmode="decimal" value="${esc(v.montant)}" placeholder="ex. 300 000">
-      ${ptRadio('typePret', [['particulier', 'Prêt particulier (A. 444-143)'], ['pro', 'Prêt destiné à financer une activité professionnelle (A. 444-139)']], v.typePret)}
+      ${ptRadio('typePret', [['particulier', 'Prêt particulier (A. 444-143)'], ['pro', 'Prêt destiné à financer une activité professionnelle (A. 444-139) : toujours quand l’emprunteur est une société']], v.typePret)}
       <label>Garantie</label>${ptRadio('garantie', [['hlpd', 'Hypothèque légale du prêteur de deniers (privilège) seule'], ['hc', 'Hypothèque conventionnelle seule'], ['mixte', 'Les deux : hypothèque légale + hypothèque conventionnelle'], ['aucune', 'Sans inscription (caution…)']], v.garantie)}
       <div class="ptsub" data-if="mixte"><label>Part garantie par l’hypothèque conventionnelle (€)</label><input type="text" name="montantHC" inputmode="decimal" value="${esc(v.montantHC)}"></div>
       <label>Caution ${ptH('caution')}</label>${ptAide('caution')}${ptRadio('caution', [['aucune', 'Pas de caution'], ['dans', 'Caution d’un tiers dans l’acte de prêt (¼ des émoluments du prêt)'], ['separe', 'Caution par acte séparé (½ des émoluments du prêt)']], v.caution || 'aucune')}
-      <div class="ptsub" data-if="caution"><label>Nombre de cautions</label><input type="text" name="nbCautions" inputmode="numeric" value="${esc(v.nbCautions ?? 1)}"></div>
+      <div class="ptsub" data-if="caution"><label>Montant cautionné (€)</label><input type="text" name="montantCaution" inputmode="decimal" value="${esc(v.montantCaution ?? '')}" placeholder="tout le prêt si vide"><p class="muted sm">Peu importe le nombre de cautions : l’émolument se calcule sur le montant cautionné.</p></div>
       <label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></fieldset>
     <fieldset><legend>Formalités et débours</legend>
       <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesCopie" inputmode="numeric" value="${esc(v.pagesCopie)}" placeholder="50 (modèle)"></div>

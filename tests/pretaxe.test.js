@@ -111,9 +111,10 @@ eq('Terrain — total', r.total, 2818.96);
 r = PT.pretSeul({ montant: 300000, typePret: 'pro', garantie: 'hlpd', provision: 0 });
 eq('Prêt pro — émoluments', line(r, 'emolPret'), 1535.66);
 eq('Prêt pro — formalités', line(r, 'formalites'), 231.93);
-eq('Prêt pro — TPF minimale', line(r, 'tpf'), 25);
+// Q24: no conventional mortgage → no TPF (the pre-tax showed the 25 € minimum; Justine: it is 0)
+eq('Prêt pro — pas de TPF sans hypothèque conventionnelle', line(r, 'tpf'), 0);
 eq('Prêt pro — CSI inscription 0,05 %', line(r, 'csi'), 180);
-eq('Prêt pro — total', r.total, 2482.25);
+eq('Prêt pro — total (n° 4990 moins les 25 € de TPF, Q24)', r.total, 2457.25);
 // Notafrais simulator: private loan 300 000 € = 200 000 € legal mortgage + 100 000 € conventional mortgage, 20 %
 r = PT.pretSeul({ montant: 300000, garantie: 'mixte', montantHC: 100000 });
 eq('Prêt mixte — émoluments (Notafrais 931 €)', Math.round(line(r, 'emolPret')), 931);
@@ -129,6 +130,22 @@ r = PT.pretSeul({ montant: 110000, typePret: 'pro', garantie: 'hlpd', accessoire
 eq('Prêt pro + caution — émoluments', line(r, 'emolPret'), 701.56);
 eq('Prêt pro + caution — cautionnement (1/4)', line(r, 'caution'), 175.39);
 eq('Prêt pro + caution — CSI 0,05 % sur 126 500 € arrondie', line(r, 'csi'), 63);
+// Q24: guarantee on the amount guaranteed, whatever the number of guarantors
+r = PT.pretSeul({ montant: 110000, typePret: 'pro', garantie: 'hlpd', accessoires: 15, caution: 'dans', montantCaution: 110000 });
+eq('Caution sur le montant cautionné = tout le prêt', line(r, 'caution'), 175.39);
+r = PT.pretSeul({ montant: 110000, typePret: 'pro', garantie: 'hlpd', accessoires: 15, caution: 'separe', montantCaution: 50000 });
+eq('Caution acte séparé sur 50 000 € (½ des émoluments pro sur 50 000 €)', line(r, 'caution'), PT.r2(PT.r2(PT.tranches(50000, PT.BAREME_PRET_PRO).total) / 2));
+r = PT.pretSeul({ montant: 110000, typePret: 'pro', garantie: 'hlpd', accessoires: 15 });
+eq('Q24 : sans hypothèque conventionnelle, pas de TPF', line(r, 'tpf') || 0, 0);
+
+// Q24: a private loan has no Infogreffe consultation; a professional one has it
+r = PT.pretSeul({ montant: 300000, typePret: 'particulier', garantie: 'hlpd', provision: 0 });
+eq('Prêt particulier — formalités sans Infogreffe', line(r, 'formalites'), PT.r2(231.93 - 11.32));
+// office template "Prêt particulier" (n° 59010, 1-page copies): same formalities
+r = PT.pretSeul({ montant: 1, typePret: 'particulier', garantie: 'hlpd', pagesCopie: 1, pages: 1, provision: 0 });
+eq('Modèle prêt particulier n° 59010 — formalités', line(r, 'formalites'), 155.93);
+r = PT.pretSeul({ montant: 1, typePret: 'pro', garantie: 'hlpd', pagesCopie: 1, pages: 1, provision: 0 });
+eq('Modèle prêt professionnel n° 59011 — formalités', line(r, 'formalites'), 167.25);
 
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);

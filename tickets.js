@@ -3,7 +3,7 @@
  * files in the "Tickets" folder; both synced with Google Drive. No deadline on purpose. */
 'use strict';
 
-const TK_STATUTS = [['nouveau', 'Nouveau'], ['preciser', 'À préciser'], ['encours', 'En cours'], ['termine', 'Terminé'], ['abandonne', 'Abandonné']];
+const TK_STATUTS = [['nouveau', 'Nouveau'], ['preciser', 'À préciser'], ['encours', 'En cours'], ['plustard', 'Plus tard'], ['termine', 'Terminé'], ['abandonne', 'Abandonné']];
 const TK_NATURES = [['fonction', 'Nouvelle fonctionnalité'], ['amelioration', 'Amélioration'], ['bug', 'Bug / erreur'], ['question', 'Question']];
 const TK_AUTEURS = ['Justine', 'Maxime', 'Claude'];
 const tkMe = () => localStorage.getItem('jcp.auteur') || '';
@@ -25,7 +25,8 @@ function tkHandOff(t, who) {
 const TK_ZONES = ['Acte', 'Formalité', 'Textes de référence', 'Documents', 'Accueil', 'Recherche', 'Glossaire', 'Contrôle de taxe', 'Fiche de paie (RH)',
   'À faire et agenda', 'Synchronisation Google Drive', 'Légifrance', 'Général'];
 const tkLabel = (list, k) => (list.find((x) => x[0] === k) || [k, k])[1];
-const tkOpen = (t) => t.statut !== 'termine' && t.statut !== 'abandonne';
+// "Plus tard": kept for later (e.g. the hosting work, not needed while Not'axe is not sold), out of the open counts
+const tkOpen = (t) => !['termine', 'abandonne', 'plustard'].includes(t.statut);
 
 /* Claude's questions are published in the repository (data/questions.json) and become tickets "Q1, Q2…"
    the first time the list is opened; answers and status then live in tickets.json like any ticket. */
@@ -94,8 +95,9 @@ const Tickets = {
         if (r.ouvert) {
           if (note) (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: note });
           if (r.pour && r.pour !== tkPour(t)) { (t.echanges ||= []).push({ d: Date.now() + 1, a: 'Claude', t: `Pour : ${tkPour(t)} → ${r.pour}` }); t.pour = r.pour; }
+          if (r.statut && r.statut !== t.statut) { (t.echanges ||= []).push({ d: Date.now() + 2, a: 'Claude', t: `Statut : ${tkLabel(TK_STATUTS, t.statut)} → ${tkLabel(TK_STATUTS, r.statut)}` }); t.statut = r.statut; }
           else if (note) tkHandOff(t, 'Claude');
-          said.push([t, note || `Pour ${tkPour(t)}`]); if (t.statut === 'nouveau') t.statut = 'encours'; t.maj = Date.now(); continue;
+          said.push([t, note || `Pour ${tkPour(t)}`]); if (t.statut === 'nouveau' && !r.statut) t.statut = 'encours'; t.maj = Date.now(); continue;
         }
         if (['termine', 'abandonne'].includes(t.statut)) continue;
         (t.echanges ||= []).push({ d: Date.now(), a: 'Claude', t: `Résolu dans la version ${e.v}.${note ? ' ' + note : ''}` },

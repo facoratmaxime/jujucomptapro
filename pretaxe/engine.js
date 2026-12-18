@@ -238,7 +238,7 @@ const PT = (() => {
     ['204', 'Obtention tout document — gel des avoirs', 1, 56.60], ['204', 'Obtention tout document — LCB-FT', 1, 56.60],
     ['219', 'Consultation Infogreffe', 1, 11.32],
   ]);
-  const PRET_DEFAUTS = { montant: '', typePret: 'particulier', garantie: 'hlpd', montantHC: '', caution: 'aucune', nbCautions: 1, accessoires: 20, pagesCopie: '', pages: '', debours: '', provision: 400, ref: '' };
+  const PRET_DEFAUTS = { montant: '', typePret: 'particulier', garantie: 'hlpd', montantHC: '', caution: 'aucune', montantCaution: '', accessoires: 20, pagesCopie: '', pages: '', debours: '', provision: 400, ref: '' };
   function pretSeul(input) {
     const v = { ...PRET_DEFAUTS, ...input }, warn = [], lines = [];
     const m = num(v.montant); if (!m) return { ok: false, warn: ['Saisis le montant du prêt.'], lines: [] };
@@ -246,15 +246,19 @@ const PT = (() => {
     lines.push({ k: 'emolPret', cat: 'notaire', lib: pro ? 'Émoluments du prêt professionnel' : 'Émoluments du prêt', montant: r2(ep.total), base: m,
       detail: ep.det.map((d) => `${eur(d.a - d.de)} × ${pct(d.taux)} = ${eur(d.montant)}`), art: pro ? 'A444-139' : 'A444-143' });
     // guarantor (A. 444-127): a quarter of the loan fee when given by a third party in the loan deed, half by a separate deed
+    // Q24: the guarantee is taxed on the amount guaranteed (by default the whole loan), not per guarantor
     let cau = 0;
     if (v.caution === 'dans' || v.caution === 'separe') {
-      const q = v.caution === 'dans' ? 0.25 : 0.5, n = Math.max(1, num(v.nbCautions) || 1);
-      cau = r2(r2(ep.total) * q * n);
-      lines.push({ k: 'caution', cat: 'notaire', lib: n > 1 ? `Cautionnement (${n} cautions)` : 'Cautionnement', montant: cau, base: r2(ep.total), art: 'A444-127',
-        detail: [`${v.caution === 'dans' ? 'Caution d’un tiers dans l’acte de prêt : le quart' : 'Caution par acte séparé : la moitié'} des émoluments du prêt`, `${eur(r2(ep.total))} × ${v.caution === 'dans' ? '1/4' : '1/2'}${n > 1 ? ` × ${n}` : ''} = ${eur(cau)}`] });
+      const q = v.caution === 'dans' ? 0.25 : 0.5, mc = num(v.montantCaution) || m, ec = mc === m ? ep : tranches(mc, pro ? BAREME_PRET_PRO : BAREME_PRET);
+      cau = r2(r2(ec.total) * q);
+      lines.push({ k: 'caution', cat: 'notaire', lib: 'Cautionnement', montant: cau, base: r2(ec.total), art: 'A444-127',
+        detail: [`${v.caution === 'dans' ? 'Caution d’un tiers dans l’acte de prêt : le quart' : 'Caution par acte séparé : la moitié'} des émoluments calculés sur le montant cautionné (${eur(mc)}${mc === m ? ', tout le prêt' : ''})`,
+          `${eur(r2(ec.total))} × ${v.caution === 'dans' ? '1/4' : '1/2'} = ${eur(cau)}`] });
     }
     const pc = num(v.pagesCopie) || 0, pa = num(v.pages) || 0;
-    const liste = mod('pretSeul', FORMALITES_PRET_SEUL).map((f) => (pc && f.code === '212' ? { ...f, qte: pc } : pa && f.code === '214' ? { ...f, qte: pa } : f));
+    // Q24: the Infogreffe consultation is for a professional loan only (the borrower is always a company)
+    const liste = mod('pretSeul', FORMALITES_PRET_SEUL).filter((f) => pro || !(f.code === '219' && /infogreffe/i.test(f.libelle)))
+      .map((f) => (pc && f.code === '212' ? { ...f, qte: pc } : pa && f.code === '214' ? { ...f, qte: pa } : f));
     const form = r2(liste.reduce((a, f) => a + f.qte * f.pu, 0));
     lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form,
       items: liste.map((f) => ({ ...f, montant: r2(f.qte * f.pu) })), detail: ['Modèle de l’étude — prêt :', ...liste.map((f) => `${f.code} · ${f.libelle} : ${f.qte} × ${eur(f.pu)}`)] });
@@ -266,15 +270,17 @@ const PT = (() => {
     const hc = v.garantie === 'hc' ? m : v.garantie === 'mixte' ? Math.min(num(v.montantHC), m) : 0;
     const inscrit = v.garantie === 'aucune' ? 0 : m;
     if (inscrit) {
-      // conventional mortgage: land registration tax 0.715 % on its part + accessories, at least 25 €
-      const tpf = Math.max(Math.round(hc * k * 0.00715), 25);
-      lines.push({ k: 'tpf', cat: 'etat', lib: 'Taxe de publicité foncière (0,715 %)', montant: tpf,
-        detail: hc ? [`Hypothèque conventionnelle : ${eur(hc)} + ${pct(acc)} = ${eur(r2(hc * k))}`, `× 0,715 % = ${eur(Math.round(hc * k * 0.00715))} (minimum 25 €, arrondi à l’euro)`]
-          : ['Pas d’hypothèque conventionnelle : perception minimale de 25 €.'] });
+      // conventional mortgage: land registration tax 0.715 % on its part + accessories, at least 25 €;
+      // none at all without a conventional mortgage (Q24: legal mortgage / privilege only → TPF 0)
+      if (hc) {
+        const tpf = Math.max(Math.round(hc * k * 0.00715), 25);
+        lines.push({ k: 'tpf', cat: 'etat', lib: 'Taxe de publicité foncière (0,715 %)', montant: tpf,
+          detail: [`Hypothèque conventionnelle : ${eur(hc)} + ${pct(acc)} = ${eur(r2(hc * k))}`, `× 0,715 % = ${eur(Math.round(hc * k * 0.00715))} (minimum 25 €, arrondi à l’euro)`] });
+      }
       // security contribution on registrations: 0.05 % of everything registered (privilege/legal mortgage and conventional mortgage) + accessories
       const csi = Math.round(inscrit * k * 0.0005);
       lines.push({ k: 'csi', cat: 'etat', lib: 'Contribution de sécurité immobilière (inscription 0,05 %)', montant: csi, detail: [`0,05 % × (${eur(inscrit)} + ${pct(acc)} = ${eur(r2(inscrit * k))}), arrondi à l’euro`] });
-    } else warn.push('Prêt sans inscription (caution…) : ni taxe de publicité foncière ni CSI. Les émoluments de caution viendront plus tard.');
+    } else warn.push('Prêt sans inscription (caution…) : ni taxe de publicité foncière ni CSI.');
     const debModele = v.debours === '' || v.debours == null;
     const dm = deb('standard', DEBOURS_MODELE);
     const debT = debModele ? r2(dm.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
@@ -291,10 +297,16 @@ const PT = (() => {
   /* ---------- acts with a fixed fee: the office's all-in amounts to ask (Justine's list, September 2026) ---------- */
   const FORFAITS_FIXES = [
     ['dee', 'Donation entre époux', 399], ['testament', 'Testament authentique', 205.73], ['mandat', 'Mandat de protection future', 328.28],
-    ['carence', 'PV de carence', 261.30], ['pacs', 'PACS', 343.65], ['contrat-mariage', 'Contrat de mariage', 274.86],
+    ['carence', 'PV de carence', 261.30], ['pacs', 'PACS', 343.65], ['contrat-mariage', 'Contrat de mariage sans apport', 274.86],
     ['depot-testament', 'Dépôt de testament', 263.22], ['adoption', 'Adoption simple', 288.61], ['loi-applicable', 'Déclaration de loi applicable', 279.38],
     ['pma', 'PMA : consentement à adoption', 167.04], ['pma-reco', 'PMA : consentement + reconnaissance anticipée de filiation', 329.56],
     ['divorce', 'Dépôt de convention de divorce', 49.44],
+    // added from the office's templates of 18/12/2026 (each amount = the template's total)
+    ['procuration', 'Procuration', 78.90], ['notoriete', 'Notoriété après décès', 133.24], ['renonciation', 'Renonciation à succession', 178.90],
+    ['inventaire', 'Inventaire', 224.28], ['serment', 'Prestation de serment', 224.28], ['recepisse', 'Récépissé du tribunal + constatation (acte complémentaire)', 238.30],
+    ['frais-prealables', 'Frais préalables d’une vente (formalités avant l’avant-contrat)', 516.17],
+    ['promesse', 'Promesse de vente (droits seuls, honoraires en plus)', 132.14], ['option-conjoint', 'Option du conjoint survivant (droits seuls)', 125],
+    ['quasi-usufruit', 'Quasi-usufruit : convention et constitution (droits seuls)', 125], ['location-gerance', 'Location-gérance (droits seuls, honoraires en plus)', 125],
   ];
   const FIXE_DEFAUTS = { acte: 'dee', ecFrance: '', ecEtranger: '', autres: '', ref: '' };
   function acteFixe(input) {
@@ -314,7 +326,12 @@ const PT = (() => {
   const BASE = {};
   const mod = (k, def) => (Array.isArray(CFG.modeles?.[k]) && CFG.modeles[k].length ? CFG.modeles[k] : def);
   const deb = (k, def) => (Array.isArray(CFG.debours?.[k]) ? CFG.debours[k] : def);
-  const forfaits = () => (Array.isArray(CFG.forfaits) && CFG.forfaits.length ? CFG.forfaits : FORFAITS_FIXES);
+  // an office's own list wins; acts added to Not'axe since it was saved are appended
+  const forfaits = () => {
+    if (!Array.isArray(CFG.forfaits) || !CFG.forfaits.length) return FORFAITS_FIXES;
+    const ids = new Set(CFG.forfaits.map((f) => f[0]));
+    return [...CFG.forfaits, ...FORFAITS_FIXES.filter((f) => !ids.has(f[0]))];
+  };
   function arrondir(t) {
     const pas = { centaine: 100, dizaine: 10, euro: 1 }[CFG.arrondi || 'centaine'];
     return pas ? Math.ceil(t / pas - 1e-9) * pas : t;

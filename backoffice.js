@@ -219,7 +219,8 @@ async function viewParametres(onglet = 'general') {
       + Params.DEBOURS.map(([k, l]) => section(l, '', 'debours:' + k, (cfg.debours[k] || defauts.debours[k]).map((d) => ['', d[0], d[1]]), 'montants', !!cfg.debours[k])).join('');
     mount({}); // stored as [label, amount]
   } else {
-    const list = cfg.forfaits || defauts.forfaits;
+    // acts added to Not'axe after the office saved its list are shown (and kept) after its own ones
+    const list = cfg.forfaits ? [...cfg.forfaits, ...defauts.forfaits.filter((f) => !cfg.forfaits.some((x) => x[0] === f[0]))] : defauts.forfaits;
     body.innerHTML = `<p class="muted">Montants à demander pour les actes à émolument fixe (émoluments, TVA, formalités et débours habituels compris), proposés dans Pré-taxe › Actes à émolument fixe.</p>`
       + section('Forfaits des actes à émolument fixe', '', 'forfaits', list, 'montants', !!cfg.forfaits);
     mount({ ids: list.map((x) => x[0]) });

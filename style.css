@@ -248,6 +248,7 @@ b.late{color:#b42318}
 .tkst{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid}
 .tk-nouveau{background:#eff8ff;border-color:#b2ddff;color:#175cd3}.tk-preciser{background:#fffaeb;border-color:#fedf89;color:#b54708}
 .tk-encours{background:var(--tint);border-color:var(--brand);color:var(--brand-ink)}.tk-termine{background:#ecfdf3;border-color:#abefc6;color:#067647}
+.tk-plustard{background:#fef6ee;border-color:#f9dbaf;color:#93370d}
 .tk-abandonne{background:#f2f4f7;border-color:#d0d5dd;color:#475467}
 .tkz{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:#fff}
 .tkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
