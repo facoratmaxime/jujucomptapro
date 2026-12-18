@@ -46,6 +46,14 @@ for (let i = 0; i < rows.length; i++) {
   if (code === '20') { depts['2A'] = { ...e }; depts['2B'] = { ...e }; continue; }
   if (!depts[code]) depts[code] = e;
 }
+// Bas-Rhin and Haut-Rhin are one authority (Collectivité européenne d'Alsace), listed on a line of its own
+if (!depts['67'] || !depts['68']) {
+  const i = rows.findIndex((l) => /alsace|\b6[78]\b.*rhin/i.test(l));
+  if (i >= 0) { let r = []; for (let j = i; j < Math.min(i + 3, rows.length) && !r.length; j++) r = rates(rows[j]);
+    if (r.length) { const e = r.length >= 2 ? { taux: r[0], droitCommun: r[1] } : { taux: r[0], droitCommun: r[0] }; depts['67'] ||= { ...e }; depts['68'] ||= { ...e }; }
+    else console.error('Ligne Alsace sans taux :', rows.slice(i, i + 3).join(' / ')); }
+  else console.error('Pas de ligne Alsace :', rows.filter((l) => /rhin|alsace|^\s*6[678]/i.test(l)).join(' / '));
+}
 if (depts['69']) { const p = depts['69'].parties, a = p.metropole || p.rhone, b = p.rhone || p.metropole; depts['69'] = { ...a, ...(a.taux !== b.taux ? { rhoneHorsMetropole: b } : {}) }; }
 
 // sanity checks: every department, rates within the legal bounds (1.20 % to 5 %)
