@@ -171,24 +171,26 @@ async function connectGoogle(chooseAccount = false) {
 /* ---------- navigation ---------- */
 function renderNav() {
   const secBtn = (s) => `<button data-id="${s.id}" class="${current?.id === s.id ? 'on' : ''}">${esc(s.nom)}</button>`;
-  // one markup for both layouts: a menu bar with drop-down groups on a computer, a drawer on a phone (style.css)
+  // one markup: a side menu on a computer (full, or a rail of icons when retracted), a drawer on a phone (style.css)
   const inGroup = (ids) => ids.includes(current) || ids.includes(current?.id);
   const ref = SECTIONS.filter((s) => !s.kind && s.type !== 'files'), docs = SECTIONS.filter((s) => s.type === 'files');
-  const group = (title, ids, inner) => `<div class="ng${inGroup(ids) ? ' on' : ''}"><h2 class="ngt" tabindex="0">${title}</h2><div class="ngm">${inner}</div></div>`;
-  $('#nav').innerHTML = `<div class="nbar"><button id="home" class="${current === 'home' ? 'on' : ''}"><span class="dk-hide">🏠 </span>Accueil</button>
-    <button id="todoNav" class="${current === 'taches' ? 'on' : ''}"><span class="dk-hide">✅ </span>À faire <span id="todoCount" class="ncount" hidden></span></button>
-    <h2 class="only-mobile-block">Tarif</h2><div class="navtarif"><button id="ptNav" class="nk nk-pretaxe ${current === 'pretaxe' ? 'on' : ''}"><span class="nki">🧮</span>Pré-taxe</button>${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}"><span class="nki">${s.icon}</span>${esc(s.nom)}</button>`).join('')}</div>
-    <h2 class="only-mobile-block">Suivi</h2><button id="tkNav" class="${current === 'tickets' ? 'on' : ''}">🎫 Tickets <span id="tkCount" class="ncount" hidden></span></button>
-    ${group('<span class="dk-hide">Textes de référence</span><span class="dk-only">Textes</span>', ref.map((s) => s.id), ref.map(secBtn).join(''))}
-    ${group('Documents', docs.map((s) => s.id), docs.map(secBtn).join(''))}
-    ${group('Outils', ['glossaire', 'controle', 'paie'], `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>
+  const group = (title, ids, inner) => `<div class="ng${inGroup(ids) ? ' on' : ''}"><h2 class="ngt" tabindex="0" title="${title.replace(/<[^>]+>/g, '')}">${title}</h2><div class="ngm">${inner}</div></div>`;
+  // ni = icon (alone in the collapsed rail), nl = label
+  const it = (ico, label) => `<span class="ni" aria-hidden="true">${ico}</span><span class="nl">${label}</span>`;
+  $('#nav').innerHTML = `<div class="nbar"><button id="home" title="Accueil" class="${current === 'home' ? 'on' : ''}">${it('🏠', 'Accueil')}</button>
+    <button id="todoNav" title="À faire" class="${current === 'taches' ? 'on' : ''}">${it('✅', 'À faire')}<span id="todoCount" class="ncount" hidden></span></button>
+    <h2 class="nsec">Tarif</h2><div class="navtarif"><button id="ptNav" title="Pré-taxe" class="nk nk-pretaxe ${current === 'pretaxe' ? 'on' : ''}">${it('🧮', 'Pré-taxe')}</button>${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" title="${esc(s.nom)}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}">${it(s.icon, esc(s.nom))}</button>`).join('')}</div>
+    <h2 class="nsec">Suivi</h2><button id="tkNav" title="Tickets" class="${current === 'tickets' ? 'on' : ''}">${it('🎫', 'Tickets')}<span id="tkCount" class="ncount" hidden></span></button>
+    ${group(it('📚', 'Textes de référence'), ref.map((s) => s.id), ref.map(secBtn).join(''))}
+    ${group(it('📁', 'Documents'), docs.map((s) => s.id), docs.map(secBtn).join(''))}
+    ${group(it('🧰', 'Outils'), ['glossaire', 'controle', 'paie'], `<button id="glos" class="${current === 'glossaire' ? 'on' : ''}">Glossaire des articles</button>
       <button id="ctlNav" class="${current === 'controle' ? 'on' : ''}">Contrôler une taxe</button>
       <button id="paie" class="${current === 'paie' ? 'on' : ''}">Simulateur de fiche de paie</button>`)}
-    <h2 class="only-mobile-block">Backoffice</h2>${group('⚙️ Backoffice', ['backoffice', 'parametres', 'data'], `<button id="boNav" class="${current === 'backoffice' ? 'on' : ''}">Accueil du backoffice</button>
+    ${group(it('⚙️', 'Backoffice'), ['backoffice', 'parametres', 'data'], `<button id="boNav" class="${current === 'backoffice' ? 'on' : ''}">Accueil du backoffice</button>
       <button id="paramNav" class="${current === 'parametres' ? 'on' : ''}">Paramètres de l’étude</button>
       <button id="data" class="${current === 'data' ? 'on' : ''}">Google Drive et import</button>`)}</div>
      <p class="version">${esc(versionText())}</p>`;
-  // drop-down groups: open on hover (mouse) or on tap / Enter (touch, keyboard); one open at a time
+  // in the retracted rail, a group opens beside it on hover (mouse) or on tap / Enter (touch, keyboard); one open at a time
   $('#nav').querySelectorAll('.ngt').forEach((t) => {
     const tog = () => { const g = t.parentElement, o = !g.classList.contains('open'); $('#nav').querySelectorAll('.ng.open').forEach((x) => x.classList.remove('open')); g.classList.toggle('open', o); };
     t.onclick = tog; t.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
@@ -222,7 +224,17 @@ $('#boBtn').onclick = () => { if (leave()) viewBackoffice(); };
 setTimeout(() => Params.apply(), 0); // study chip + settings, once the stores can be read
 $('#themeBtn').onclick = () => Theme.set(Theme.get() === 'dark' ? 'light' : 'dark');
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => { let saved = null; try { saved = localStorage.getItem('jcp.theme'); } catch {} if (!saved) Theme.set(e.matches ? 'dark' : 'light', false); });
-$('#menuBtn').onclick = () => { const o = $('#nav').classList.toggle('open'); if (o) AppHistory.overlay(); };
+// ☰: on a phone it opens the drawer; on a computer it retracts the side menu to a rail of icons (remembered)
+const NavMini = {
+  phone: () => matchMedia('(max-width: 800px)').matches,
+  set(on) { document.body.classList.toggle('navmini', on); try { localStorage.setItem('jcp.navMini', on ? '1' : ''); } catch {}
+    const b = $('#menuBtn'); b.title = NavMini.phone() ? 'Menu' : on ? 'Déplier le menu' : 'Replier le menu'; b.setAttribute('aria-expanded', String(!on)); },
+};
+try { NavMini.set(localStorage.getItem('jcp.navMini') === '1'); } catch { NavMini.set(false); }
+$('#menuBtn').onclick = () => {
+  if (!NavMini.phone()) { NavMini.set(!document.body.classList.contains('navmini')); return; }
+  const o = $('#nav').classList.toggle('open'); if (o) AppHistory.overlay();
+};
 addEventListener('click', (e) => { if (!e.target.closest('.ng')) document.querySelectorAll('#nav .ng.open').forEach((x) => x.classList.remove('open')); });
 function leave() {
   if (formDirty && !confirm('Tes notes ne sont pas enregistrées. Quitter quand même ?')) return false;

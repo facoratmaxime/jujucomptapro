@@ -10,9 +10,9 @@
 <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Not'axe">
-<link rel="stylesheet" href="fonts/fonts.css?v=3.54">
-<link rel="stylesheet" href="style.css?v=3.54">
-<link rel="stylesheet" href="dark.css?v=3.54">
+<link rel="stylesheet" href="fonts/fonts.css?v=3.55">
+<link rel="stylesheet" href="style.css?v=3.55">
+<link rel="stylesheet" href="dark.css?v=3.55">
 <script>
 // theme before the first paint (no flash): the saved choice, else the device's setting
 (function () {
@@ -24,17 +24,17 @@
 </head>
 <body>
 <header class="top">
-  <button id="menuBtn" class="ghost only-mobile" aria-label="Menu">☰</button>
+  <button id="menuBtn" class="ghost menubtn" type="button" aria-label="Menu" aria-controls="nav">☰</button>
   <img src="logo.svg" alt="" class="logo" width="36" height="36">
   <h1>Not'axe</h1>
   <button id="etudeChip" class="etudechip" type="button" title="Étude active : changer dans le Backoffice" hidden></button>
-  <nav id="nav" class="nav"></nav>
   <form id="gsForm" class="gs" role="search"><input type="search" id="gs" placeholder="Rechercher…" aria-label="Rechercher partout" autocomplete="off"></form>
   <button id="boBtn" class="themebtn" type="button" title="Backoffice : paramètres de l’étude, Drive, notifications" aria-label="Backoffice">⚙️</button>
   <button id="themeBtn" class="themebtn" type="button" aria-label="Thème clair ou sombre"></button>
   <button id="status" class="status" type="button"></button>
 </header>
 <div class="layout">
+  <nav id="nav" class="nav" aria-label="Menu principal"></nav>
   <main id="main" class="main"></main>
 </div>
 <dialog id="dlg"></dialog>
@@ -47,28 +47,28 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.update().catch(() => {})));
 }
 </script>
-<script src="version.js?v=3.54"></script>
-<script src="config.js?v=3.54"></script>
+<script src="version.js?v=3.55"></script>
+<script src="config.js?v=3.55"></script>
 <script src="lib/pdf.min.js"></script>
-<script src="store.js?v=3.54"></script>
-<script src="drive.js?v=3.54"></script>
-<script src="taxe.js?v=3.54"></script>
-<script src="lex.js?v=3.54"></script>
-<script src="formalites.js?v=3.54"></script>
-<script src="bareme.js?v=3.54"></script>
-<script src="controle.js?v=3.54"></script>
-<script src="paie.js?v=3.54"></script>
-<script src="search.js?v=3.54"></script>
-<script src="tasks.js?v=3.54"></script>
-<script src="shared.js?v=3.54"></script>
-<script src="changelog.js?v=3.54"></script>
-<script src="pretaxe/departements.js?v=3.54"></script>
-<script src="pretaxe/engine.js?v=3.54"></script>
-<script src="pretaxe/ui.js?v=3.54"></script>
-<script src="zip.js?v=3.54"></script>
-<script src="backoffice.js?v=3.54"></script>
-<script src="tickets.js?v=3.54"></script>
-<script src="review.js?v=3.54"></script>
-<script src="app.js?v=3.54"></script>
+<script src="store.js?v=3.55"></script>
+<script src="drive.js?v=3.55"></script>
+<script src="taxe.js?v=3.55"></script>
+<script src="lex.js?v=3.55"></script>
+<script src="formalites.js?v=3.55"></script>
+<script src="bareme.js?v=3.55"></script>
+<script src="controle.js?v=3.55"></script>
+<script src="paie.js?v=3.55"></script>
+<script src="search.js?v=3.55"></script>
+<script src="tasks.js?v=3.55"></script>
+<script src="shared.js?v=3.55"></script>
+<script src="changelog.js?v=3.55"></script>
+<script src="pretaxe/departements.js?v=3.55"></script>
+<script src="pretaxe/engine.js?v=3.55"></script>
+<script src="pretaxe/ui.js?v=3.55"></script>
+<script src="zip.js?v=3.55"></script>
+<script src="backoffice.js?v=3.55"></script>
+<script src="tickets.js?v=3.55"></script>
+<script src="review.js?v=3.55"></script>
+<script src="app.js?v=3.55"></script>
 </body>
 </html>

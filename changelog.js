@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.55', d: '2026-12-18', items: [
+    'Le menu revient sur la gauche de l’écran, avec une icône devant chaque entrée.',
+    'Le bouton ☰ en haut à gauche le replie en une étroite colonne d’icônes, pour laisser plus de place à la page ; un second clic le déplie. Menu replié, survoler ou toucher 📚 Textes, 📁 Documents, 🧰 Outils ou ⚙️ Backoffice ouvre leur liste à côté. Le choix est gardé d’une visite à l’autre.',
+    'Sur téléphone, rien ne change : ☰ ouvre le menu par-dessus la page.',
+  ] },
   { v: '3.54', d: '2026-12-17', items: ['Nouveau logo : le N de Not’axe, dont la diagonale forme un % et dont le dernier trait se termine par un sceau. Il remplace l’ancienne icône dans la barre du haut, l’onglet du navigateur et l’appli installée (Android, iPhone, ordinateur).'] },
   { v: '3.53', d: '2026-12-17', items: [
     'Tickets : chaque ticket a un destinataire, la personne qui doit agir (Justine, Claude ou Maxime). Il s’affiche à côté de l’auteur (Claude → Justine), se change dans les détails du ticket et sert de filtre.',
