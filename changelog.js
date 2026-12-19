@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.76', d: '2026-12-19', items: [
+    'Actes : les boutons de pré-taxe (🧮) de chaque sous-famille sont alignés côte à côte au lieu d’être empilés au centre.',
+  ], resout: [] },
   { v: '3.75', d: '2026-12-19', items: [
     'Caution (vente + prêt et prêt seul) : le montant cautionné ne peut pas dépasser le montant du prêt. S’il est plus élevé, il est ramené au montant du prêt et un avertissement s’affiche.',
   ], resout: [] },
