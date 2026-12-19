@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.75', d: '2026-12-19', items: [
+    'Caution (vente + prêt et prêt seul) : le montant cautionné ne peut pas dépasser le montant du prêt. S’il est plus élevé, il est ramené au montant du prêt et un avertissement s’affiche.',
+  ], resout: [] },
   { v: '3.74', d: '2026-12-19', items: [
     'Prêt dans la vente : case à cocher « Caution ». Caution d’un tiers dans l’acte : le quart des émoluments du prêt (A. 444-127), calculé sur le montant cautionné (tout le prêt si la case « Montant cautionné » reste vide).',
   ], resout: [] },

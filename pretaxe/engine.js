@@ -172,6 +172,7 @@ const PT = (() => {
       pretHT = r2(ep.total) + fp;
       // guarantor in the deed (A. 444-127): a quarter of the loan fee computed on the amount guaranteed (whole loan by default, Q24)
       if (v.caution === true) {
+        if (num(v.montantCaution) > pret) warn.push('Le montant cautionné ne peut pas dépasser le montant du prêt : ramené au montant du prêt.');
         const mc = Math.min(num(v.montantCaution) || pret, pret), ec = mc === pret ? ep : tranches(mc, pro ? BAREME_PRET_PRO : BAREME_PRET), cau = r2(r2(ec.total) * 0.25);
         lines.push({ k: 'caution', cat: 'notaire', lib: 'Cautionnement', montant: cau, base: r2(ec.total), art: 'A444-127',
           detail: [`Caution d’un tiers dans l’acte : le quart des émoluments du prêt calculés sur le montant cautionné (${eur(mc)}${mc === pret ? ', tout le prêt' : ''})`, `${eur(r2(ec.total))} × 1/4 = ${eur(cau)}`] });
@@ -296,7 +297,8 @@ const PT = (() => {
     // Q24: the guarantee is taxed on the amount guaranteed (by default the whole loan), not per guarantor
     let cau = 0;
     if (v.caution === 'dans' || v.caution === 'separe') {
-      const q = v.caution === 'dans' ? 0.25 : 0.5, mc = num(v.montantCaution) || m, ec = mc === m ? ep : tranches(mc, pro ? BAREME_PRET_PRO : BAREME_PRET);
+      if (num(v.montantCaution) > m) warn.push('Le montant cautionné ne peut pas dépasser le montant du prêt : ramené au montant du prêt.');
+      const q = v.caution === 'dans' ? 0.25 : 0.5, mc = Math.min(num(v.montantCaution) || m, m), ec = mc === m ? ep : tranches(mc, pro ? BAREME_PRET_PRO : BAREME_PRET);
       cau = r2(r2(ec.total) * q);
       lines.push({ k: 'caution', cat: 'notaire', lib: 'Cautionnement', montant: cau, base: r2(ec.total), art: 'A444-127',
         detail: [`${v.caution === 'dans' ? 'Caution d’un tiers dans l’acte de prêt : le quart' : 'Caution par acte séparé : la moitié'} des émoluments calculés sur le montant cautionné (${eur(mc)}${mc === m ? ', tout le prêt' : ''})`,

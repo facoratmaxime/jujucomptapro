@@ -87,7 +87,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
         <div data-if="pret"><label class="ptchk"><input type="checkbox" name="typePret" ${v.typePret === 'pro' ? 'checked' : ''}> Prêt professionnel <span class="muted sm">(A. 444-139 ; non coché : prêt particulier, A. 444-143)</span></label>
           ${ptHC(v, 'pret')}
           <label class="ptchk"><input type="checkbox" name="caution" ${v.caution === true ? 'checked' : ''}> Caution <span class="muted sm">(caution d’un tiers dans l’acte : ¼ des émoluments du prêt, A. 444-127)</span></label>
-          <div class="ptsub" data-if="cautionV"><label>Montant cautionné (€)</label><input type="text" name="montantCaution" inputmode="decimal" value="${esc(v.montantCaution ?? '')}" placeholder="tout le prêt si vide"><p class="muted sm">Peu importe le nombre de cautions : l’émolument se calcule sur le montant cautionné.</p></div>
+          <div class="ptsub" data-if="cautionV"><label>Montant cautionné (€)</label><input type="text" name="montantCaution" inputmode="decimal" value="${esc(v.montantCaution ?? '')}" placeholder="tout le prêt si vide"><p class="muted sm">Au plus le montant du prêt. Peu importe le nombre de cautions : l’émolument se calcule sur le montant cautionné.</p></div>
           <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesPret" inputmode="numeric" value="${esc(v.pagesPret)}" placeholder="50 (modèle)"></div></div></div></fieldset>
       <fieldset><legend>Formalités et débours ${ptH('forfaits')}</legend>${ptAide('forfaits')}
         <label>Émoluments de formalités</label>
@@ -168,7 +168,7 @@ function ptFormPret(v) {
       <label class="ptchk"><input type="checkbox" name="sansInscription" ${v.sansInscription || v.garantie === 'aucune' ? 'checked' : ''}> Sans inscription (caution seule…)</label>
       <div data-if="inscrit">${ptHC(v, 'montant')}</div>
       <label>Caution ${ptH('caution')}</label>${ptAide('caution')}${ptRadio('caution', [['aucune', 'Pas de caution'], ['dans', 'Caution d’un tiers dans l’acte de prêt (¼ des émoluments du prêt)'], ['separe', 'Caution par acte séparé (½ des émoluments du prêt)']], v.caution || 'aucune')}
-      <div class="ptsub" data-if="caution"><label>Montant cautionné (€)</label><input type="text" name="montantCaution" inputmode="decimal" value="${esc(v.montantCaution ?? '')}" placeholder="tout le prêt si vide"><p class="muted sm">Peu importe le nombre de cautions : l’émolument se calcule sur le montant cautionné.</p></div>
+      <div class="ptsub" data-if="caution"><label>Montant cautionné (€)</label><input type="text" name="montantCaution" inputmode="decimal" value="${esc(v.montantCaution ?? '')}" placeholder="tout le prêt si vide"><p class="muted sm">Au plus le montant du prêt. Peu importe le nombre de cautions : l’émolument se calcule sur le montant cautionné.</p></div>
       <label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></fieldset>
     <fieldset><legend>Formalités et débours</legend>
       <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesCopie" inputmode="numeric" value="${esc(v.pagesCopie)}" placeholder="50 (modèle)"></div>

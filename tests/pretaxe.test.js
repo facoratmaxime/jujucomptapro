@@ -108,6 +108,11 @@ eq('Prêt mixte — CSI sur tout le prêt', line(r, 'csiPret'), Math.round(20000
 r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, caution: true }, { dept: ptDept });
 eq('Vente + prêt avec caution — ¼ des émoluments du prêt', line(r, 'caution'), Math.round(line(r, 'emolPret') * 25) / 100);
 r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, caution: true, montantCaution: 100000 }, { dept: ptDept });
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, caution: true, montantCaution: 500000 }, { dept: ptDept });
+eq('Caution supérieure au prêt — ramenée au prêt', line(r, 'caution'), Math.round(line(r, 'emolPret') * 25) / 100);
+r = PT.pretSeul({ montant: 110000, typePret: 'pro', accessoires: 15, caution: 'dans', montantCaution: 900000 });
+eq('Prêt seul, caution supérieure au prêt — ramenée au prêt', line(r, 'caution'), 175.39);
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, caution: true, montantCaution: 100000 }, { dept: ptDept });
 eq('Vente + prêt, caution partielle — ¼ sur 100 000 €', line(r, 'caution'), Math.round(PT.tranches(100000, PT.BAREME_PRET).total * 25) / 100);
 r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000 }, { dept: ptDept });
 eq('Prêt sans montant d’hypothèque = tout en PPD : pas de TPF', line(r, 'tpfPret'), 0);
