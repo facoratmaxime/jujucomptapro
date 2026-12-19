@@ -403,3 +403,11 @@ button.famb.on{background:var(--brand-strong);color:var(--on-brand);border-color
 .lfref{margin:0;font-size:15px}.lfref a{font-weight:500}
 .fmkpt{margin:8px 0 12px}
 .nav button.nk-fav{color:var(--warn);background:var(--card);border-color:var(--warn)}
+.accsec{margin:0 0 8px}
+button.acch{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card);color:var(--head);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:15px;font-weight:600}
+button.acch.open{border-color:var(--brand);background:var(--tint3)}
+.acch .chev{width:14px;color:var(--brand-ink)}
+.accb{padding:8px 0 4px 14px;border-left:2px solid var(--tint2);margin:6px 0 0 10px;display:flex;flex-direction:column;gap:6px}
+.item .star{font-size:18px;line-height:1;color:var(--mute);padding:0 2px;cursor:pointer}
+.item .star.on{color:#f59e0b}
+.item .star:hover{color:#f59e0b}

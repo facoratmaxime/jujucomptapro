@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.90', d: '2026-12-19', items: [
+    'Actes : les catégories sont présentées l’une sous l’autre (Immobilier, Droit de la famille, Divorce, Société, Autres actes, Tous les actes). Un clic sur une catégorie déroule ses actes en liste, avec ses pré-taxes 🧮 en tête ; un second clic la replie. « Tous les actes » est déroulé à l’ouverture.',
+    'Chaque acte a une étoile ☆ au début de sa ligne : un clic l’ajoute à « Mes favoris » (★) sans ouvrir la fiche, un second clic l’en retire.',
+  ], resout: [] },
   { v: '3.89', d: '2026-12-19', items: [
     'Menu de gauche : « ⭐ Mes favoris », sous « Mes pré-taxes ». On y retrouve, par ordre alphabétique, les fiches marquées favorites (actes, formalités, textes…).',
     'Dans une fiche, le bouton « Épingler » devient « ☆ Favori ». Les favoris restent aussi sur l’accueil (carte « Mes favoris », ex-« Accès épinglés »).',
