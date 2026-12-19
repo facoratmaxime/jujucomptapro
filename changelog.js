@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.79', d: '2026-12-19', items: [
+    'Actes : les fiches de tarif sans n° du tableau 5 sont rangées d’après le nom de l’acte (ex. « Partage » → Droit de la famille › Partages et Divorce ; « Divorce » → Divorce ; « Donation » → Donations…). Avant, elles n’apparaissaient que dans « Autres actes ».',
+    'Fiche d’un acte : choix « Catégorie » (Automatique par défaut) pour ranger soi-même une fiche dans une famille et une sous-famille.',
+  ], resout: [] },
   { v: '3.78', d: '2026-12-19', items: [
     'Actes : aucune catégorie n’est sélectionnée à l’ouverture. On choisit Immobilier, Droit de la famille, Divorce, Société… (ou on cherche un acte). Au retour d’une fiche ou d’une pré-taxe, la catégorie choisie est gardée.',
   ], resout: [] },

@@ -280,6 +280,31 @@ const FAMILLES = [
 const ficheNums = (f) => { const n = parseInt(f.numero, 10); return n ? [n] : (f.article ? Lex.numerosOf(f.article) : []); };
 const inNums = (nums, list) => nums.some((n) => list.some(([a, b]) => n >= a && n <= b));
 const famOfNums = (nums) => FAMILLES.flatMap((F) => F.subs.filter((S) => inNums(nums, S.nums)).map((S) => [F, S]));
+// sheets without a tableau 5 number: by the words of their name (Justine's tariff PDFs carry the act's name)
+const FAM_MOTS = [
+  [/divorce/, [['divorce', 'Liquidation et partage']]],
+  [/partage|liquidation|licitation|indivis/, [['famille', 'Partages, indivision'], ['divorce', 'Liquidation et partage']]],
+  [/donation/, [['famille', 'Donations']]],
+  [/succession|notoriete|testament|legs|renonciation|inventaire|deces|attestation/, [['famille', 'Successions']]],
+  [/mariage|pacs|regime matrimonial|procreation|pma|adoption|filiation/, [['famille', 'Couple et filiation']]],
+  [/tutelle|protection future|mandat posthume|rente|pension/, [['famille', 'Protection, tutelle, rentes']]],
+  [/mainlevee/, [['immo', 'Mainlevées']]],
+  [/pret|hypothe|caution|nantissement|credit|antichrese|gage/, [['immo', 'Prêts et garanties']]],
+  [/bail|location|loyer/, [['immo', 'Baux']]],
+  [/copropriete|servitude|construction|lotissement|mitoyennete|division/, [['immo', 'Copropriété, construction, servitudes']]],
+  [/vente|cession de gre|vefa|terrain|echange|dation|remere|abandon/, [['immo', 'Ventes']]],
+  [/societe|\bsci\b|apport|cession de parts|fusion|statuts/, [['societe', 'Sociétés et entreprise']]],
+];
+const fold = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const famPair = (fid, snom) => { const F = FAMILLES.find((x) => x.id === fid), S = F && F.subs.find((x) => x.nom === snom); return F && S ? [F, S] : null; };
+// where a sheet goes: the category chosen in its sheet, else its tableau 5 number, else the words of its name
+function famOfFiche(name, f) {
+  if (f.categorie) { const [fid, snom] = String(f.categorie).split('|'); const p = famPair(fid, snom); if (p) return [p]; }
+  const nums = ficheNums(f); if (nums.length) { const l = famOfNums(nums); if (l.length) return l; }
+  const t = fold(name + ' ' + (f.titre || ''));
+  for (const [re, l] of FAM_MOTS) if (re.test(t)) return l.map(([a, b]) => famPair(a, b)).filter(Boolean);
+  return [];
+}
 // the pre-taxes a sheet can start (by its tableau 5 number)
 const CALC_PAR_NUM = { 54: { acte: 'vente-ancien' }, 128: { acte: 'pret' }, 137: { acte: 'pret' }, 3: FX('testament'), 5: FX('depot-testament'),
   13: FX('notoriete'), 14: FX('notoriete'), 15: FX('notoriete'), 22: FX('dee'), 23: FX('dee'), 24: FX('option-conjoint'), 26: FX('renonciation'), 27: FX('renonciation'),
@@ -391,17 +416,18 @@ async function viewMulti(sec, dir) {
   };
   // a family: its sub-families, each with its pre-taxes and its tariff sheets (and the acts known under another name)
   const drawFamily = () => {
-    const nums = new Map(items.map((i) => [i, ficheNums(i.fiche)]));
-    const rvNums = (r) => { const t = Renvois.target(r, items); return t ? nums.get(t) : []; };
+    const fams = new Map(items.map((i) => [i, famOfFiche(i.name, i.fiche)]));
+    const inSub = (i, S) => (fams.get(i) || []).some(([, s2]) => s2 === S);
+    const rvIn = (r, S) => { const t = Renvois.target(r, items); return t ? inSub(t, S) : false; };
     if (viewMulti.fam === 'autres') {
-      const l = items.filter((i) => !famOfNums(nums.get(i)).length), lr = renvois.filter((r) => !famOfNums(rvNums(r)).length);
-      $('#lst').innerHTML = `<p class="muted sm">Fiches sans n° du tableau 5 ou hors des quatre familles, et actes dont le tarif reste à choisir.</p>` + (l.map(itemRow).join('') + lr.map(rvRow).join('') || '<p class="muted">Aucun acte.</p>');
+      const l = items.filter((i) => !fams.get(i).length), lr = renvois.filter((r) => { const t = Renvois.target(r, items); return !t || !fams.get(t).length; });
+      $('#lst').innerHTML = `<p class="muted sm">Fiches que Not’axe n’a pas pu ranger (ni n° du tableau 5, ni mot connu dans le nom) : ouvre-les et choisis leur catégorie. Et les actes dont le tarif reste à choisir.</p>` + (l.map(itemRow).join('') + lr.map(rvRow).join('') || '<p class="muted">Aucun acte.</p>');
       return wire();
     }
     const F = FAMILLES.find((x) => x.id === viewMulti.fam) || FAMILLES[0];
     $('#lst').innerHTML = F.subs.map((S) => {
-      const l = items.filter((i) => inNums(nums.get(i), S.nums)).sort((a, b) => (ficheNums(a.fiche)[0] || 0) - (ficheNums(b.fiche)[0] || 0));
-      const lr = renvois.filter((r) => inNums(rvNums(r), S.nums));
+      const l = items.filter((i) => inSub(i, S)).sort((a, b) => (ficheNums(a.fiche)[0] || 999) - (ficheNums(b.fiche)[0] || 999) || a.name.localeCompare(b.name, 'fr'));
+      const lr = renvois.filter((r) => rvIn(r, S));
       const calc = (S.calc || []).map(calcBtn).join('');
       return `<h3 class="grp">${esc(S.nom)} <span class="muted">(${l.length + lr.length})</span></h3>${calc ? `<div class="ptacts famcalc">${calc}</div>` : ''}${l.map(itemRow).join('')}${lr.map(rvRow).join('')}${!l.length && !lr.length ? '<p class="muted sm">Aucune fiche de tarif importée pour l’instant.</p>' : ''}`;
     }).join('');
@@ -548,6 +574,7 @@ async function viewFolder(dir, opts) {
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
+    ${back && sec.id === 'actes' ? `<div class="catrow"><label for="f_cat">Catégorie</label><select id="f_cat"><option value="">Automatique : ${esc(famOfFiche(title, { ...fiche, categorie: '' }).map(([F, S]) => F.nom + ' › ' + S.nom).join(' ; ') || 'non rangée (Autres actes)')}</option>${FAMILLES.map((F) => `<optgroup label="${esc(F.nom)}">${F.subs.map((S) => `<option value="${esc(F.id + '|' + S.nom)}" ${fiche.categorie === F.id + '|' + S.nom ? 'selected' : ''}>${esc(F.nom + ' › ' + S.nom)}</option>`).join('')}</optgroup>`).join('')}</select></div>` : ''}
     ${rvHere.length ? `<p class="rvhere">↪ Ce tarif sert aussi pour : ${rvHere.map((r) => `<b>${esc(r.nom)}</b>`).join(' · ')}</p>` : ''}
     <div class="fgrid ${two ? 'two' : ''}"><div class="fcol">
     ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}</p>` : ''}
@@ -769,6 +796,7 @@ async function viewFolder(dir, opts) {
   }
   if (taxe) {
     drawArts(artsInit, 0);
+    if ($('#f_cat')) $('#f_cat').onchange = async () => { const v = $('#f_cat').value; await updateFiche((f) => { if (v) f.categorie = v; else delete f.categorie; }); toast('Catégorie enregistrée ✓'); };
     if ($('#mkpt')) $('#mkpt').onclick = () => { if (leave()) viewPretaxeActe(calcF.acte, undefined, calcF.preset); };
     if ($('#lexFix')) $('#lexFix').onclick = async () => { const a = $('#lexFix').dataset.a;
       await updateFiche((f) => { f.articlesAutres = [f.article, ...(f.articlesAutres || [])].filter((x) => x && Lex.numOf(x) !== a).slice(0, 5); f.article = 'C. com., art. A. ' + a.slice(1); f.articleAuto = false; });
