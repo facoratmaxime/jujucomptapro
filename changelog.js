@@ -1,5 +1,13 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.66', d: '2026-12-19', items: [
+    'Nouvelle organisation : l’onglet « Pré-taxe » est fusionné dans « Actes ». En haut, un menu par famille : Immobilier, Droit de la famille, Divorce, Société, plus « Autres actes », « Tous les tarifs » et « Mes pré-taxes ».',
+    'Chaque famille range ses actes par sous-famille (ex. Immobilier › Ventes, Prêts et garanties, Mainlevées, Baux…), d’après le n° du tableau 5 de chaque fiche. Les pré-taxes disponibles (🧮) sont en tête de chaque sous-famille.',
+    'Fiche d’un acte : bouton « 🧮 Faire une pré-taxe » quand le calcul existe pour ce tarif (vente, prêt, actes à émolument fixe).',
+    'Les pré-taxes enregistrées sont toutes conservées, dans « Mes pré-taxes ». Les anciens liens vers la pré-taxe fonctionnent toujours.',
+  ], resout: [
+    { t: '707ffcad', ouvert: true, pour: 'Justine', m: 'C’est en place (version 3.66) : un seul onglet « Actes », avec le menu Immobilier / Droit de la famille / Divorce / Société en haut. L’onglet Pré-taxe a disparu, mais rien n’est supprimé : tes pré-taxes enregistrées sont dans « Mes pré-taxes ». Chaque fiche est rangée d’après son n° du tableau 5 (un acte peut être dans deux familles, ex. un partage en Droit de la famille et en Divorce). Les fiches sans n° sont dans « Autres actes ». Regarde si le classement des sous-familles te convient, et dis-moi ce qu’il faut déplacer.' },
+  ] },
   { v: '3.65', d: '2026-12-19', items: [
     'Fiche d’acte : le champ « Base des émoluments » est retiré : c’est le montant tapé pour le calcul qui sert de base. Il reste dans les fiches de formalité, où il donne le montant du PDF.',
     'Fiche d’acte : « Montant à indiquer » devient « Assiette de l’émolument ».',

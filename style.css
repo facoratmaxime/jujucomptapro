@@ -392,3 +392,7 @@ b.late{color:#b42318}
 .rvhere{margin:0 0 10px;font-size:13px;color:var(--mute)}
 .lexok2{margin:6px 0 0;color:#15803d}
 .lexwarn{margin:6px 0 0;color:#b45309}
+.fambar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+button.famb{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:500}
+button.famb.on{background:var(--brand-strong);color:var(--on-brand);border-color:transparent}
+.famcalc{margin:0 0 8px;align-items:center}

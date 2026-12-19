@@ -33,30 +33,18 @@ function ptDmtoNote() {
   const vieux = age !== null && age > 7 ? `<div class="ptwarn">La vérification automatique des taux n’a pas tourné depuis ${age} jours : vérifie le tableau officiel avant de conclure.</div>` : '';
   return `${chg}${vieux}<p class="muted sm">Taux du tableau DGFiP au ${f(PT_DMTO.date)}${PT_DMTO.verifie ? `, vérifié automatiquement chaque jour (dernière fois le ${f(PT_DMTO.verifie)})` : ''}. <a href="${PT_DMTO.url}" target="_blank" rel="noopener">Tableau officiel ↗</a> · <a href="${PT_DMTO.page}" target="_blank" rel="noopener">tous les tableaux ↗</a> · <a href="https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=1594+D" target="_blank" rel="noopener">la règle : CGI, art. 1594 D sur Légifrance ↗</a></p>`;
 }
+// the pre-taxes now live in Actes (families of acts + « Mes pré-taxes »): the saved ones are kept as they are
 async function viewPretaxe() {
-  await Params.apply();
-  current = 'pretaxe'; renderNav(); formDirty = false; rerender = () => viewPretaxe();
-  const saved = (await Shared.all('pretaxes', 'p:')).map((e) => e.v).sort((a, b) => b.maj - a.maj);
-  const groups = [];
-  for (const g of PT.CATALOGUE) { let G = groups.find((x) => x.rub === g.rub); if (!G) groups.push(G = { rub: g.rub, subs: [] }); G.subs.push(g); }
-  $('#main').innerHTML = `<div class="hhead"><h2>🧮 Pré-taxe</h2></div>
-    <p class="ptv0">Version 0 : le calcul suit les textes (tarif, CGI) mais n’est pas encore validé sur les pré-taxes de Justine. Compare avec Notafrais et signale les écarts dans un ticket.</p>
-    <div class="ptcat">${groups.map((G) => `<div class="card"><h3>${esc(G.rub)}</h3>${G.subs.map((s) => `${s.sous ? `<h4>${esc(s.sous)}</h4>` : ''}
-      <div class="ptacts">${s.actes.map(([id, l, ok]) => ok ? `<button class="ptact ok" data-acte="${id}">${esc(l)}</button>` : `<span class="ptact soon" title="Bientôt">${esc(l)}</span>`).join('')}</div>`).join('')}</div>`).join('')}</div>
-    <div class="card"><h3>Pré-taxes enregistrées <span class="muted sm">${saved.length || ''}</span></h3><div class="list">${saved.slice(0, 50).map((p) => `<button class="item hm" data-pt="${esc(p.id)}">
-      <span class="t">${esc(p.ref || 'Sans référence')}<br><span class="muted sm">${esc(PT.ACTES[p.acte]?.titre || p.acte)} · prix ${PT.eur(PT.num(p.inputs.prix))}</span></span>
-      <span class="ptsum"><b>${PT.eur(p.total)}</b><span class="muted sm">${when(p.maj)}</span></span></button>`).join('') || '<p class="muted">Aucune pré-taxe enregistrée.</p>'}</div></div>`;
-  $('#main').querySelectorAll('[data-acte]').forEach((b) => (b.onclick = () => viewPretaxeActe(b.dataset.acte)));
-  $('#main').querySelectorAll('[data-pt]').forEach((b) => (b.onclick = () => { const p = saved.find((x) => x.id === b.dataset.pt); if (p) viewPretaxeActe(p.acte, p.id); }));
+  viewMulti.fam = 'mes'; return show(SECTIONS.find((x) => x.id === 'actes'));
 }
 
-async function viewPretaxeActe(acteId, savedId) {
+async function viewPretaxeActe(acteId, savedId, preset) {
   await ptDmtoLoad();
   await Params.apply(); // the office's settings (Backoffice) before the defaults are read
   current = 'pretaxe'; renderNav(); formDirty = false; rerender = null;
   const A = PT.ACTES[acteId]; if (!A) return viewPretaxe();
   const saved = savedId ? await Shared.get('pretaxes', 'p:' + savedId) : null;
-  const v = { ...A.defauts, ...(saved?.inputs || {}) };
+  const v = { ...A.defauts, ...(saved ? {} : preset || {}), ...(saved?.inputs || {}) };
   const lex = Lex.data?.articles?.['A444-91']?.text;
   // act sheets whose formalities are ticked (Actes › …): their list feeds the pre-tax
   const sources = [];
@@ -69,7 +57,7 @@ async function viewPretaxeActe(acteId, savedId) {
   } catch { /* no sheets yet */ }
   sources.sort((a, b) => (/vente/i.test(b.nom) - /vente/i.test(a.nom)) || a.nom.localeCompare(b.nom, 'fr'));
   const conforme = PT.baremeConforme(lex);
-  $('#main').innerHTML = `<div class="ftop"><button class="sec" id="ptBack">← Pré-taxe</button>
+  $('#main').innerHTML = `<div class="ftop"><button class="sec" id="ptBack">← Actes</button>
       <div class="fttl"><h2><span class="kbadge kb-acte">📜 Acte</span>${esc(A.titre)}</h2><div class="fmeta muted sm">${saved ? `Enregistrée ${when(saved.maj)}` : 'Nouvelle pré-taxe'}</div></div>
       <div class="factions">${saved ? '<button class="sec small" id="ptLnk" title="Copier le lien de cette pré-taxe">🔗 Lien</button>' : ''}<button class="sec small" id="ptPrint">🖨️ PDF</button>${saved ? '<button class="sec small" id="ptDup">Dupliquer</button><button class="sec small" id="ptDel">🗑 Supprimer</button>' : ''}<button id="ptSave">Enregistrer</button></div></div>
     ${acteId === 'vente-ancien' ? `<p class="ptv0">Calcul vérifié au centime sur les pré-taxes réelles de l’étude.${conforme === false ? ' <b>Attention : le barème de l’article A. 444-91 sur Légifrance ne correspond plus à celui du calcul.</b>' : conforme ? ' Barème de l’article A. 444-91 conforme à Légifrance.' : ''}</p>` : ''}
@@ -143,7 +131,7 @@ async function viewPretaxeActe(acteId, savedId) {
   form.onsubmit = (e) => e.preventDefault();
   $('#main').querySelectorAll('.pth').forEach((b) => (b.onclick = () => { const a = $('#main').querySelector(`.ptaide[data-a="${b.dataset.h}"]`); if (a) a.hidden = !a.hidden; }));
   if ($('#ptLnk')) $('#ptLnk').onclick = copyLink;
-  $('#ptBack').onclick = () => { if (leave()) viewPretaxe(); };
+  $('#ptBack').onclick = () => { if (leave()) show(SECTIONS.find((x) => x.id === 'actes')); };
   const save = async (id) => {
     if (!last?.ok) { toast(`Saisis au moins ${A.requis || 'le prix de vente'}.`); return null; }
     const inp = read(), rec = { id, acte: acteId, inputs: inp, total: last.total, ref: inp.ref, maj: Date.now(), cree: saved?.cree || Date.now() };

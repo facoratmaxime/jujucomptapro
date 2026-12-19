@@ -179,7 +179,7 @@ function renderNav() {
   const it = (ico, label) => `<span class="ni" aria-hidden="true">${ico}</span><span class="nl">${label}</span>`;
   $('#nav').innerHTML = `<div class="nbar"><button id="home" title="Accueil" class="${current === 'home' ? 'on' : ''}">${it('🏠', 'Accueil')}</button>
     <button id="todoNav" title="À faire" class="${current === 'taches' ? 'on' : ''}">${it('✅', 'À faire')}<span id="todoCount" class="ncount" hidden></span></button>
-    <h2 class="nsec">Tarif</h2><div class="navtarif"><button id="ptNav" title="Pré-taxe" class="nk nk-pretaxe ${current === 'pretaxe' ? 'on' : ''}">${it('🧮', 'Pré-taxe')}</button>${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" title="${esc(s.nom)}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}">${it(s.icon, esc(s.nom))}</button>`).join('')}</div>
+    <h2 class="nsec">Tarif</h2><div class="navtarif">${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" title="${esc(s.nom)}" class="nk nk-${s.kind} ${current?.id === s.id || (s.id === 'actes' && current === 'pretaxe') ? 'on' : ''}">${it(s.icon, esc(s.nom))}</button>`).join('')}</div>
     <h2 class="nsec">Suivi</h2><button id="tkNav" title="Tickets" class="${current === 'tickets' ? 'on' : ''}">${it('🎫', 'Tickets')}<span id="tkCount" class="ncount" hidden></span></button>
     ${group(it('📚', 'Textes de référence'), ref.map((s) => s.id), ref.map(secBtn).join(''))}
     ${group(it('📁', 'Documents'), docs.map((s) => s.id), docs.map(secBtn).join(''))}
@@ -199,7 +199,6 @@ function renderNav() {
   $('#home').onclick = () => { if (leave()) { viewHome(); $('#nav').classList.remove('open'); } };
   $('#todoNav').onclick = () => { if (leave()) { viewTaches(); $('#nav').classList.remove('open'); } };
   $('#tkNav').onclick = () => { if (leave()) { viewTickets(); $('#nav').classList.remove('open'); } };
-  $('#ptNav').onclick = () => { if (leave()) { viewPretaxe(); $('#nav').classList.remove('open'); } };
   Tickets.count().then((n) => { const el = $('#tkCount'); if (el) { el.hidden = !n; el.textContent = n; } }).catch(() => {});
   todoCount();
   $('#ctlNav').onclick = () => { if (leave()) { viewControle(); $('#nav').classList.remove('open'); } };
@@ -249,6 +248,45 @@ async function show(sec) {
   if (sec.type === 'flat') return viewFolder(dir, { title: sec.nom, sec, flat: true });
   return viewFiles(sec, dir);
 }
+
+/* ---------- Actes: families of acts (ticket NOUVELLE ORGANISATION) ----------
+ * Each sheet goes in the families whose ranges contain its tableau 5 number (read from the PDF title, or from
+ * its article on Légifrance). calc: the pre-taxes that exist for the sub-family (Pré-taxe engine). */
+const R = (...l) => l.map((x) => (Array.isArray(x) ? x : [x, x]));
+const FX = (id) => ({ acte: 'actes-fixes', preset: { acte: id } });
+const FAMILLES = [
+  { id: 'immo', nom: 'Immobilier', icon: '🏠', subs: [
+    { nom: 'Ventes', nums: R([51, 69], [96, 99], 104, [113, 118]), calc: [{ acte: 'vente-ancien' }, FX('frais-prealables'), FX('promesse')] },
+    { nom: 'Prêts et garanties', nums: R([109, 112], [119, 130], [135, 147]), calc: [{ acte: 'pret' }] },
+    { nom: 'Mainlevées', nums: R([131, 134]) },
+    { nom: 'Baux', nums: R([70, 86]), calc: [FX('location-gerance')] },
+    { nom: 'Copropriété, construction, servitudes', nums: R([87, 95], [105, 108]) },
+  ] },
+  { id: 'famille', nom: 'Droit de la famille', icon: '👪', subs: [
+    { nom: 'Successions', nums: R([1, 15], [24, 29], 47, 156, 171), calc: [FX('testament'), FX('depot-testament'), FX('notoriete'), FX('renonciation'), FX('option-conjoint'), FX('inventaire'), FX('carence')] },
+    { nom: 'Donations', nums: R([16, 23]), calc: [FX('dee'), FX('quasi-usufruit')] },
+    { nom: 'Couple et filiation', nums: R([40, 43], 103), calc: [FX('pacs'), FX('contrat-mariage'), FX('loi-applicable'), FX('adoption'), FX('pma'), FX('pma-reco')] },
+    { nom: 'Protection, tutelle, rentes', nums: R([30, 39]), calc: [FX('mandat'), FX('serment'), FX('recepisse')] },
+    { nom: 'Partages, indivision', nums: R([48, 50], 89, 101, 102) },
+  ] },
+  { id: 'divorce', nom: 'Divorce', icon: '⚖️', subs: [
+    { nom: 'Liquidation et partage', nums: R(42, [48, 50], [101, 103]), calc: [FX('divorce')] },
+  ] },
+  { id: 'societe', nom: 'Société', icon: '🏢', subs: [
+    { nom: 'Sociétés et entreprise', nums: R(100, [139, 141], [150, 152]) },
+  ] },
+];
+// tableau 5 numbers of a sheet: its number, else those of its article on Légifrance
+const ficheNums = (f) => { const n = parseInt(f.numero, 10); return n ? [n] : (f.article ? Lex.numerosOf(f.article) : []); };
+const inNums = (nums, list) => nums.some((n) => list.some(([a, b]) => n >= a && n <= b));
+const famOfNums = (nums) => FAMILLES.flatMap((F) => F.subs.filter((S) => inNums(nums, S.nums)).map((S) => [F, S]));
+// the pre-taxes a sheet can start (by its tableau 5 number)
+const CALC_PAR_NUM = { 54: { acte: 'vente-ancien' }, 128: { acte: 'pret' }, 137: { acte: 'pret' }, 3: FX('testament'), 5: FX('depot-testament'),
+  13: FX('notoriete'), 14: FX('notoriete'), 15: FX('notoriete'), 22: FX('dee'), 23: FX('dee'), 24: FX('option-conjoint'), 26: FX('renonciation'), 27: FX('renonciation'),
+  40: FX('pacs'), 41: FX('contrat-mariage'), 43: FX('pma'), 156: FX('inventaire') };
+const calcLabel = (c) => (c.preset ? (PT.forfaits().find((x) => x[0] === c.preset.acte) || [, c.preset.acte])[1] : PT.ACTES[c.acte]?.titre || c.acte);
+const calcBtn = (c) => (PT.ACTES[c.acte] && (!c.preset || PT.forfaits().some((x) => x[0] === c.preset.acte))
+  ? `<button class="ptact ok" data-calc="${esc(JSON.stringify(c))}">🧮 ${esc(calcLabel(c))}</button>` : '');
 
 /* ---------- acts known under another name ("renvois") ----------
  * An act that is taxed with the tariff of a sheet named differently (e.g. "API suite dissolution de SCI").
@@ -319,9 +357,19 @@ async function viewMulti(sec, dir) {
       <label class="btn">Importer des PDF<input type="file" id="imp" accept="application/pdf" multiple hidden></label>
       <button class="sec" id="newf">Nouveau dossier</button>${sec.id === 'actes' ? '<button class="sec" id="newr" title="Un acte taxé avec le tarif d’une autre fiche">Acte sous un autre nom</button>' : ''}</div>
       <p class="muted" style="margin:8px 0 0">${intro}</p></div>
+    ${sec.id === 'actes' ? '<div class="fambar" id="fam"></div>' : ''}
     <div class="stf" id="stf"></div>
     <div class="list" id="lst"></div>`;
   $('#q').value = q0;
+  const actes = sec.id === 'actes';
+  const saved = actes ? (await Shared.all('pretaxes', 'p:')).map((e) => e.v).sort((a, b) => b.maj - a.maj) : [];
+  if (actes && !viewMulti.fam) viewMulti.fam = 'immo';
+  const drawFam = () => {
+    if (!actes) return;
+    $('#fam').innerHTML = [...FAMILLES.map((F) => [F.id, `${F.icon} ${F.nom}`]), ['autres', 'Autres actes'], ['tous', 'Tous les tarifs'], ['mes', `🧮 Mes pré-taxes${saved.length ? ' (' + saved.length + ')' : ''}`]]
+      .map(([k, l]) => `<button class="famb ${viewMulti.fam === k ? 'on' : ''}" data-fam="${k}">${esc(l)}</button>`).join('');
+    $('#fam').querySelectorAll('[data-fam]').forEach((b) => (b.onclick = () => { viewMulti.fam = b.dataset.fam; $('#q').value = ''; drawFam(); draw(); }));
+  };
   const st = viewMulti.st || '';
   const drawStf = () => {
     const n = (k) => items.filter((i) => statutOf(i.fiche) === k).length;
@@ -329,8 +377,48 @@ async function viewMulti(sec, dir) {
       .map(([k, l]) => `<button class="chip ${(viewMulti.st || '') === k ? 'princ' : ''}" data-st="${k}">${l}</button>`).join('');
     $('#stf').querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { viewMulti.st = b.dataset.st; drawStf(); draw(); }));
   };
+  const itemRow = (i) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span><span class="art">${esc(i.fiche.article || '')}</span>${statutBadge(i.fiche)}</button>`;
+  const rvRow = (r) => { const t = Renvois.target(r, items);
+    return `<button class="item renvoi" data-r="${esc(r.k)}"><span class="n">↪</span><span class="t">${esc(r.nom)}</span><span class="art">${t ? '→ ' + esc(t.name) : '<span class="rvnone">tarif à choisir</span>'}</span><span class="rved" data-re="${esc(r.k)}" title="Changer le tarif">✎</span></button>`; };
+  const wire = () => {
+    $('#lst').querySelectorAll('.item[data-k], .item[data-r]').forEach((b) => (b.onclick = () => {
+      if (b.dataset.r != null) { const r = renvois.find((x) => x.k === b.dataset.r), t = Renvois.target(r, items);
+        return t ? viewFolder(t.handle, { title: t.name, sec, back: () => viewMulti(sec, dir) }) : viewRenvoiPick(r, items, sec, dir); }
+      const i = items[+b.dataset.k]; viewFolder(i.handle, { title: i.name, sec, back: () => viewMulti(sec, dir) }); }));
+    $('#lst').querySelectorAll('[data-re]').forEach((e) => (e.onclick = (ev) => { ev.stopPropagation(); viewRenvoiPick(renvois.find((x) => x.k === e.dataset.re), items, sec, dir); }));
+    $('#lst').querySelectorAll('[data-calc]').forEach((b) => (b.onclick = () => { const c = JSON.parse(b.dataset.calc); viewPretaxeActe(c.acte, undefined, c.preset); }));
+    $('#lst').querySelectorAll('[data-pt]').forEach((b) => (b.onclick = () => { const p = saved.find((x) => x.id === b.dataset.pt); if (p) viewPretaxeActe(p.acte, p.id); }));
+  };
+  // a family: its sub-families, each with its pre-taxes and its tariff sheets (and the acts known under another name)
+  const drawFamily = () => {
+    const nums = new Map(items.map((i) => [i, ficheNums(i.fiche)]));
+    const rvNums = (r) => { const t = Renvois.target(r, items); return t ? nums.get(t) : []; };
+    if (viewMulti.fam === 'autres') {
+      const l = items.filter((i) => !famOfNums(nums.get(i)).length), lr = renvois.filter((r) => !famOfNums(rvNums(r)).length);
+      $('#lst').innerHTML = `<p class="muted sm">Fiches sans n° du tableau 5 ou hors des quatre familles, et actes dont le tarif reste à choisir.</p>` + (l.map(itemRow).join('') + lr.map(rvRow).join('') || '<p class="muted">Aucun acte.</p>');
+      return wire();
+    }
+    const F = FAMILLES.find((x) => x.id === viewMulti.fam) || FAMILLES[0];
+    $('#lst').innerHTML = F.subs.map((S) => {
+      const l = items.filter((i) => inNums(nums.get(i), S.nums)).sort((a, b) => (ficheNums(a.fiche)[0] || 0) - (ficheNums(b.fiche)[0] || 0));
+      const lr = renvois.filter((r) => inNums(rvNums(r), S.nums));
+      const calc = (S.calc || []).map(calcBtn).join('');
+      return `<h3 class="grp">${esc(S.nom)} <span class="muted">(${l.length + lr.length})</span></h3>${calc ? `<div class="ptacts famcalc">${calc}</div>` : ''}${l.map(itemRow).join('')}${lr.map(rvRow).join('')}${!l.length && !lr.length ? '<p class="muted sm">Aucune fiche de tarif importée pour l’instant.</p>' : ''}`;
+    }).join('');
+    wire();
+  };
+  const drawMes = () => {
+    $('#lst').innerHTML = `<div class="ptacts famcalc"><span class="muted sm">Nouvelle pré-taxe :</span>${['vente-ancien', 'pret', 'actes-fixes'].map((a) => calcBtn({ acte: a })).join('')}</div>
+      <p class="ptv0">Le calcul suit les textes (tarif, CGI) et retombe au centime sur les pré-taxes de Justine déjà testées. Compare avec Notafrais et signale les écarts dans un ticket.</p>`
+      + (saved.map((p) => `<button class="item hm" data-pt="${esc(p.id)}"><span class="t">${esc(p.ref || 'Sans référence')}<br><span class="muted sm">${esc(PT.ACTES[p.acte]?.titre || p.acte)}${p.inputs?.prix ? ' · prix ' + PT.eur(PT.num(p.inputs.prix)) : ''}</span></span>
+        <span class="ptsum"><b>${PT.eur(p.total)}</b><span class="muted sm">${when(p.maj)}</span></span></button>`).join('') || '<p class="muted">Aucune pré-taxe enregistrée.</p>');
+    wire();
+  };
   const draw = () => {
     const q = $('#q').value.trim().toLowerCase();
+    if (actes) $('#stf').hidden = !q && viewMulti.fam !== 'tous';
+    if (actes && !q && viewMulti.fam === 'mes') return drawMes();
+    if (actes && !q && viewMulti.fam !== 'tous') return drawFamily();
     const f = items.filter((i) => (!viewMulti.st || statutOf(i.fiche) === viewMulti.st) && (!q || i.name.toLowerCase().includes(q) || JSON.stringify(i.fiche).toLowerCase().includes(q)));
     $('#lst').innerHTML = f.map((i) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span><span class="art">${esc(i.fiche.article || '')}</span>${statutBadge(i.fiche)}</button>`).join('') || '<p class="muted">Aucun résultat.</p>';
     // acts taxed with another sheet's tariff, shown with the sheets (not under a status filter)
@@ -338,13 +426,9 @@ async function viewMulti(sec, dir) {
     if (rv.length && !f.length) $('#lst').innerHTML = '';
     if (rv.length) $('#lst').insertAdjacentHTML('beforeend', `<h3 class="grp">Actes taxés avec le tarif d’une autre fiche <span class="muted">(${rv.length})</span></h3>` + rv.map((r) => { const t = Renvois.target(r, items);
       return `<button class="item renvoi" data-r="${esc(r.k)}"><span class="n">↪</span><span class="t">${esc(r.nom)}</span><span class="art">${t ? '→ ' + esc(t.name) : '<span class="rvnone">tarif à choisir</span>'}</span><span class="rved" data-re="${esc(r.k)}" title="Changer le tarif">✎</span></button>`; }).join(''));
-    $('#lst').querySelectorAll('.item').forEach((b) => (b.onclick = () => {
-      if (b.dataset.r != null) { const r = renvois.find((x) => x.k === b.dataset.r), t = Renvois.target(r, items);
-        return t ? viewFolder(t.handle, { title: t.name, sec, back: () => viewMulti(sec, dir) }) : viewRenvoiPick(r, items, sec, dir); }
-      const i = items[+b.dataset.k]; viewFolder(i.handle, { title: i.name, sec, back: () => viewMulti(sec, dir) }); }));
-    $('#lst').querySelectorAll('[data-re]').forEach((e) => (e.onclick = (ev) => { ev.stopPropagation(); viewRenvoiPick(renvois.find((x) => x.k === e.dataset.re), items, sec, dir); }));
+    wire();
   };
-  $('#q').oninput = draw; drawStf(); draw();
+  $('#q').oninput = draw; drawFam(); drawStf(); draw();
   $('#imp').onchange = (e) => importPdfs(sec, dir, [...e.target.files]);
   if ($('#newr')) $('#newr').onclick = () => {
     const n = (prompt('Nom de l’acte (tel qu’on le cherche, ex. « API suite dissolution de SCI ») :') || '').trim(); if (!n) return;
@@ -453,11 +537,12 @@ async function viewFolder(dir, opts) {
   const tabRef = (fiche.tableauAuto === false && fiche.tableau) || titleRef || fiche.tableau || '';
   const fileRow = (h, i, attr, icon) => `<div class="file"><a data-${attr}="${i}">${icon} ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted" title="Sera téléchargé à la prochaine synchro">☁</span>' : ''}<button class="ghost del" data-d${attr}="${i}" title="Supprimer">🗑</button></div>`;
   const two = taxe; // act / formality: two columns on wide screens
+  const calcF = back && sec.id === 'actes' ? ficheNums(fiche).map((n) => CALC_PAR_NUM[n]).find((c) => c && calcBtn(c)) : null; // a pre-tax exists for this tariff
   const rvHere = back && sec.id === 'actes' ? (await Renvois.load()).filter((r) => (r.cible ? r.cible === title : Renvois.artMatch(r, fiche))) : [];
   $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
       <div class="fttl"><h2>${sec.badge ? `<span class="kbadge kb-${sec.kind}">${sec.icon} ${sec.badge}</span>` : ''}${esc(title)}</h2>
         ${back ? `<div class="fmeta"><select id="f_statut" class="stsel st-${statutOf(fiche)}" title="Statut de la fiche">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${fiche.statut ? '' : '<span class="muted sm">statut proposé automatiquement</span>'}</div>` : ''}</div>
-      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back ? '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button><button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
+      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${calcF ? `<button class="small" id="mkpt" title="${esc(calcLabel(calcF))}">🧮 Faire une pré-taxe</button>` : ''}${back ? '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button><button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
@@ -682,6 +767,7 @@ async function viewFolder(dir, opts) {
   }
   if (taxe) {
     drawArts(artsInit, 0);
+    if ($('#mkpt')) $('#mkpt').onclick = () => { if (leave()) viewPretaxeActe(calcF.acte, undefined, calcF.preset); };
     if ($('#lexFix')) $('#lexFix').onclick = async () => { const a = $('#lexFix').dataset.a;
       await updateFiche((f) => { f.articlesAutres = [f.article, ...(f.articlesAutres || [])].filter((x) => x && Lex.numOf(x) !== a).slice(0, 5); f.article = 'C. com., art. A. ' + a.slice(1); f.articleAuto = false; });
       toast('Article corrigé d’après Légifrance ✓'); viewFolder(dir, opts); };
