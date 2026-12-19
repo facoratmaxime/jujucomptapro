@@ -395,14 +395,67 @@ const PT = (() => {
     VENTE_DEFAUTS.dept = CFG.dept || BASE.dept;
   }
 
+  /* ---------- any act, from its sheet (Actes › fiche › « Faire une pré-taxe »): the fee rule of the sheet's tariff ---------- */
+  const FICHE_DEFAUTS = { ficheNom: '', article: '', situations: [], sit: '0', assiette: '', formalites: '', droits: '', debours: '', provision: 400, remiseTotale: false, ref: '' };
+  // fee of one situation of the tariff: fixed amount, brackets "0-6500:3.870;…", percentage or fraction of a base
+  function emolSituation(sit, x) {
+    const v = String(sit?.valeur ?? '');
+    if (!sit) return null;
+    if (sit.mode === 'fixe') { const m = num(v); return m == null ? null : { m: r2(m), det: ['Émolument fixe'] }; }
+    if (sit.mode === 'pourcentage') { const k = num(v); return k == null || !x ? null : { m: r2(x * k / 100), det: [`${pct(k)} × ${eur(x)}`] }; }
+    if (sit.mode === 'fraction') { const f = v.match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/), k = f ? +f[1] / +f[2] : num(v); return k == null || !x ? null : { m: r2(x * k), det: [`${v} × ${eur(x)}`] }; }
+    if (sit.mode === 'tranches') {
+      if (!x) return null; let tot = 0; const det = [];
+      for (const tr of v.split(';').map((t) => t.trim()).filter(Boolean)) {
+        const m = tr.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)?\s*:\s*(\d+(?:[.,]\d+)?)$/); if (!m) return null;
+        const lo = +m[1], hi = m[2] ? +m[2] : Infinity, rate = num(m[3]), part = Math.max(0, Math.min(x, hi) - lo);
+        if (part > 0) { tot += part * rate / 100; det.push(`${eur(part)} × ${pct(rate)} = ${eur(r2(part * rate / 100))}`); }
+      }
+      return { m: r2(tot), det };
+    }
+    if (sit.mode === 'libre') return x ? { m: r2(x), det: ['Honoraires libres, montant saisi'] } : null;
+    return null;
+  }
+  function acteFiche(input) {
+    const v = { ...FICHE_DEFAUTS, ...input }, warn = [], lines = [];
+    const sits = Array.isArray(v.situations) ? v.situations : [], sit = sits[+v.sit] || sits[0];
+    if (!sit) return { ok: false, warn: ['La fiche n’a pas de tarif lisible : complète « 1. Émoluments d’acte » dans la fiche.'], lines: [] };
+    const x = num(v.assiette), e = emolSituation(sit, x);
+    if (!e) return { ok: false, warn: [sit.mode === 'fixe' ? 'Le montant fixe de la fiche est illisible.' : sit.mode === 'autre' ? 'Ce tarif se calcule à la main : voir le texte de l’article.' : 'Saisis l’assiette de l’émolument.'], lines: [] };
+    const art = Lex0(v.article);
+    lines.push({ k: 'emolActe', cat: 'notaire', lib: `Émoluments : ${v.ficheNom || 'acte'}`, montant: e.m, base: x || null, detail: [sit.label, ...e.det], ...(art ? { art } : {}) });
+    const form = r2(num(v.formalites) || 0);
+    if (form) lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form, detail: ['Montant saisi.'] });
+    let ht = r2(e.m + form), tva = r2(ht * 0.20), tvaDet = [`20 % × ${eur(ht)}`];
+    if (v.remiseTotale) {
+      const cot = r2(ht * 0.12);
+      lines.push({ k: 'remiseTotale', cat: 'notaire', lib: 'Remise / renonciation aux émoluments', montant: -ht, detail: ['Aucun émolument n’est perçu.'] });
+      lines.push({ k: 'cotisation', cat: 'notaire', lib: 'Cotisations (3 × 4 %)', montant: cot, detail: [`12 % × ${eur(ht)} = ${eur(cot)}`] });
+      tva = r2(cot * 0.20); tvaDet = [`20 % × ${eur(cot)} de cotisations`];
+    }
+    lines.push({ k: 'tva', cat: 'etat', lib: 'TVA (20 %)', montant: tva, detail: tvaDet });
+    const dr = r2(num(v.droits) || 0);
+    if (dr) lines.push({ k: 'droitsFixes', cat: 'etat', lib: 'Droits et taxes', montant: dr, detail: ['Montant saisi (enregistrement, publicité foncière, CSI…).'] });
+    const debModele = v.debours === '' || v.debours == null, dm = deb('standard', DEBOURS_MODELE);
+    const debT = debModele ? r2(dm.reduce((a, d) => a + d[1], 0)) : r2(num(v.debours));
+    lines.push({ k: 'debours', cat: 'debours', lib: 'Débours', montant: debT, items: debModele ? dm.map(([l, m]) => ({ code: '', libelle: l, qte: 1, pu: m, montant: m })) : null,
+      detail: debModele ? ['Modèle de l’étude :', ...dm.map(([l, m]) => `${l} : ${eur(m)}`)] : ['Montant saisi à la main.'] });
+    const prov = r2(num(v.provision)); if (prov) lines.push({ k: 'provision', cat: 'debours', lib: 'Provision sur débours', montant: prov, detail: ['Prévisionnel de l’étude, modifiable (400 € par défaut).'] });
+    const part = (c) => r2(lines.filter((l) => l.cat === c).reduce((a, l) => a + l.montant, 0));
+    const notaire = part('notaire'), etat = part('etat'), debours = part('debours'), total = r2(notaire + etat + debours);
+    return { ok: true, lines, total, arrondi: arrondir(total), repartition: { notaire, etat, debours }, warn };
+  }
+  const Lex0 = (ref) => { const m = String(ref || '').match(/\b([AR])\s?\.?\s?(\d{3})\s?-\s?(\d+(?:-\d+)?)/); return m ? `${m[1]}${m[2]}-${m[3]}` : null; };
+
   const ACTES = {
     'vente-ancien': { titre: 'Vente dans l’ancien', compute: venteAncien, defauts: VENTE_DEFAUTS },
     pret: { titre: 'Prêt hypothécaire', compute: pretSeul, defauts: PRET_DEFAUTS, requis: 'le montant du prêt' },
     'actes-fixes': { titre: 'Acte à émolument fixe', compute: acteFixe, defauts: FIXE_DEFAUTS, requis: 'l’acte' },
+    fiche: { titre: 'Pré-taxe d’après la fiche de l’acte', compute: acteFiche, defauts: FICHE_DEFAUTS },
   };
   const DEFAUTS_ETUDE = () => ({ modeles: { copro: MODELE_COPRO, maison: MODELE_MAISON, terrain: MODELE_TERRAIN, pretVente: FORMALITES_PRET, pretSeul: FORMALITES_PRET_SEUL },
     debours: { standard: DEBOURS_MODELE, terrain: DEBOURS_TERRAIN }, forfaits: FORFAITS_FIXES, provision: BASE.provision ?? VENTE_DEFAUTS.provision, dept: BASE.dept ?? VENTE_DEFAUTS.dept, arrondi: 'centaine' });
-  return { configure, forfaits, ptRegime, REGIMES, arrondir, arrondiMode: () => CFG.arrondi || 'centaine', identite: () => CFG.identite || {}, DEFAUTS_ETUDE, CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, BAREME_PRET_PRO, FORFAITS_FIXES, MODELE_TERRAIN, pretSeul, acteFixe, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
+  return { configure, forfaits, ptRegime, REGIMES, arrondir, arrondiMode: () => CFG.arrondi || 'centaine', identite: () => CFG.identite || {}, DEFAUTS_ETUDE, CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, BAREME_PRET_PRO, FORFAITS_FIXES, MODELE_TERRAIN, pretSeul, acteFixe, acteFiche, emolSituation, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
 })();
 
 if (typeof module !== 'undefined') module.exports = PT;

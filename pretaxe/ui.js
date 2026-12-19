@@ -41,7 +41,7 @@ async function viewPretaxe() {
   $('#main').innerHTML = `<div class="hhead"><h2>🧮 Mes pré-taxes <span class="muted">(${saved.length})</span></h2></div>
     <div class="ptacts famcalc"><span class="muted sm">Nouvelle pré-taxe :</span>${['vente-ancien', 'pret', 'actes-fixes'].map((a) => calcBtn({ acte: a })).join('')}</div>
     <p class="ptv0">Le calcul suit les textes (tarif, CGI) et retombe au centime sur les pré-taxes de Justine déjà testées. Compare avec Notafrais et signale les écarts dans un ticket.</p>
-    <div class="list">${saved.map((p) => `<button class="item hm" data-pt="${esc(p.id)}"><span class="t">${esc(p.ref || 'Sans référence')}<br><span class="muted sm">${esc(PT.ACTES[p.acte]?.titre || p.acte)}${p.inputs?.prix ? ' · prix ' + PT.eur(PT.num(p.inputs.prix)) : ''}</span></span>
+    <div class="list">${saved.map((p) => `<button class="item hm" data-pt="${esc(p.id)}"><span class="t">${esc(p.ref || 'Sans référence')}<br><span class="muted sm">${esc(p.inputs?.ficheNom || PT.ACTES[p.acte]?.titre || p.acte)}${p.inputs?.prix ? ' · prix ' + PT.eur(PT.num(p.inputs.prix)) : ''}</span></span>
       <span class="ptsum"><b>${PT.eur(p.total)}</b><span class="muted sm">${when(p.maj)}</span></span></button>`).join('') || '<p class="muted">Aucune pré-taxe enregistrée.</p>'}</div>`;
   $('#main').querySelectorAll('[data-calc]').forEach((b) => (b.onclick = () => { const c = JSON.parse(b.dataset.calc); viewPretaxeActe.from = 'mes'; viewPretaxeActe(c.acte, undefined, c.preset); }));
   $('#main').querySelectorAll('[data-pt]').forEach((b) => (b.onclick = () => { const p = saved.find((x) => x.id === b.dataset.pt); viewPretaxeActe.from = 'mes'; if (p) viewPretaxeActe(p.acte, p.id); }));
@@ -72,7 +72,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
       <div class="fttl"><h2><span class="kbadge kb-acte">📜 Acte</span>${esc(A.titre)}</h2><div class="fmeta muted sm">${saved ? `Enregistrée ${when(saved.maj)}` : 'Nouvelle pré-taxe'}</div></div>
       <div class="factions">${saved ? '<button class="sec small" id="ptLnk" title="Copier le lien de cette pré-taxe">🔗 Lien</button>' : ''}<button class="sec small" id="ptPrint">🖨️ PDF</button>${saved ? '<button class="sec small" id="ptDup">Dupliquer</button><button class="sec small" id="ptDel">🗑 Supprimer</button>' : ''}<button id="ptSave">Enregistrer</button></div></div>
     ${acteId === 'vente-ancien' ? `<p class="ptv0">Calcul vérifié au centime sur les pré-taxes réelles de l’étude.${conforme === false ? ' <b>Attention : le barème de l’article A. 444-91 sur Légifrance ne correspond plus à celui du calcul.</b>' : conforme ? ' Barème de l’article A. 444-91 conforme à Légifrance.' : ''}</p>` : ''}
-    <div class="ptgrid"><form class="ptform" id="ptForm" autocomplete="off">${acteId === 'pret' ? ptFormPret(v) : acteId === 'actes-fixes' ? ptFormFixe(v) : `
+    <div class="ptgrid"><form class="ptform" id="ptForm" autocomplete="off">${acteId === 'pret' ? ptFormPret(v) : acteId === 'actes-fixes' ? ptFormFixe(v) : acteId === 'fiche' ? ptFormFiche(v) : `
       <fieldset><legend>Département</legend>
         <label>Département du bien ${ptH('dept')}</label>${ptAide('dept')}
         <select name="dept">${PT_DEPTS.map((d) => `<option value="${d.code}" ${v.dept === d.code ? 'selected' : ''}>${d.code} · ${esc(d.nom)} (${PT.pct(d.taux)})</option>`).join('')}</select>
@@ -120,6 +120,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
     const src = sources.find((x) => x.nom === o.formSource);
     o.formalitesListe = src ? src.liste : o.formSource && saved?.inputs?.formSource === o.formSource ? saved.inputs.formalitesListe : null;
     if (!o.formalitesListe && o.formSource !== '__forfait') o.formSource = '';
+    if (acteId === 'fiche') Object.assign(o, { ficheNom: v.ficheNom, article: v.article, situations: v.situations }); // the sheet's tariff, copied when the pre-tax was started
     return o;
   };
   let last = null; const openK = new Set();
@@ -131,6 +132,8 @@ async function viewPretaxeActe(acteId, savedId, preset) {
     const show = (sel, on) => form.querySelectorAll(`[data-if="${sel}"]`).forEach((el) => (el.hidden = !on));
     show('primo', inp.primo); show('pret', PT.num(inp.pret) > 0); show('ssp', inp.avant === 'ssp');
     show('forfait', inp.formSource === '__forfait'); show('inscrit', !inp.sansInscription); show('cautionV', inp.caution === true);
+    if (acteId === 'fiche') { const st = (inp.situations || [])[+inp.sit] || {}, lab = { fraction: 'Émoluments de l’acte principal (€ HT)', libre: 'Honoraires (€ HT)', pourcentage: 'Assiette de l’émolument (€)', tranches: 'Assiette de l’émolument (€)' }[st.mode];
+      show('assiette', !!lab); if (lab && $('#assLab')) $('#assLab').textContent = lab; }
     form.querySelectorAll('[data-ppd]').forEach((p) => { const m = PT.num(inp[p.dataset.ppd]) || 0, hc = Math.min(PT.num(inp.montantHC) || 0, m);
       p.textContent = m ? `Privilège de prêteur de deniers (calculé) : ${PT.eur(m - hc)}${PT.num(inp.montantHC) > m ? ' — l’hypothèque dépasse le prêt : ramenée au montant du prêt' : ''}` : ''; }); show('caution', inp.caution === 'dans' || inp.caution === 'separe');
     const r = last = A.compute(inp, { dept: ptDept });
@@ -161,6 +164,20 @@ async function viewPretaxeActe(acteId, savedId, preset) {
     fill(ptPrintHtml(A, inp, last));
   };
   draw();
+}
+
+// any act, from its sheet: the situations of its tariff, the base, then formalities, duties and disbursements as amounts
+function ptFormFiche(v) {
+  const s = v.situations || [];
+  return `<fieldset><legend>${esc(v.ficheNom || 'Acte')}</legend>${v.article ? `<p class="muted sm">${esc(v.article)}</p>` : ''}
+      <label>Situation</label><select name="sit">${s.map((x, i) => `<option value="${i}" ${String(v.sit) === String(i) ? 'selected' : ''}>${esc(x.label || 'Situation ' + (i + 1))}</option>`).join('')}</select>
+      <div data-if="assiette"><label id="assLab">Assiette de l’émolument (€)</label><input type="text" name="assiette" inputmode="decimal" value="${esc(v.assiette)}"></div></fieldset>
+    <fieldset><legend>Formalités, droits et débours</legend>
+      <div class="ptrow"><div><label>Émoluments de formalités HT (€)</label><input type="text" name="formalites" inputmode="decimal" value="${esc(v.formalites)}" placeholder="0"></div>
+        <div><label>Droits et taxes (€)</label><input type="text" name="droits" inputmode="decimal" value="${esc(v.droits)}" placeholder="ex. 125 (enregistrement)"></div></div>
+      <div class="ptrow"><div><label>Débours (€)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}" placeholder="31,14 (modèle de l’étude)"></div>
+        <div><label>Provision sur débours (€)</label><input type="text" name="provision" inputmode="decimal" value="${esc(v.provision ?? 400)}"></div></div>
+      <label class="ptchk"><input type="checkbox" name="remiseTotale" ${v.remiseTotale ? 'checked' : ''}> Remise des émoluments ${ptH('remise')}</label>${ptAide('remise')}</fieldset>`;
 }
 
 // conventional mortgage amount; the rest of the loan is a lender's privilege (PPD), shown as it is computed
@@ -210,6 +227,7 @@ function ptPrintHtml(A, inp, r) {
   if (seul) for (const l of L('emolPret')) body += emP(l); // a loan on its own: its fee first
   for (const l of L('caution')) body += row(`${esc(l.lib)} (A. 444-127)`, n(l.base), '', n(l.montant));
   for (const l of L('emol')) body += row(`<b>Vente</b> (A. 444-91)`, n(l.base), '', `<b>${n(l.montant)}</b>`);
+  for (const l of L('emolActe')) body += row(`<b>${esc(l.lib)}</b>`, l.base ? n(l.base) : '', '', `<b>${n(l.montant)}</b>`);
   for (const l of L('remise')) body += row(esc(l.lib), '', '', n(l.montant));
   for (const l of L('formalites')) body += row('<b>Émoluments de formalités</b>', '', '', `<b>${n(l.montant)}</b>`) + items(l);
   for (const l of L('ecretement')) body += row(esc(l.lib), '', '', n(l.montant));
@@ -223,9 +241,9 @@ function ptPrintHtml(A, inp, r) {
   body += sub('Trésor public') + tresor.map((l) => row(esc(l.lib), '', '', n(l.montant))).join('');
   const deb = r.lines.filter((l) => l.cat === 'debours');
   body += sub('Débours') + deb.map((l) => (l.items ? l.items.map((f) => row(esc(f.libelle), '', '', n(f.montant))).join('') : row(esc(l.lib), '', '', n(l.montant)))).join('');
-  const emA = sum(['emol', 'remise', 'emolPret', 'forfait', 'caution']), emF = sum(['formalites', 'formPret']), ecr = sum(['ecretement']), hon = sum(['honoraires']), rem = sum(['remiseTotale']), cot = sum(['cotisation']);
+  const emA = sum(['emol', 'emolActe', 'remise', 'emolPret', 'forfait', 'caution']), emF = sum(['formalites', 'formPret']), ecr = sum(['ecretement']), hon = sum(['honoraires']), rem = sum(['remiseTotale']), cot = sum(['cotisation']);
   const ht = emA + emF + ecr + hon + rem + cot, tva = sum(['tva']), tr = tresor.reduce((a, l) => a + l.montant, 0), db = deb.reduce((a, l) => a + l.montant, 0);
-  const d = r.dept, meta = A.compute !== PT.ACTES['vente-ancien'].compute ? [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ...(inp.montant ? [['Prêt', E(PT.num(inp.montant)) + (inp.typePret === 'pro' ? ', professionnel' : '')]] : [])] : [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ['Prix', E(PT.num(inp.prix)) + (PT.num(inp.meubles) ? ` dont meubles ${E(PT.num(inp.meubles))}` : '')],
+  const d = r.dept, meta = A.compute !== PT.ACTES['vente-ancien'].compute ? [['Acte', esc(inp.ficheNom || A.titre)], ['Références', esc(inp.ref || '—')], ...(inp.montant ? [['Prêt', E(PT.num(inp.montant)) + (inp.typePret === 'pro' ? ', professionnel' : '')]] : [])] : [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ['Prix', E(PT.num(inp.prix)) + (PT.num(inp.meubles) ? ` dont meubles ${E(PT.num(inp.meubles))}` : '')],
     ['Bien', { copro: 'lots de copropriété', maison: 'maison individuelle', terrain: 'terrain' }[inp.bien] || '—'], ['Département', d ? esc(d.code + ' · ' + d.nom) + `, ${PT.pct(r.tauxDept)}${inp.primo ? ' (primo-accédant)' : ''}` : '—'],
     ...(PT.num(inp.pret) ? [['Prêt', E(PT.num(inp.pret)) + (inp.typePret === 'pro' ? ', professionnel' : '') + `, hypothèque conventionnelle ${E(Math.min(PT.num(inp.montantHC) || 0, PT.num(inp.pret)))}, PPD ${E(PT.num(inp.pret) - Math.min(PT.num(inp.montantHC) || 0, PT.num(inp.pret)))} (accessoires ${PT.num(inp.accessoires)} %)`]] : [])];
   const rec = [['Émoluments d’acte', emA], ['Émoluments de formalités', emF], ...(ecr ? [['Écrêtement', ecr]] : []), ...(hon ? [['Honoraires', hon]] : []), ...(rem ? [['Remise / renonciation', rem], ['Cotisations', cot]] : []),
@@ -256,6 +274,7 @@ function ptResultHtml(A, inp, r, print = false) {
   const data = 'montant' in inp ? [`Prêt : ${PT.eur(PT.num(inp.montant))}, ${inp.typePret === 'pro' ? 'professionnel (A. 444-139)' : 'particulier (A. 444-143)'}`,
       (inp.sansInscription || inp.garantie === 'aucune' ? 'Garantie : sans inscription' : `Hypothèque conventionnelle : ${PT.eur(Math.min(PT.num(inp.montantHC) || 0, PT.num(inp.montant)))}, privilège de prêteur de deniers : ${PT.eur(PT.num(inp.montant) - Math.min(PT.num(inp.montantHC) || 0, PT.num(inp.montant)))}, accessoires ${PT.num(inp.accessoires)} %`),
       ...(inp.caution && inp.caution !== 'aucune' ? [`Caution : ${inp.caution === 'dans' ? 'dans l’acte (¼)' : 'acte séparé (½)'}`] : []), 'Tarif : arrêté du 28/02/2020']
+    : 'ficheNom' in inp ? [`Acte : ${esc(inp.ficheNom)}`, ...(inp.article ? [`Tarif : ${esc(inp.article)}`] : [])]
     : 'acte' in inp ? [`Acte : ${esc((PT.forfaits().find((x) => x[0] === inp.acte) || [])[1] || '')}`, 'Montants à demander de l’étude (Backoffice › Paramètres)']
     : [`Prix : ${PT.eur(PT.num(inp.prix))}${PT.num(inp.meubles) ? ` dont meubles ${PT.eur(PT.num(inp.meubles))}` : ''}`,
     `Département : ${d ? esc(d.code + ' · ' + d.nom) : '—'}, taux ${PT.pct(r.tauxDept)}${inp.primo ? ', primo-accédant' : ''}`,

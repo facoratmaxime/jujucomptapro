@@ -566,7 +566,7 @@ async function viewFolder(dir, opts) {
   $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
       <div class="fttl"><h2>${sec.badge ? `<span class="kbadge kb-${sec.kind}">${sec.icon} ${sec.badge}</span>` : ''}${esc(title)}</h2>
         ${back ? `<div class="fmeta"><select id="f_statut" class="stsel st-${statutOf(fiche)}" title="Statut de la fiche">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${fiche.statut ? '' : '<span class="muted sm">statut proposé automatiquement</span>'}</div>` : ''}</div>
-      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${calcF ? `<button class="small" id="mkpt" title="${esc(calcLabel(calcF))}">🧮 Faire une pré-taxe</button>` : ''}${back ? '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button><button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
+      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back && sec.id === 'actes' ? `<button class="small" id="mkpt" title="${calcF ? esc(calcLabel(calcF)) : 'Pré-taxe d’après le tarif de cette fiche'}">🧮 Faire une pré-taxe</button>` : ''}${back ? '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button><button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
@@ -606,9 +606,10 @@ async function viewFolder(dir, opts) {
           : !fiche.base && baseArt ? `<p class="muted sm" style="margin:4px 0 0">${fiche.basePerception ? 'Repris du PDF (« Base de perception » ou « Tarification »)' : `Repris du tableau de l’article${artNum ? ' ' + esc(artNum) : ''}${Lex.get(fiche.article) && !(fiche.bareme?.situations || []).length ? ' (Légifrance)' : ''}`} : enregistre la fiche pour le garder.</p>` : ''}</div>`}
       </div>
       ${sec.listeFormalites === false ? `<div class="fblock"><label>Actes liés <span class="muted">(actes dont la liste de formalités contient celle-ci)</span></label><div id="actlies"><p class="muted">Recherche…</p></div></div>`
+        : sec.id === 'actes' ? '<div hidden><div id="fm"></div></div><p class="fmkpt"><button type="button" class="small" id="mkpt2">🧮 Faire une pré-taxe</button> <span class="muted sm">avec le tarif de cette fiche : formalités, droits et débours se saisissent dans la pré-taxe</span></p>'
         : '<h4 class="fpart">2. Émoluments de formalités</h4><div class="fblock"><div id="fm"></div></div>'}
-      ${sec.droits === false ? '' : `<h4 class="fpart">3. Droits d’enregistrement</h4><div><input type="text" id="f_droits" value="${esc(fiche.droits)}" placeholder="Taux ou montant des droits, notes…"><p class="muted sm" style="margin:4px 0 0">Calcul automatique à venir (avec la pré-taxe).</p></div>`}
-      ${sec.listeFormalites !== false && sec.tarif !== false ? '<div class="ftotal" id="ftotal"></div>' : ''}</div>
+      ${sec.droits === false ? '' : `<h4 class="fpart">${sec.id === 'actes' ? '2' : '3'}. Droits d’enregistrement</h4><div><input type="text" id="f_droits" value="${esc(fiche.droits)}" placeholder="Taux ou montant des droits, notes…"><p class="muted sm" style="margin:4px 0 0">Calcul automatique à venir (avec la pré-taxe).</p></div>`}
+      ${sec.listeFormalites !== false && sec.tarif !== false ? `<div class="ftotal" id="ftotal" ${sec.id === 'actes' ? 'hidden' : ''}></div>` : ''}</div>
       ${sec.modeles === false ? '' : `<div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => {
         const m = fiche.modeles?.[h.name];
         return fileRow(h, i, 'm', '📎') + (m
@@ -797,7 +798,13 @@ async function viewFolder(dir, opts) {
   if (taxe) {
     drawArts(artsInit, 0);
     if ($('#f_cat')) $('#f_cat').onchange = async () => { const v = $('#f_cat').value; await updateFiche((f) => { if (v) f.categorie = v; else delete f.categorie; }); toast('Catégorie enregistrée ✓'); };
-    if ($('#mkpt')) $('#mkpt').onclick = () => { viewPretaxeActe.from = 'actes'; if (leave()) viewPretaxeActe(calcF.acte, undefined, calcF.preset); };
+    if ($('#mkpt2')) $('#mkpt2').onclick = () => $('#mkpt').click();
+    if ($('#mkpt')) $('#mkpt').onclick = () => {
+      if (!leave()) return; viewPretaxeActe.from = 'actes';
+      if (calcF) return viewPretaxeActe(calcF.acte, undefined, calcF.preset); // a dedicated pre-tax exists (sale, loan, fixed-fee acts)
+      const situations = (bm ? bm.read()?.situations : null) || fiche.bareme?.situations || (Lex.get(fiche.article) ? Bareme.parse(Lex.get(fiche.article).text) : []);
+      viewPretaxeActe('fiche', undefined, { ficheNom: title, article: fiche.article || '', situations: situations.map(({ label, mode, valeur }) => ({ label, mode, valeur })), sit: '0' });
+    };
     if ($('#lexFix')) $('#lexFix').onclick = async () => { const a = $('#lexFix').dataset.a;
       await updateFiche((f) => { f.articlesAutres = [f.article, ...(f.articlesAutres || [])].filter((x) => x && Lex.numOf(x) !== a).slice(0, 5); f.article = 'C. com., art. A. ' + a.slice(1); f.articleAuto = false; });
       toast('Article corrigé d’après Légifrance ✓'); viewFolder(dir, opts); };

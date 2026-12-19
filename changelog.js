@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.86', d: '2026-12-19', items: [
+    'Fiche d’un acte : la partie « Émoluments de formalités » est retirée (les formalités déjà cochées restent enregistrées). À la place, un bouton « 🧮 Faire une pré-taxe », aussi en haut de la fiche.',
+    'Ce bouton ouvre une pré-taxe qui reprend la fiche : nom de l’acte, article et situations du tarif (ex. abandon par acte séparé : 26,41 € ; abandon accepté : barème sur l’assiette). On y saisit l’assiette, les formalités, les droits et les débours ; remise possible. Elle s’enregistre dans « Mes pré-taxes ». Pour la vente, le prêt et les actes à montant fixe, le bouton ouvre toujours leur pré-taxe dédiée.',
+  ], resout: [] },
   { v: '3.85', d: '2026-12-19', items: [
     'Fiche d’un acte : la carte « Références » ne montre plus que le lien vers l’article sur Légifrance (ex. « Code de commerce, article A. 444-118 sur Légifrance ↗ »), qui ouvre directement l’article. Les autres références restent enregistrées mais ne s’affichent plus.',
     'Les boutons Lexis 360 de la version 3.84 sont retirés.',

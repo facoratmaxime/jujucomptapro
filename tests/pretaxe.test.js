@@ -211,6 +211,16 @@ eq('Prêt sans type choisi : pas de calcul', r.ok ? 1 : 0, 0);
 r = PT.pretSeul({ montant: 100000 });
 eq('Prêt seul sans type choisi : pas de calcul', r.ok ? 1 : 0, 0);
 
+// 3.86: pre-tax from an act sheet (abandon of property, A. 444-118: 1° fixed 26,41 €, 2° brackets on the value)
+{ const sits = [{ label: '1°', mode: 'fixe', valeur: '26.41' }, { label: '2°', mode: 'tranches', valeur: '0-6500:1.935;6500-17000:1.064;17000-30000:0.726;30000-:0.532' }];
+  let rf = PT.acteFiche({ ficheNom: 'Abandon', situations: sits, sit: '0', provision: 0 });
+  eq('Fiche — abandon par acte séparé : émolument fixe', line(rf, 'emolActe'), 26.41);
+  rf = PT.acteFiche({ ficheNom: 'Abandon', situations: sits, sit: '1', assiette: 100000, droits: 125, provision: 0 });
+  eq('Fiche — abandon accepté, 100 000 € : barème', line(rf, 'emolActe'), 704.28);
+  eq('Fiche — total (émol. + TVA + droits + débours)', rf.total, 704.28 + 140.86 + 125 + 31.14);
+  rf = PT.acteFiche({ ficheNom: 'Abandon', situations: sits, sit: '1', provision: 0 });
+  eq('Fiche — sans assiette : pas de calcul', rf.ok ? 1 : 0, 0); }
+
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);
 
