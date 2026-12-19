@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.73', d: '2026-12-19', items: [
+    'Prêt (dans la vente et prêt seul) : case « Montant du prêt », case à cocher « Prêt professionnel » (non cochée : prêt particulier) et case « Montant de l’hypothèque conventionnelle ». Le reste du prêt est un privilège de prêteur de deniers (PPD), calculé et affiché sous la case.',
+    'Calcul : taxe de publicité foncière (0,715 %, 25 € au minimum) sur la seule hypothèque conventionnelle + accessoires ; CSI d’inscription (0,05 %) sur tout le prêt + accessoires. Sans montant d’hypothèque, tout le prêt est en PPD. Les pré-taxes déjà enregistrées gardent leur garantie.',
+  ], resout: [] },
   { v: '3.72', d: '2026-12-19', items: [
     'Pré-taxe de vente : « Remise des émoluments » devient une simple case à cocher. La remise ne touche que les émoluments du notaire (acte et formalités) ; les droits, la CSI et les débours restent dans la provision.',
     'Cotisations : une seule ligne « Cotisations (3 × 4 %) » = 12 % du sous-total HT brut, et la TVA de 20 % sur ce total, sans le détail par organisme.',

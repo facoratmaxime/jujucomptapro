@@ -84,7 +84,8 @@ async function viewPretaxeActe(acteId, savedId, preset) {
       <fieldset><legend>Prêt dans l’acte ${ptH('pret')}</legend>${ptAide('pret')}
         <div class="ptrow"><div><label>Montant du prêt (€)</label><input type="text" name="pret" inputmode="decimal" value="${esc(v.pret)}" placeholder="vide = pas de prêt"></div>
           <div data-if="pret"><label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></div></div>
-        <div data-if="pret">${ptRadio('typePret', [['particulier', 'Prêt particulier (A. 444-143)'], ['pro', 'Prêt professionnel (A. 444-139)']], v.typePret)}${ptRadio('garantie', [['hypotheque', 'Hypothèque conventionnelle (TPF 0,715 % + CSI)'], ['sans', 'Sans hypothèque conventionnelle (CSI seule)']], v.garantie)}
+        <div data-if="pret"><label class="ptchk"><input type="checkbox" name="typePret" ${v.typePret === 'pro' ? 'checked' : ''}> Prêt professionnel <span class="muted sm">(A. 444-139 ; non coché : prêt particulier, A. 444-143)</span></label>
+          ${ptHC(v, 'pret')}
           <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesPret" inputmode="numeric" value="${esc(v.pagesPret)}" placeholder="50 (modèle)"></div></div></div></fieldset>
       <fieldset><legend>Formalités et débours ${ptH('forfaits')}</legend>${ptAide('forfaits')}
         <label>Émoluments de formalités</label>
@@ -100,7 +101,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
     <div class="ptres card" id="ptRes"></div></div>`;
   const form = $('#ptForm');
   const read = () => {
-    const o = {}; for (const el of form.elements) { if (!el.name) continue; if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else if (el.type === 'checkbox') o[el.name] = el.checked; else o[el.name] = el.value; }
+    const o = {}; for (const el of form.elements) { if (!el.name) continue; if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else if (el.type === 'checkbox') o[el.name] = el.name === 'typePret' ? (el.checked ? 'pro' : 'particulier') : el.checked; else o[el.name] = el.value; }
     for (const b of ['primo', 'revente5', 'contratEnMains']) if (b in o) o[b] = o[b] === 'true';
     // the list is copied at the time of the pre-tax, so a saved pre-tax does not change when the sheet does
     const src = sources.find((x) => x.nom === o.formSource);
@@ -116,7 +117,9 @@ async function viewPretaxeActe(acteId, savedId, preset) {
     lastKey = key;
     const show = (sel, on) => form.querySelectorAll(`[data-if="${sel}"]`).forEach((el) => (el.hidden = !on));
     show('primo', inp.primo); show('pret', PT.num(inp.pret) > 0); show('ssp', inp.avant === 'ssp');
-    show('forfait', inp.formSource === '__forfait'); show('mixte', inp.garantie === 'mixte'); show('caution', inp.caution === 'dans' || inp.caution === 'separe');
+    show('forfait', inp.formSource === '__forfait'); show('inscrit', !inp.sansInscription);
+    form.querySelectorAll('[data-ppd]').forEach((p) => { const m = PT.num(inp[p.dataset.ppd]) || 0, hc = Math.min(PT.num(inp.montantHC) || 0, m);
+      p.textContent = m ? `Privilège de prêteur de deniers (calculé) : ${PT.eur(m - hc)}${PT.num(inp.montantHC) > m ? ' — l’hypothèque dépasse le prêt : ramenée au montant du prêt' : ''}` : ''; }); show('caution', inp.caution === 'dans' || inp.caution === 'separe');
     const r = last = A.compute(inp, { dept: ptDept });
     $('#ptRes').innerHTML = ptResultHtml(A, inp, r);
     // lines opened by the user stay open when the pre-tax is redrawn
@@ -147,13 +150,21 @@ async function viewPretaxeActe(acteId, savedId, preset) {
   draw();
 }
 
+// conventional mortgage amount; the rest of the loan is a lender's privilege (PPD), shown as it is computed
+function ptHC(v, loanField) {
+  const m = PT.num(v[loanField]) || 0;
+  const hc = v.montantHC !== '' && v.montantHC != null ? v.montantHC : ['hypotheque', 'hc'].includes(v.garantie) && m ? String(m) : '';
+  return `<label>Montant de l’hypothèque conventionnelle (€)</label><input type="text" name="montantHC" inputmode="decimal" value="${esc(hc)}" placeholder="0 = tout le prêt en privilège de prêteur de deniers">
+    <p class="muted sm ppd" data-ppd="${loanField}"></p>`;
+}
+
 // standalone mortgage loan (office's pre-tax n° 4990, Notafrais simulator)
 function ptFormPret(v) {
   return `<fieldset><legend>Prêt ${ptH('pretSeul')}</legend>${ptAide('pretSeul')}
       <label>Montant du prêt (€)</label><input type="text" name="montant" inputmode="decimal" value="${esc(v.montant)}" placeholder="ex. 300 000">
-      ${ptRadio('typePret', [['particulier', 'Prêt particulier (A. 444-143)'], ['pro', 'Prêt destiné à financer une activité professionnelle (A. 444-139) : toujours quand l’emprunteur est une société']], v.typePret)}
-      <label>Garantie</label>${ptRadio('garantie', [['hlpd', 'Hypothèque légale du prêteur de deniers (privilège) seule'], ['hc', 'Hypothèque conventionnelle seule'], ['mixte', 'Les deux : hypothèque légale + hypothèque conventionnelle'], ['aucune', 'Sans inscription (caution…)']], v.garantie)}
-      <div class="ptsub" data-if="mixte"><label>Part garantie par l’hypothèque conventionnelle (€)</label><input type="text" name="montantHC" inputmode="decimal" value="${esc(v.montantHC)}"></div>
+      <label class="ptchk"><input type="checkbox" name="typePret" ${v.typePret === 'pro' ? 'checked' : ''}> Prêt professionnel <span class="muted sm">(A. 444-139 : toujours quand l’emprunteur est une société ; non coché : prêt particulier, A. 444-143)</span></label>
+      <label class="ptchk"><input type="checkbox" name="sansInscription" ${v.sansInscription || v.garantie === 'aucune' ? 'checked' : ''}> Sans inscription (caution seule…)</label>
+      <div data-if="inscrit">${ptHC(v, 'montant')}</div>
       <label>Caution ${ptH('caution')}</label>${ptAide('caution')}${ptRadio('caution', [['aucune', 'Pas de caution'], ['dans', 'Caution d’un tiers dans l’acte de prêt (¼ des émoluments du prêt)'], ['separe', 'Caution par acte séparé (½ des émoluments du prêt)']], v.caution || 'aucune')}
       <div class="ptsub" data-if="caution"><label>Montant cautionné (€)</label><input type="text" name="montantCaution" inputmode="decimal" value="${esc(v.montantCaution ?? '')}" placeholder="tout le prêt si vide"><p class="muted sm">Peu importe le nombre de cautions : l’émolument se calcule sur le montant cautionné.</p></div>
       <label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></fieldset>
@@ -203,7 +214,7 @@ function ptPrintHtml(A, inp, r) {
   const ht = emA + emF + ecr + hon + rem + cot, tva = sum(['tva']), tr = tresor.reduce((a, l) => a + l.montant, 0), db = deb.reduce((a, l) => a + l.montant, 0);
   const d = r.dept, meta = A.compute !== PT.ACTES['vente-ancien'].compute ? [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ...(inp.montant ? [['Prêt', E(PT.num(inp.montant)) + (inp.typePret === 'pro' ? ', professionnel' : '')]] : [])] : [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ['Prix', E(PT.num(inp.prix)) + (PT.num(inp.meubles) ? ` dont meubles ${E(PT.num(inp.meubles))}` : '')],
     ['Bien', { copro: 'lots de copropriété', maison: 'maison individuelle', terrain: 'terrain' }[inp.bien] || '—'], ['Département', d ? esc(d.code + ' · ' + d.nom) + `, ${PT.pct(r.tauxDept)}${inp.primo ? ' (primo-accédant)' : ''}` : '—'],
-    ...(PT.num(inp.pret) ? [['Prêt', E(PT.num(inp.pret)) + (inp.garantie === 'hypotheque' ? `, hypothèque conventionnelle (accessoires ${PT.num(inp.accessoires)} %)` : '')]] : [])];
+    ...(PT.num(inp.pret) ? [['Prêt', E(PT.num(inp.pret)) + (inp.typePret === 'pro' ? ', professionnel' : '') + `, hypothèque conventionnelle ${E(Math.min(PT.num(inp.montantHC) || 0, PT.num(inp.pret)))}, PPD ${E(PT.num(inp.pret) - Math.min(PT.num(inp.montantHC) || 0, PT.num(inp.pret)))} (accessoires ${PT.num(inp.accessoires)} %)`]] : [])];
   const rec = [['Émoluments d’acte', emA], ['Émoluments de formalités', emF], ...(ecr ? [['Écrêtement', ecr]] : []), ...(hon ? [['Honoraires', hon]] : []), ...(rem ? [['Remise / renonciation', rem], ['Cotisations', cot]] : []),
     ['Total HT', ht, 'b'], ['TVA 20 %', tva], ['Trésor public', tr], ['Débours', db], ['Total des frais', r.total, 'b'], ['Provision à demander (arrondie)', r.arrondi, 'tot']];
   return `<style>
@@ -230,7 +241,7 @@ function ptResultHtml(A, inp, r, print = false) {
   if (!r.ok) return `<h3>Pré-taxe</h3><p class="muted">${esc(r.warn.join(' '))}</p>`;
   const d = r.dept, R = r.repartition, share = (x) => (r.total ? (x / r.total * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %' : '');
   const data = 'montant' in inp ? [`Prêt : ${PT.eur(PT.num(inp.montant))}, ${inp.typePret === 'pro' ? 'professionnel (A. 444-139)' : 'particulier (A. 444-143)'}`,
-      `Garantie : ${{ hlpd: 'hypothèque légale du prêteur de deniers', hc: 'hypothèque conventionnelle', mixte: 'hypothèque légale + conventionnelle', aucune: 'sans inscription' }[inp.garantie]}, accessoires ${PT.num(inp.accessoires)} %`,
+      (inp.sansInscription || inp.garantie === 'aucune' ? 'Garantie : sans inscription' : `Hypothèque conventionnelle : ${PT.eur(Math.min(PT.num(inp.montantHC) || 0, PT.num(inp.montant)))}, privilège de prêteur de deniers : ${PT.eur(PT.num(inp.montant) - Math.min(PT.num(inp.montantHC) || 0, PT.num(inp.montant)))}, accessoires ${PT.num(inp.accessoires)} %`),
       ...(inp.caution && inp.caution !== 'aucune' ? [`Caution : ${inp.caution === 'dans' ? 'dans l’acte (¼)' : 'acte séparé (½)'}`] : []), 'Tarif : arrêté du 28/02/2020']
     : 'acte' in inp ? [`Acte : ${esc((PT.forfaits().find((x) => x[0] === inp.acte) || [])[1] || '')}`, 'Montants à demander de l’étude (Backoffice › Paramètres)']
     : [`Prix : ${PT.eur(PT.num(inp.prix))}${PT.num(inp.meubles) ? ` dont meubles ${PT.eur(PT.num(inp.meubles))}` : ''}`,

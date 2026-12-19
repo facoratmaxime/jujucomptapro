@@ -91,7 +91,7 @@ eq('Maison — émoluments de formalités', line(r, 'formalites'), 1136.33);
 eq('Maison — écrêtement', line(r, 'ecretement'), -1066.06);
 eq('Maison — total hors droits', r2(r.total - line(r, 'droits')), 154.14);
 // Office pre-tax: sale 300 000 € + loan 200 000 € with a mortgage (20 % accessories)
-r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000 }, { dept: ptDept });
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, montantHC: 200000 }, { dept: ptDept });
 eq('Vente + prêt — émoluments du prêt', line(r, 'emolPret'), 664.76);
 eq('Vente + prêt — formalités du prêt', line(r, 'formPret'), 79.13);
 eq('Vente + prêt — TVA', line(r, 'tva'), 957.53);
@@ -101,6 +101,12 @@ eq('Vente + prêt — débours', r2(line(r, 'debours') + line(r, 'provision')), 
 eq('Vente + prêt — total (CSI du prêt à 0,05 %)', r.total, 27268.33);
 
 // Q21: loan without a conventional mortgage = CSI only on loan + accessories; default provision 400 €; total rounded up
+// 3.73: conventional mortgage for part of the loan, the rest in lender's privilege (PPD): TPF on the mortgage part only, CSI on the whole loan
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, montantHC: 50000 }, { dept: ptDept });
+eq('Prêt mixte — TPF sur l’hypothèque seule', line(r, 'tpfPret'), Math.round(50000 * 1.2 * 0.00715));
+eq('Prêt mixte — CSI sur tout le prêt', line(r, 'csiPret'), Math.round(200000 * 1.2 * 0.0005));
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000 }, { dept: ptDept });
+eq('Prêt sans montant d’hypothèque = tout en PPD : pas de TPF', line(r, 'tpfPret'), 0);
 r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, garantie: 'sans' }, { dept: ptDept });
 eq('Prêt sans hypothèque — pas de TPF', line(r, 'tpfPret'), 0);
 eq('Prêt sans hypothèque — CSI sur 240 000 €', line(r, 'csiPret'), 120);

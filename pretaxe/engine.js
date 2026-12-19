@@ -88,6 +88,10 @@ const PT = (() => {
     ['219', 'Consultation base de données BODACC', 1, 11.32], ['219', 'Consultation gel des avoirs', 2, 11.32],
     ['216', 'Purge loi SRU', 1, 15.09], ['204', 'Obtention tout document — LCB-FT', 2, 56.60],
   ]);
+  // part of a loan guaranteed by a conventional mortgage; the rest is the lender's legal mortgage (ex-PPD) by default.
+  // Saved before 3.73: "garantie" said hypothèque (all conventional), sans / hlpd (none) or mixte (montantHC)
+  const hcOf = (v, m) => (v.montantHC !== '' && v.montantHC != null ? Math.min(Math.max(num(v.montantHC) || 0, 0), m)
+    : ['hypotheque', 'hc'].includes(v.garantie) ? m : 0);
   // loan in the same deed (A. 444-143) and its formalities; the copy for enforcement is counted in pages
   const BAREME_PRET = [[0, 6500, 1.290], [6500, 17000, 0.532], [17000, 60000, 0.355], [60000, Infinity, 0.266]];
   // mortgage loan financing a professional activity (A. 444-139)
@@ -102,7 +106,7 @@ const PT = (() => {
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
     dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tarif: '2021', regime: '', usage: 'habitation', acquereur: 'aucun', bien: 'copro',
-    revente5: false, contratEnMains: false, remiseTotale: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
+    revente5: false, contratEnMains: false, remiseTotale: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: '', montantHC: '', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   // duties regime (Justine, ticket #7: a drop-down, the usual case first); pré-taxes saved before 3.59 had two separate choices
   const IDF = ['75', '77', '78', '91', '92', '93', '94', '95']; // Île-de-France departments
@@ -166,18 +170,17 @@ const PT = (() => {
         items: lp.map((f) => ({ ...f, montant: r2(f.qte * f.pu) })),
         detail: lp.map((f) => `${f.code} · ${f.libelle} : ${f.qte} × ${eur(f.pu)}`) });
       pretHT = r2(ep.total) + fp;
-      const acc = num(v.accessoires) || 0, base = r2(pret * (1 + acc / 100));
-      if (v.garantie === 'hypotheque') {
-        const tpf = Math.round(base * 0.00715), csiP = Math.round(base * 0.0005);
-        pretEtat = [{ k: 'tpfPret', cat: 'etat', lib: 'Taxe de publicité foncière du prêt (0,715 %)', montant: tpf,
-          detail: [`Hypothèque conventionnelle : ${eur(pret)} + ${pct(acc)} d’accessoires = ${eur(base)}`, `${eur(base)} × 0,715 % = ${eur(tpf)} (arrondi à l’euro)`] },
-        { k: 'csiPret', cat: 'etat', lib: 'Contribution de sécurité immobilière du prêt (inscription 0,05 %)', montant: csiP, detail: [`0,05 % × ${eur(base)} (arrondi à l’euro)`] }];
-      } else {
-        // without a conventional mortgage: only the CSI, still on the loan plus accessories (Justine, Q21)
-        const csiP = Math.round(base * 0.0005);
-        pretEtat = [{ k: 'csiPret', cat: 'etat', lib: 'Contribution de sécurité immobilière du prêt (inscription 0,05 %)', montant: csiP,
-          detail: [`Sans hypothèque conventionnelle : pas de taxe de publicité foncière`, `0,05 % × (${eur(pret)} + ${pct(acc)} d’accessoires = ${eur(base)}), arrondi à l’euro`] }];
+      const acc = num(v.accessoires) || 0, k = 1 + acc / 100, base = r2(pret * k), hc = hcOf(v, pret), ppd = r2(pret - hc);
+      const gar = `Prêt ${eur(pret)} : hypothèque conventionnelle ${eur(hc)}, privilège de prêteur de deniers (hypothèque légale) ${eur(ppd)}`;
+      if (hc > 0) {
+        const tpf = Math.max(Math.round(hc * k * 0.00715), 25);
+        pretEtat.push({ k: 'tpfPret', cat: 'etat', lib: 'Taxe de publicité foncière du prêt (0,715 %)', montant: tpf,
+          detail: [gar, `Hypothèque conventionnelle : ${eur(hc)} + ${pct(acc)} d’accessoires = ${eur(r2(hc * k))}`, `× 0,715 % = ${eur(tpf)} (arrondi à l’euro, minimum 25 €)`, ...(ppd > 0 ? ['Pas de taxe de publicité foncière sur la part du privilège de prêteur de deniers.'] : [])] });
       }
+      // security contribution on registrations: 0.05 % of the whole loan (privilege + conventional mortgage) + accessories
+      const csiP = Math.round(base * 0.0005);
+      pretEtat.push({ k: 'csiPret', cat: 'etat', lib: 'Contribution de sécurité immobilière du prêt (inscription 0,05 %)', montant: csiP,
+        detail: [...(hc > 0 ? [] : [gar, 'Pas d’hypothèque conventionnelle : pas de taxe de publicité foncière.']), `0,05 % × (${eur(pret)} + ${pct(acc)} d’accessoires = ${eur(base)}), arrondi à l’euro`] });
     }
     // 4. private pre-contract drafted by the office: fees excl. VAT
     const hon = v.avant === 'ssp' ? r2(num(v.honoraires)) : 0;
@@ -275,7 +278,7 @@ const PT = (() => {
     ['204', 'Obtention tout document — gel des avoirs', 1, 56.60], ['204', 'Obtention tout document — LCB-FT', 1, 56.60],
     ['219', 'Consultation Infogreffe', 1, 11.32],
   ]);
-  const PRET_DEFAUTS = { montant: '', typePret: 'particulier', garantie: 'hlpd', montantHC: '', caution: 'aucune', montantCaution: '', accessoires: 20, pagesCopie: '', pages: '', debours: '', provision: 400, ref: '' };
+  const PRET_DEFAUTS = { montant: '', typePret: 'particulier', garantie: '', montantHC: '', sansInscription: false, caution: 'aucune', montantCaution: '', accessoires: 20, pagesCopie: '', pages: '', debours: '', provision: 400, ref: '' };
   function pretSeul(input) {
     const v = { ...PRET_DEFAUTS, ...input }, warn = [], lines = [];
     const m = num(v.montant); if (!m) return { ok: false, warn: ['Saisis le montant du prêt.'], lines: [] };
@@ -304,8 +307,8 @@ const PT = (() => {
     // registration of a loan deed: fixed duty paid on statement
     lines.push({ k: 'enreg', cat: 'etat', lib: 'Enregistrement sur état (droit fixe)', montant: 125, detail: ['Droit fixe de 125 € payé sur état.'] });
     const acc = num(v.accessoires) || 0, k = 1 + acc / 100;
-    const hc = v.garantie === 'hc' ? m : v.garantie === 'mixte' ? Math.min(num(v.montantHC), m) : 0;
-    const inscrit = v.garantie === 'aucune' ? 0 : m;
+    const sans = v.sansInscription || v.garantie === 'aucune', hc = sans ? 0 : hcOf(v, m);
+    const inscrit = sans ? 0 : m;
     if (inscrit) {
       // conventional mortgage: land registration tax 0.715 % on its part + accessories, at least 25 €;
       // none at all without a conventional mortgage (Q24: legal mortgage / privilege only → TPF 0)
