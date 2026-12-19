@@ -84,11 +84,11 @@ async function viewPretaxeActe(acteId, savedId, preset) {
       <fieldset><legend>Prêt dans l’acte ${ptH('pret')}</legend>${ptAide('pret')}
         <div class="ptrow"><div><label>Montant du prêt (€)</label><input type="text" name="pret" inputmode="decimal" value="${esc(v.pret)}" placeholder="vide = pas de prêt"></div>
           <div data-if="pret"><label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></div></div>
-        <div data-if="pret"><label class="ptchk"><input type="checkbox" name="typePret" ${v.typePret === 'pro' ? 'checked' : ''}> Prêt professionnel <span class="muted sm">(A. 444-139 ; non coché : prêt particulier, A. 444-143)</span></label>
+        <div data-if="pret"><label>Type de prêt <span class="muted sm">(à choisir)</span></label>${ptRadio('typePret', [['particulier', 'Prêt particulier (A. 444-143)'], ['pro', 'Prêt professionnel (A. 444-139)']], v.typePret)}
           ${ptHC(v, 'pret')}
           <label class="ptchk"><input type="checkbox" name="caution" ${v.caution === true ? 'checked' : ''}> Caution <span class="muted sm">(caution d’un tiers dans l’acte : ¼ des émoluments du prêt, A. 444-127)</span></label>
           <div class="ptsub" data-if="cautionV"><label>Montant cautionné (€)</label><input type="text" name="montantCaution" inputmode="decimal" value="${esc(v.montantCaution ?? '')}" placeholder="tout le prêt si vide"><p class="muted sm">Au plus le montant du prêt. Peu importe le nombre de cautions : l’émolument se calcule sur le montant cautionné.</p></div>
-          <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesPret" inputmode="numeric" value="${esc(v.pagesPret)}" placeholder="50 (modèle)"></div></div></div></fieldset>
+</div></fieldset>
       <fieldset><legend>Formalités et débours ${ptH('forfaits')}</legend>${ptAide('forfaits')}
         <label>Émoluments de formalités</label>
         <select name="formSource"><option value="">Modèle de l’étude selon le type de bien (copropriété ou maison)</option>${sources.map((x) => `<option value="${esc(x.nom)}" ${v.formSource === x.nom ? 'selected' : ''}>Formalités cochées dans la fiche « ${esc(x.nom)} » (${x.liste.length})</option>`).join('')}<option value="__forfait" ${v.formSource === '__forfait' ? 'selected' : ''}>Forfait (montant ci-dessous)</option></select>
@@ -103,7 +103,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
     <div class="ptres card" id="ptRes"></div></div>`;
   const form = $('#ptForm');
   const read = () => {
-    const o = {}; for (const el of form.elements) { if (!el.name) continue; if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else if (el.type === 'checkbox') o[el.name] = el.name === 'typePret' ? (el.checked ? 'pro' : 'particulier') : el.checked; else o[el.name] = el.value; }
+    const o = {}; for (const el of form.elements) { if (!el.name) continue; if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else if (el.type === 'checkbox') o[el.name] = el.checked; else o[el.name] = el.value; }
     for (const b of ['primo', 'revente5', 'contratEnMains']) if (b in o) o[b] = o[b] === 'true';
     // the list is copied at the time of the pre-tax, so a saved pre-tax does not change when the sheet does
     const src = sources.find((x) => x.nom === o.formSource);
@@ -164,14 +164,14 @@ function ptHC(v, loanField) {
 function ptFormPret(v) {
   return `<fieldset><legend>Prêt ${ptH('pretSeul')}</legend>${ptAide('pretSeul')}
       <label>Montant du prêt (€)</label><input type="text" name="montant" inputmode="decimal" value="${esc(v.montant)}" placeholder="ex. 300 000">
-      <label class="ptchk"><input type="checkbox" name="typePret" ${v.typePret === 'pro' ? 'checked' : ''}> Prêt professionnel <span class="muted sm">(A. 444-139 : toujours quand l’emprunteur est une société ; non coché : prêt particulier, A. 444-143)</span></label>
+      <label>Type de prêt <span class="muted sm">(à choisir)</span></label>${ptRadio('typePret', [['particulier', 'Prêt particulier (A. 444-143)'], ['pro', 'Prêt professionnel (A. 444-139) : toujours quand l’emprunteur est une société']], v.typePret)}
       <label class="ptchk"><input type="checkbox" name="sansInscription" ${v.sansInscription || v.garantie === 'aucune' ? 'checked' : ''}> Sans inscription (caution seule…)</label>
       <div data-if="inscrit">${ptHC(v, 'montant')}</div>
       <label>Caution ${ptH('caution')}</label>${ptAide('caution')}${ptRadio('caution', [['aucune', 'Pas de caution'], ['dans', 'Caution d’un tiers dans l’acte de prêt (¼ des émoluments du prêt)'], ['separe', 'Caution par acte séparé (½ des émoluments du prêt)']], v.caution || 'aucune')}
       <div class="ptsub" data-if="caution"><label>Montant cautionné (€)</label><input type="text" name="montantCaution" inputmode="decimal" value="${esc(v.montantCaution ?? '')}" placeholder="tout le prêt si vide"><p class="muted sm">Au plus le montant du prêt. Peu importe le nombre de cautions : l’émolument se calcule sur le montant cautionné.</p></div>
       <label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></fieldset>
     <fieldset><legend>Formalités et débours</legend>
-      <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesCopie" inputmode="numeric" value="${esc(v.pagesCopie)}" placeholder="50 (modèle)"></div>
+      <div class="ptrow">
         <div><label>Pages de l’acte (copie d’archivage)</label><input type="text" name="pages" inputmode="numeric" value="${esc(v.pages)}" placeholder="50 (modèle)"></div></div>
       <div class="ptrow"><div><label>Débours (€)</label><input type="text" name="debours" inputmode="decimal" value="${esc(v.debours)}" placeholder="31,14 (modèle de l’étude)"></div>
         <div><label>Provision sur débours (€)</label><input type="text" name="provision" inputmode="decimal" value="${esc(v.provision)}"></div></div></fieldset>`;

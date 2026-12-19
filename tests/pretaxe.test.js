@@ -91,7 +91,7 @@ eq('Maison — émoluments de formalités', line(r, 'formalites'), 1136.33);
 eq('Maison — écrêtement', line(r, 'ecretement'), -1066.06);
 eq('Maison — total hors droits', r2(r.total - line(r, 'droits')), 154.14);
 // Office pre-tax: sale 300 000 € + loan 200 000 € with a mortgage (20 % accessories)
-r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, montantHC: 200000 }, { dept: ptDept });
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, typePret: 'particulier', montantHC: 200000 }, { dept: ptDept });
 eq('Vente + prêt — émoluments du prêt', line(r, 'emolPret'), 664.76);
 eq('Vente + prêt — formalités du prêt', line(r, 'formPret'), 79.13);
 eq('Vente + prêt — TVA', line(r, 'tva'), 957.53);
@@ -102,21 +102,21 @@ eq('Vente + prêt — total (CSI du prêt à 0,05 %)', r.total, 27268.33);
 
 // Q21: loan without a conventional mortgage = CSI only on loan + accessories; default provision 400 €; total rounded up
 // 3.73: conventional mortgage for part of the loan, the rest in lender's privilege (PPD): TPF on the mortgage part only, CSI on the whole loan
-r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, montantHC: 50000 }, { dept: ptDept });
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, typePret: 'particulier', montantHC: 50000 }, { dept: ptDept });
 eq('Prêt mixte — TPF sur l’hypothèque seule', line(r, 'tpfPret'), Math.round(50000 * 1.2 * 0.00715));
 eq('Prêt mixte — CSI sur tout le prêt', line(r, 'csiPret'), Math.round(200000 * 1.2 * 0.0005));
-r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, caution: true }, { dept: ptDept });
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, typePret: 'particulier', caution: true }, { dept: ptDept });
 eq('Vente + prêt avec caution — ¼ des émoluments du prêt', line(r, 'caution'), Math.round(line(r, 'emolPret') * 25) / 100);
-r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, caution: true, montantCaution: 100000 }, { dept: ptDept });
-r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, caution: true, montantCaution: 500000 }, { dept: ptDept });
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, typePret: 'particulier', caution: true, montantCaution: 100000 }, { dept: ptDept });
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, typePret: 'particulier', caution: true, montantCaution: 500000 }, { dept: ptDept });
 eq('Caution supérieure au prêt — ramenée au prêt', line(r, 'caution'), Math.round(line(r, 'emolPret') * 25) / 100);
 r = PT.pretSeul({ montant: 110000, typePret: 'pro', accessoires: 15, caution: 'dans', montantCaution: 900000 });
 eq('Prêt seul, caution supérieure au prêt — ramenée au prêt', line(r, 'caution'), 175.39);
-r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, caution: true, montantCaution: 100000 }, { dept: ptDept });
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, typePret: 'particulier', caution: true, montantCaution: 100000 }, { dept: ptDept });
 eq('Vente + prêt, caution partielle — ¼ sur 100 000 €', line(r, 'caution'), Math.round(PT.tranches(100000, PT.BAREME_PRET).total * 25) / 100);
-r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000 }, { dept: ptDept });
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, typePret: 'particulier' }, { dept: ptDept });
 eq('Prêt sans montant d’hypothèque = tout en PPD : pas de TPF', line(r, 'tpfPret'), 0);
-r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, garantie: 'sans' }, { dept: ptDept });
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000, typePret: 'particulier', garantie: 'sans' }, { dept: ptDept });
 eq('Prêt sans hypothèque — pas de TPF', line(r, 'tpfPret'), 0);
 eq('Prêt sans hypothèque — CSI sur 240 000 €', line(r, 'csiPret'), 120);
 eq('Prêt sans hypothèque — total', r.total, r2(27268.33 - 1716));
@@ -142,7 +142,7 @@ eq('Prêt pro — pas de TPF sans hypothèque conventionnelle', line(r, 'tpf'), 
 eq('Prêt pro — CSI inscription 0,05 %', line(r, 'csi'), 180);
 eq('Prêt pro — total (n° 4990 moins les 25 € de TPF, Q24)', r.total, 2457.25);
 // Notafrais simulator: private loan 300 000 € = 200 000 € legal mortgage + 100 000 € conventional mortgage, 20 %
-r = PT.pretSeul({ montant: 300000, garantie: 'mixte', montantHC: 100000 });
+r = PT.pretSeul({ typePret: 'particulier', montant: 300000, garantie: 'mixte', montantHC: 100000 });
 eq('Prêt mixte — émoluments (Notafrais 931 €)', Math.round(line(r, 'emolPret')), 931);
 eq('Prêt mixte — TPF', line(r, 'tpf'), 858);
 eq('Prêt mixte — CSI', line(r, 'csi'), 180);
@@ -205,5 +205,12 @@ eq('Local pro dans le Rhône : pas de taxe additionnelle', line(PT.venteAncien({
   line(PT.venteAncien({ prix: 300000, dept: '69', provision: 0 }, { dept: ptDept }), 'droits'));
 eq('Local pro, engagement de revendre : pas de taxe additionnelle', droits({ usage: 'pro', regime: 'revendre' }), 125);
 
+// 3.77: the type of loan must be chosen
+r = PT.venteAncien({ prix: 300000, dept: '75', pret: 200000 }, { dept: ptDept });
+eq('Prêt sans type choisi : pas de calcul', r.ok ? 1 : 0, 0);
+r = PT.pretSeul({ montant: 100000 });
+eq('Prêt seul sans type choisi : pas de calcul', r.ok ? 1 : 0, 0);
+
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);
+

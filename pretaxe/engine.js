@@ -106,7 +106,7 @@ const PT = (() => {
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
     dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tarif: '2021', regime: '', usage: 'habitation', acquereur: 'aucun', bien: 'copro',
-    revente5: false, contratEnMains: false, remiseTotale: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: '', montantHC: '', caution: false, montantCaution: '', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
+    revente5: false, contratEnMains: false, remiseTotale: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: '', accessoires: 20, garantie: '', montantHC: '', caution: false, montantCaution: '', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   // duties regime (Justine, ticket #7: a drop-down, the usual case first); pré-taxes saved before 3.59 had two separate choices
   const IDF = ['75', '77', '78', '91', '92', '93', '94', '95']; // Île-de-France departments
@@ -160,6 +160,7 @@ const PT = (() => {
     if (somme > plafond && !v.remiseTotale) { ecr = r2(somme - plafond); lines.push({ k: 'ecretement', cat: 'notaire', lib: 'Écrêtement (10 % de la valeur, minimum 90 €)', montant: -ecr, art: 'A444-175' }); }
     // 3 bis. loan in the same deed: fee, formalities, and (with a mortgage) land registration tax + CSI on loan + accessories
     const pret = num(v.pret); let pretHT = 0, pretEtat = [];
+    if (pret > 0 && !['particulier', 'pro'].includes(v.typePret)) return { ok: false, warn: ['Prêt : coche « Prêt particulier » ou « Prêt professionnel ».'], lines: [] };
     if (pret > 0) {
       const pro = v.typePret === 'pro', ep = tranches(pret, pro ? BAREME_PRET_PRO : BAREME_PRET);
       lines.push({ k: 'emolPret', cat: 'notaire', lib: pro ? 'Émoluments du prêt professionnel' : 'Émoluments du prêt', montant: r2(ep.total), base: pret,
@@ -286,10 +287,11 @@ const PT = (() => {
     ['204', 'Obtention tout document — gel des avoirs', 1, 56.60], ['204', 'Obtention tout document — LCB-FT', 1, 56.60],
     ['219', 'Consultation Infogreffe', 1, 11.32],
   ]);
-  const PRET_DEFAUTS = { montant: '', typePret: 'particulier', garantie: '', montantHC: '', sansInscription: false, caution: 'aucune', montantCaution: '', accessoires: 20, pagesCopie: '', pages: '', debours: '', provision: 400, ref: '' };
+  const PRET_DEFAUTS = { montant: '', typePret: '', garantie: '', montantHC: '', sansInscription: false, caution: 'aucune', montantCaution: '', accessoires: 20, pagesCopie: '', pages: '', debours: '', provision: 400, ref: '' };
   function pretSeul(input) {
     const v = { ...PRET_DEFAUTS, ...input }, warn = [], lines = [];
     const m = num(v.montant); if (!m) return { ok: false, warn: ['Saisis le montant du prêt.'], lines: [] };
+    if (!['particulier', 'pro'].includes(v.typePret)) return { ok: false, warn: ['Coche « Prêt particulier » ou « Prêt professionnel ».'], lines: [] };
     const pro = v.typePret === 'pro', ep = tranches(m, pro ? BAREME_PRET_PRO : BAREME_PRET);
     lines.push({ k: 'emolPret', cat: 'notaire', lib: pro ? 'Émoluments du prêt professionnel' : 'Émoluments du prêt', montant: r2(ep.total), base: m,
       detail: ep.det.map((d) => `${eur(d.a - d.de)} × ${pct(d.taux)} = ${eur(d.montant)}`), art: pro ? 'A444-139' : 'A444-143' });
