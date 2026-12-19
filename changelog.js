@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.65', d: '2026-12-19', items: [
+    'Fiche d’acte : le champ « Base des émoluments » est retiré : c’est le montant tapé pour le calcul qui sert de base. Il reste dans les fiches de formalité, où il donne le montant du PDF.',
+    'Fiche d’acte : « Montant à indiquer » devient « Assiette de l’émolument ».',
+  ], resout: [] },
   { v: '3.64', d: '2026-12-19', items: [
     'Actes : à l’import d’un PDF, les références à droite du nom de l’acte sont reprises (ex. « ABANDON DE BIENS OU DROITS PAR ACTE SÉPARÉ. – Tableau 5, n° 98. – C. com., art. A. 444-118 ») : nom de la fiche, n° du tableau 5 et article principal. Les fiches déjà importées sont mises à jour toutes seules.',
     'Fiche d’acte : le n° du tableau 5 et l’article sont vérifiés sur Légifrance. « ✓ Vérifié » s’ils concordent, sinon un avertissement propose l’article que donne Légifrance.',

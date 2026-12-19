@@ -486,10 +486,10 @@ async function viewFolder(dir, opts) {
       ${sec.tarif === false ? '' : `<h4 class="fpart">1. Émoluments d’acte</h4><div class="bareme"><div id="bm"></div></div>`}
       <div class="grid2">
       ${sec.tarif === false || !fiche.tarif ? '' : `<div class="span2"><label>Libellé du tarif <span class="muted">(repris d’un modèle de taxe)</span></label><input type="text" id="f_tarif" value="${esc(fiche.tarif)}"></div>`}
-      <div class="${sec.tarif === false ? 'span2' : ''}"><label>Base des émoluments ${baseArt ? `<button type="button" class="linkbtn" id="baseArt" title="${esc(baseArt)}">↺ ${fiche.basePerception ? 'montant du PDF' : 'montant de l’article' + (artNum ? ' ' + esc(artNum) : '')}</button>` : ''}</label>
+      ${sec.tarif !== false ? '' : `<div class="span2"><label>Base des émoluments ${baseArt ? `<button type="button" class="linkbtn" id="baseArt" title="${esc(baseArt)}">↺ ${fiche.basePerception ? 'montant du PDF' : 'montant de l’article' + (artNum ? ' ' + esc(artNum) : '')}</button>` : ''}</label>
         <input type="text" id="f_base" value="${esc(fiche.base || baseArt)}">${fiche.baseAncienne && fiche.base === fiche.basePerception
           ? `<p class="baseold sm">↻ Mis à jour depuis le nouveau PDF le ${new Date(fiche.baseAncienne.d).toLocaleDateString('fr-FR')} (avant : <b>${esc(fiche.baseAncienne.v)}</b>). <button type="button" class="linkbtn" id="baseOld">Rétablir</button> <button type="button" class="linkbtn" id="baseOk">OK</button></p>` : ''}${fiche.basePerception && fiche.baseAuto && fiche.base === fiche.basePerception ? '<p class="muted sm" style="margin:4px 0 0">Repris du PDF (« Base de perception » ou « Tarification »).</p>'
-          : !fiche.base && baseArt ? `<p class="muted sm" style="margin:4px 0 0">${fiche.basePerception ? 'Repris du PDF (« Base de perception » ou « Tarification »)' : `Repris du tableau de l’article${artNum ? ' ' + esc(artNum) : ''}${Lex.get(fiche.article) && !(fiche.bareme?.situations || []).length ? ' (Légifrance)' : ''}`} : enregistre la fiche pour le garder.</p>` : ''}</div>
+          : !fiche.base && baseArt ? `<p class="muted sm" style="margin:4px 0 0">${fiche.basePerception ? 'Repris du PDF (« Base de perception » ou « Tarification »)' : `Repris du tableau de l’article${artNum ? ' ' + esc(artNum) : ''}${Lex.get(fiche.article) && !(fiche.bareme?.situations || []).length ? ' (Légifrance)' : ''}`} : enregistre la fiche pour le garder.</p>` : ''}</div>`}
       </div>
       ${sec.listeFormalites === false ? `<div class="fblock"><label>Actes liés <span class="muted">(actes dont la liste de formalités contient celle-ci)</span></label><div id="actlies"><p class="muted">Recherche…</p></div></div>`
         : '<h4 class="fpart">2. Émoluments de formalités</h4><div class="fblock"><div id="fm"></div></div>'}
@@ -577,7 +577,7 @@ async function viewFolder(dir, opts) {
   }));
   /* tax projects: read, store the lines, fill the empty fields of the sheet */
   const updateFiche = async (fn) => { const f = (await readJSON(dir, FICHE_FILE)) || {}; fn(f); await writeFile(dir, FICHE_FILE, JSON.stringify(f, null, 2)); return f; };
-  const FIELDS = [...(sec.tarif === false ? [] : [['tarif', 'f_tarif']]), ['base', 'f_base'], ...(sec.droits === false ? [] : [['droits', 'f_droits']])];
+  const FIELDS = [...(sec.tarif === false ? [] : [['tarif', 'f_tarif']]), ...(sec.tarif === false ? [['base', 'f_base']] : []), ...(sec.droits === false ? [] : [['droits', 'f_droits']])];
   const readModels = async (list) => {
     if (formDirty) await saveForm();
     let read = 0, filled = false;
@@ -692,7 +692,7 @@ async function viewFolder(dir, opts) {
   async function saveForm() {
     const data = { ...((await readJSON(dir, FICHE_FILE)) || fiche), commentaires: $('#notes').value };
     if (taxe) {
-      if ($('#f_base').value !== (data.base || '')) { data.base = $('#f_base').value; data.baseAuto = false; delete data.baseAncienne; }
+      if ($('#f_base') && $('#f_base').value !== (data.base || '')) { data.base = $('#f_base').value; data.baseAuto = false; delete data.baseAncienne; }
       if ($('#f_tarif')) data.tarif = $('#f_tarif').value;
       if ($('#f_droits')) data.droits = $('#f_droits').value;
       if (fm) { data.formalitesListe = fm.read(); data.formalites = Formalites.text(data.formalitesListe); }
@@ -799,7 +799,7 @@ async function exportFolderPdf(dir, sec, title) {
     ${f.tableau || f.numero ? `<p class="meta">Correspondance au tarif : ${esc(f.tableau || `Tableau 5, n° ${f.numero}`)}</p>` : ''}
     ${arts.length ? `<h2>Articles de loi</h2><table class="kv">${arts.map((a, i) => `<tr><td>${i ? 'Cité' : 'Principal'}</td><td>${esc(a)}</td></tr>`).join('')}</table>` : ''}
     ${sec.tarif !== false && (f.bareme?.situations || []).length ? `<h2>Tarif selon la situation</h2><table>${f.bareme.situations.map((x) => `<tr><td>${esc(x.label)}</td><td>${esc(Bareme.summary({ situations: [x] }).replace(/^.*? : /, ''))}</td></tr>`).join('')}</table>` : ''}
-    ${sec.cat ? `<h2>Fiche de taxation</h2><table class="kv">${sec.tarif === false ? '' : kv('Tarif à utiliser', f.tarif)}${kv('Base des émoluments', f.base)}${sec.listeFormalites === false || (f.formalitesListe || []).length ? '' : kv('Émoluments de formalités possibles', f.formalites)}${sec.droits === false ? '' : kv('Droits de mutation', f.droits)}</table>` : ''}
+    ${sec.cat ? `<h2>Fiche de taxation</h2><table class="kv">${sec.tarif === false ? '' : kv('Tarif à utiliser', f.tarif)}${sec.tarif === false ? kv('Base des émoluments', f.base) : ''}${sec.listeFormalites === false || (f.formalitesListe || []).length ? '' : kv('Émoluments de formalités possibles', f.formalites)}${sec.droits === false ? '' : kv('Droits de mutation', f.droits)}</table>` : ''}
     ${sec.listeFormalites !== false && (f.formalitesListe || []).length ? `<h2>Émoluments de formalités possibles (${f.formalitesListe.length})</h2><table><tr><th>Code</th><th>Formalité</th><th class="r">Qté</th><th class="r">Prix unit. HT</th><th>Quand</th></tr>
       ${f.formalitesListe.map((x) => `<tr><td>${esc(x.code)}</td><td>${esc(x.libelle)}</td><td class="r">${x.qte ?? ''}</td><td class="r">${x.pu != null ? Taxe.eur(x.pu) : ''}</td><td>${x.cas === 'selon' ? 'Selon le cas' : 'Toujours'}</td></tr>`).join('')}</table>
       ${Formalites.total(f.formalitesListe, 'toujours') ? `<p>Total habituel : <b>${Taxe.eur(Formalites.total(f.formalitesListe, 'toujours'))}</b> HT</p>` : ''}` : ''}

@@ -73,7 +73,7 @@ const Bareme = (() => {
     }
     return { ok: false };
   }
-  const needs = (mode) => (mode === 'fraction' ? 'Émoluments de l’acte principal (€ HT)' : mode === 'pourcentage' || mode === 'tranches' ? 'Montant à indiquer (€)' : null);
+  const needs = (mode) => (mode === 'fraction' ? 'Émoluments de l’acte principal (€ HT)' : mode === 'pourcentage' || mode === 'tranches' ? 'Assiette de l’émolument (€)' : null);
   const hint = { fraction: 'ex. 1/4, 1/2, 1', fixe: 'ex. 26,41', pourcentage: 'ex. 0,5', tranches: 'ex. 0-6500:3.870;6500-17000:1.596;17000-60000:1.064;60000-:0.799', libre: '', autre: '' };
 
   /* editable block inside the tax sheet */
