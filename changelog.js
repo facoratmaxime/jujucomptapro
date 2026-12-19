@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '4.00', d: '2026-12-19', items: [
+    'Fiche d’un acte, plus compacte : le lien vers l’article sur Légifrance est directement sous le titre (la carte « Références » disparaît) ; le bouton « 🧮 Faire une pré-taxe » est sur la ligne « Catégorie », en taille normale.',
+  ], resout: [] },
   { v: '3.98', d: '2026-12-19', items: [
     'Fiche d’un acte : le bouton « 🧮 Faire une pré-taxe » est au milieu, en grand, sous le titre.',
     'Quand une situation suit un barème, il est présenté en tableau sous la situation (tranche d’assiette | taux), dans la fiche comme dans la pré-taxe.',
