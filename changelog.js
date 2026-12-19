@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.91', d: '2026-12-19', items: [
+    'Actes : les catégories (Immobilier, Droit de la famille, Divorce, Société, Autres actes) sont de nouveau sur une ligne en haut. Un clic sur une catégorie ouvre un menu déroulant avec ses actes en liste, chacun avec son étoile ☆, et ses pré-taxes 🧮 en tête. Un second clic ou ✕ le referme. En dessous, la liste de tous les actes reste affichée.',
+  ], resout: [] },
   { v: '3.90', d: '2026-12-19', items: [
     'Actes : les catégories sont présentées l’une sous l’autre (Immobilier, Droit de la famille, Divorce, Société, Autres actes, Tous les actes). Un clic sur une catégorie déroule ses actes en liste, avec ses pré-taxes 🧮 en tête ; un second clic la replie. « Tous les actes » est déroulé à l’ouverture.',
     'Chaque acte a une étoile ☆ au début de sa ligne : un clic l’ajoute à « Mes favoris » (★) sans ouvrir la fiche, un second clic l’en retire.',

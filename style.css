@@ -411,3 +411,6 @@ button.acch.open{border-color:var(--brand);background:var(--tint3)}
 .item .star{font-size:18px;line-height:1;color:var(--mute);padding:0 2px;cursor:pointer}
 .item .star.on{color:#f59e0b}
 .item .star:hover{color:#f59e0b}
+.famb .chev{font-size:11px;color:var(--mute)}button.famb.on .chev,button.famb.on .muted{color:inherit;opacity:.85}
+.famdrop{background:var(--card);border:1px solid var(--brand);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;margin:-4px 0 14px;max-height:60vh;overflow:auto}
+.famdh{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;color:var(--head)}
