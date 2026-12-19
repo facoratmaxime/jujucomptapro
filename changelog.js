@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.61', d: '2026-12-19', items: [
+    'Tickets : le ticket « Prochains actes de la pré-taxe » est clos ; les actes à émolument proportionnel continuent dans le ticket « NOUVELLE ORGANISATION ».',
+  ], resout: [
+    { t: 'cl-catalogue', m: 'Clos : les 54 pré-taxes sont reçues et les 11 actes à montant fixe sont dans la pré-taxe. Les actes à émolument proportionnel (donations, partages, apports, cessions, baux…) se poursuivent dans le ticket « NOUVELLE ORGANISATION », avec tes captures. Pour tes captures, je ne prendrai que l’acte et la colonne « Mode de calcul », pas les montants.' },
+  ] },
   { v: '3.60', d: '2026-12-18', items: [
     'Calendrier fiscal : une case à cocher devant chaque déclaration. Une fois cochée, l’échéance suivante s’affiche, et la case cochée se retrouve sur les autres appareils. Une échéance oubliée reste affichée en rouge une semaine.',
     'Calendrier fiscal : quand la date tombe un week-end ou un jour férié, l’échéance est avancée au jour ouvré précédent. IFU chaque mois le 15, plus la déclaration annuelle en janvier ; CRPCEN en janvier, avril, juillet et octobre.',
