@@ -195,7 +195,7 @@ function renderNav() {
     const tog = () => { const g = t.parentElement, o = !g.classList.contains('open'); $('#nav').querySelectorAll('.ng.open').forEach((x) => x.classList.remove('open')); g.classList.toggle('open', o); };
     t.onclick = tog; t.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
   });
-  $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
+  $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { if (b.dataset.id === 'actes') viewMulti.fam = ''; show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
   $('#home').onclick = () => { if (leave()) { viewHome(); $('#nav').classList.remove('open'); } };
   $('#todoNav').onclick = () => { if (leave()) { viewTaches(); $('#nav').classList.remove('open'); } };
   $('#tkNav').onclick = () => { if (leave()) { viewTickets(); $('#nav').classList.remove('open'); } };
@@ -364,7 +364,6 @@ async function viewMulti(sec, dir) {
   $('#q').value = q0;
   const actes = sec.id === 'actes';
   const saved = actes ? (await Shared.all('pretaxes', 'p:')).map((e) => e.v).sort((a, b) => b.maj - a.maj) : [];
-  if (actes && !viewMulti.fam) viewMulti.fam = 'immo';
   const drawFam = () => {
     if (!actes) return;
     $('#fam').innerHTML = [...FAMILLES.map((F) => [F.id, `${F.icon} ${F.nom}`]), ['autres', 'Autres actes'], ['tous', 'Tous les tarifs'], ['mes', `🧮 Mes pré-taxes${saved.length ? ' (' + saved.length + ')' : ''}`]]
@@ -418,6 +417,7 @@ async function viewMulti(sec, dir) {
   const draw = () => {
     const q = $('#q').value.trim().toLowerCase();
     if (actes) $('#stf').hidden = !q && viewMulti.fam !== 'tous';
+    if (actes && !q && !viewMulti.fam) { $('#lst').innerHTML = '<p class="muted famhint">Choisis une catégorie ci-dessus, ou cherche un acte.</p>'; return; }
     if (actes && !q && viewMulti.fam === 'mes') return drawMes();
     if (actes && !q && viewMulti.fam !== 'tous') return drawFamily();
     const f = items.filter((i) => (!viewMulti.st || statutOf(i.fiche) === viewMulti.st) && (!q || i.name.toLowerCase().includes(q) || JSON.stringify(i.fiche).toLowerCase().includes(q)));

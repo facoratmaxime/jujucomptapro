@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.78', d: '2026-12-19', items: [
+    'Actes : aucune catégorie n’est sélectionnée à l’ouverture. On choisit Immobilier, Droit de la famille, Divorce, Société… (ou on cherche un acte). Au retour d’une fiche ou d’une pré-taxe, la catégorie choisie est gardée.',
+  ], resout: [] },
   { v: '3.77', d: '2026-12-19', items: [
     'Prêt (vente + prêt et prêt seul) : deux choix « Prêt particulier » et « Prêt professionnel », aucun coché par défaut. Tant que le type de prêt n’est pas choisi, la pré-taxe ne se calcule pas et le rappelle.',
     'Prêt : la case « Pages de la copie exécutoire » est retirée. La copie exécutoire reste comptée sur la base du modèle (50 pages) ; l’écart éventuel est couvert par la provision sur débours. Les pré-taxes enregistrées gardent leur type de prêt.',
