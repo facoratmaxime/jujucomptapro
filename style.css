@@ -422,3 +422,5 @@ button.pstar.on,button.pstar:hover{color:#f59e0b}
 .c-sits{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}.csit{display:flex;gap:8px;align-items:flex-start;font-weight:400}.csit input{width:auto;margin-top:3px}
 .catrow{position:relative}.catrow .catpt{order:9;margin-left:auto}
 .csitm{display:block;font-size:12.5px;color:var(--brand-ink);font-weight:600;margin-top:2px}
+.ptcta{display:flex;justify-content:center;margin:4px 0 14px}.ptcta .catpt{font-size:16px;padding:11px 28px;border-radius:10px;box-shadow:var(--shadow)}
+table.btab{border-collapse:collapse;margin:6px 0 2px;font-size:13px;min-width:280px}table.btab th,table.btab td{border:1px solid var(--line);padding:3px 10px;text-align:left}table.btab th{background:var(--tint);color:var(--head);font-weight:600}table.btab td:last-child,table.btab th:last-child{text-align:right;white-space:nowrap}

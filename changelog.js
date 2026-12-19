@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.98', d: '2026-12-19', items: [
+    'Fiche d’un acte : le bouton « 🧮 Faire une pré-taxe » est au milieu, en grand, sous le titre.',
+    'Quand une situation suit un barème, il est présenté en tableau sous la situation (tranche d’assiette | taux), dans la fiche comme dans la pré-taxe.',
+  ], resout: [] },
   { v: '3.97', d: '2026-12-19', items: [
     'Fiche d’un acte : la carte « À faire pour ce dossier » est retirée (une fiche de tarif n’est pas un dossier client). Les tâches restent dans « À faire ».',
     'Fiche d’un acte : la ligne « Émolument fixe » et son montant sous les situations sont retirés, puisque le montant est déjà écrit sous chaque situation. Pour un barème, la case « Assiette » et le calcul restent.',
