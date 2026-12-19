@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.83', d: '2026-12-19', items: [
+    'Actes : la case de recherche garde une largeur suffisante sur les écrans moyens (elle était écrasée par les boutons).',
+  ], resout: [] },
   { v: '3.82', d: '2026-12-19', items: [
     '« Mes pré-taxes » quitte l’onglet Actes et revient dans le menu de gauche, sous Formalités : les pré-taxes enregistrées et les boutons pour en commencer une.',
     'Actes : à l’ouverture, la liste de tous les actes s’affiche (« Tous les actes », par ordre alphabétique). On choisit ensuite une catégorie si besoin.',
