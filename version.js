@@ -1,3 +1,3 @@
 // Updated by bump.sh at each release.
-self.APP_VERSION = '3.70';
-self.APP_BUILD = '2026-12-19T13:59:04+01:00';
+self.APP_VERSION = '3.71';
+self.APP_BUILD = '2026-12-19T14:07:36+01:00';

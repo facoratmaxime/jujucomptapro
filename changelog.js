@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.71', d: '2026-12-19', items: [
+    'Pré-taxe, remise totale : la troisième cotisation de 4 % s’appelle « Cotisation Chambre des notaires » (à côté de la CRPCEN et du CSN).',
+  ], resout: [] },
   { v: '3.70', d: '2026-12-19', items: [
     'Pré-taxe de vente, remise totale : les cotisations (3 × 4 %) sont calculées sur le sous-total HT brut (émoluments d’acte, formalités et honoraires), sans tenir compte de l’écrêtement, qui n’apparaît plus dans ce cas.',
   ], resout: [] },

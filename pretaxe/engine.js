@@ -111,8 +111,8 @@ const PT = (() => {
     ['revendre', 'Engagement de revendre dans les 5 ans : droit fixe 125 € (CGI, art. 1115)'], ['construire', 'Engagement de construire dans les 4 ans : droit fixe 125 € (CGI, art. 1594-0 G A)'],
     ['safer', 'Acquisition par la SAFER : exonération (CGI, art. 1028 ter)'], ['public', 'Acquisition par l’État ou une collectivité : exonération (CGI, art. 1042)']];
 
-  // contributions still due on waived fees (Justine 19/12/2026; the third one's name is to be confirmed)
-  const COTISATIONS = [['CRPCEN', 4], ['CSN', 4], ['professionnelle', 4]];
+  // contributions still due on waived fees (Justine 19/12/2026)
+  const COTISATIONS = [['CRPCEN', 4], ['CSN', 4], ['Chambre des notaires', 4]];
   function venteAncien(input, ctx = {}) {
     const v = { ...VENTE_DEFAUTS, ...input };
     if (input && input.provision === undefined && input.provisionPret !== undefined) v.provision = input.provisionPret; // saved before 3.41
@@ -198,7 +198,7 @@ const PT = (() => {
       // VAT counted per contribution, each rounded to the cent (Notafrais: 3 × 18,80 € = 56,40 €)
       tva = r2(cots.reduce((a, c) => a + r2(c.m * 0.20), 0));
       tvaDet = [...cots.map((c) => `20 % × ${eur(c.m)} (${c.lib}) = ${eur(r2(c.m * 0.20))}`)];
-      warn.push('Remise totale : les émoluments sont à zéro, mais les cotisations (3 × 4 % des émoluments) et leur TVA restent dues.');
+      warn.push('Remise totale : les émoluments sont à zéro, mais les cotisations (CRPCEN, CSN et Chambre des notaires, 4 % chacune) et leur TVA restent dues.');
     }
     // 5. VAT on fees
     lines.push({ k: 'tva', cat: 'etat', lib: v.remiseTotale ? 'TVA (20 %)' : 'TVA sur émoluments (20 %)', montant: tva, detail: tvaDet });
