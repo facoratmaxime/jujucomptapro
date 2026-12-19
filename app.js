@@ -250,6 +250,53 @@ async function show(sec) {
   return viewFiles(sec, dir);
 }
 
+/* ---------- acts known under another name ("renvois") ----------
+ * An act that is taxed with the tariff of a sheet named differently (e.g. "API suite dissolution de SCI").
+ * data/renvois.json: the links Claude read in Justine's Notafrais captures (shared by every study);
+ * Shared store "renvois": the tariff chosen or changed in the app, and the acts added by hand (per study). */
+const Renvois = (() => {
+  let seed = null;
+  const key = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  async function load() {
+    if (!seed) { try { seed = await (await fetch('data/renvois.json', { cache: 'no-cache' })).json(); } catch { seed = []; } }
+    const out = new Map(seed.map((r) => [key(r.nom), { ...r, k: key(r.nom), seed: true }]));
+    for (const e of await Shared.all('renvois', 'r:')) { const k = e.key.slice(2); out.set(k, { ...(out.get(k) || {}), ...e.v, k }); }
+    return [...out.values()].filter((r) => !r.retire).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  }
+  // the sheet whose principal or cited article is the one Notafrais gives for this act
+  const artMatch = (r, fiche) => { const n = Lex.numOf(r.article); return !!n && [fiche.article, ...(fiche.articlesAutres || [])].some((a) => Lex.numOf(a) === n); };
+  const target = (r, items) => (r.cible && items.find((i) => i.name === r.cible)) || (!r.cible && items.find((i) => artMatch(r, i.fiche))) || null;
+  const save = (r, v) => Shared.set('renvois', 'r:' + (r.k || key(r.nom)), { nom: r.nom, article: r.article || '', ...v });
+  return { load, target, artMatch, save, key };
+})();
+
+// choose (or change) the tariff sheet an act is taxed with
+async function viewRenvoiPick(r, items, sec, dir) {
+  rerender = null;
+  $('#main').innerHTML = `<div class="ftop"><button class="sec" id="back">← Retour</button><div class="fttl"><h2>${sec.icon} ${esc(r.nom)}</h2></div></div>
+    <div class="card"><p>Choisis le tarif avec lequel cet acte est taxé. Ensuite, un clic sur « ${esc(r.nom)} » dans la liste des actes ouvrira directement ce tarif.</p>
+      ${r.article ? `<p class="muted sm">Mode de calcul lu dans Notafrais : <b>${esc(r.article)}</b>${r.cible ? '' : ' (aucune fiche de la liste ne cite cet article)'}.</p>` : ''}
+      ${r.cible ? `<p class="muted sm">Tarif actuel : <b>${esc(r.cible)}</b>.</p>` : ''}
+      <input type="search" id="rq" class="grow" placeholder="Rechercher un tarif…" style="width:100%"></div>
+    <div class="list" id="rl"></div>
+    <p>${r.seed && !r.cible ? '' : '<button class="ghost small" id="rdel">Retirer cet acte de la liste</button>'}</p>`;
+  $('#back').onclick = () => viewMulti(sec, dir);
+  const draw = () => {
+    const q = $('#rq').value.trim().toLowerCase();
+    const f = items.filter((i) => !q || i.name.toLowerCase().includes(q) || String(i.fiche.article || '').toLowerCase().includes(q) || String(i.fiche.numero || '') === q);
+    $('#rl').innerHTML = f.map((i) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span><span class="art">${esc(i.fiche.article || '')}</span></button>`).join('') || '<p class="muted">Aucun tarif trouvé.</p>';
+    $('#rl').querySelectorAll('.item').forEach((b) => (b.onclick = async () => {
+      const i = items[+b.dataset.k]; await Renvois.save(r, { cible: i.name }); toast(`« ${r.nom} » renvoie maintenant à « ${i.name} » ✓`);
+      viewFolder(i.handle, { title: i.name, sec, back: () => viewMulti(sec, dir) });
+    }));
+  };
+  $('#rq').oninput = draw; draw();
+  const del = $('#rdel'); if (del) del.onclick = async () => {
+    if (!confirm(`Retirer « ${r.nom} » de la liste des actes ?`)) return;
+    await Renvois.save(r, r.seed ? { cible: '' } : { retire: true }); viewMulti(sec, dir);
+  };
+}
+
 /* ---------- sections with sub-folders (Actes, Formalités, Circulaires) ---------- */
 async function loadList(dir) {
   const items = [];
@@ -264,12 +311,13 @@ async function viewMulti(sec, dir) {
   rerender = () => viewMulti(sec, dir);
   if (!$('#lst')) $('#main').innerHTML = `<p class="muted">Chargement…</p>`;
   const items = await loadList(dir);
+  const renvois = sec.id === 'actes' ? await Renvois.load() : [];
   const intro = sec.cat ? 'Importe les PDF : le nom de chaque dossier est lu automatiquement dans le titre du PDF.' : 'Importe les PDF : un dossier est créé pour chacun, nommé d’après le fichier.';
   $('#main').innerHTML = `<h2 class="${sec.kind ? 'khead kh-' + sec.kind : ''}">${sec.icon ? sec.icon + ' ' : ''}${esc(sec.nom)} <span class="muted">(${items.length})</span></h2>
     <div class="card"><div class="row">
       <input type="search" id="q" class="grow" placeholder="Rechercher un acte, un mot des notes, un tarif…">
       <label class="btn">Importer des PDF<input type="file" id="imp" accept="application/pdf" multiple hidden></label>
-      <button class="sec" id="newf">Nouveau dossier</button></div>
+      <button class="sec" id="newf">Nouveau dossier</button>${sec.id === 'actes' ? '<button class="sec" id="newr" title="Un acte taxé avec le tarif d’une autre fiche">Acte sous un autre nom</button>' : ''}</div>
       <p class="muted" style="margin:8px 0 0">${intro}</p></div>
     <div class="stf" id="stf"></div>
     <div class="list" id="lst"></div>`;
@@ -285,10 +333,23 @@ async function viewMulti(sec, dir) {
     const q = $('#q').value.trim().toLowerCase();
     const f = items.filter((i) => (!viewMulti.st || statutOf(i.fiche) === viewMulti.st) && (!q || i.name.toLowerCase().includes(q) || JSON.stringify(i.fiche).toLowerCase().includes(q)));
     $('#lst').innerHTML = f.map((i) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span><span class="art">${esc(i.fiche.article || '')}</span>${statutBadge(i.fiche)}</button>`).join('') || '<p class="muted">Aucun résultat.</p>';
-    $('#lst').querySelectorAll('.item').forEach((b) => (b.onclick = () => { const i = items[+b.dataset.k]; viewFolder(i.handle, { title: i.name, sec, back: () => viewMulti(sec, dir) }); }));
+    // acts taxed with another sheet's tariff, shown with the sheets (not under a status filter)
+    const rv = viewMulti.st ? [] : renvois.filter((r) => { const t = Renvois.target(r, items); return !q || r.nom.toLowerCase().includes(q) || (t && t.name.toLowerCase().includes(q)) || String(r.article || '').toLowerCase().includes(q); });
+    if (rv.length && !f.length) $('#lst').innerHTML = '';
+    if (rv.length) $('#lst').insertAdjacentHTML('beforeend', `<h3 class="grp">Actes taxés avec le tarif d’une autre fiche <span class="muted">(${rv.length})</span></h3>` + rv.map((r) => { const t = Renvois.target(r, items);
+      return `<button class="item renvoi" data-r="${esc(r.k)}"><span class="n">↪</span><span class="t">${esc(r.nom)}</span><span class="art">${t ? '→ ' + esc(t.name) : '<span class="rvnone">tarif à choisir</span>'}</span><span class="rved" data-re="${esc(r.k)}" title="Changer le tarif">✎</span></button>`; }).join(''));
+    $('#lst').querySelectorAll('.item').forEach((b) => (b.onclick = () => {
+      if (b.dataset.r != null) { const r = renvois.find((x) => x.k === b.dataset.r), t = Renvois.target(r, items);
+        return t ? viewFolder(t.handle, { title: t.name, sec, back: () => viewMulti(sec, dir) }) : viewRenvoiPick(r, items, sec, dir); }
+      const i = items[+b.dataset.k]; viewFolder(i.handle, { title: i.name, sec, back: () => viewMulti(sec, dir) }); }));
+    $('#lst').querySelectorAll('[data-re]').forEach((e) => (e.onclick = (ev) => { ev.stopPropagation(); viewRenvoiPick(renvois.find((x) => x.k === e.dataset.re), items, sec, dir); }));
   };
   $('#q').oninput = draw; drawStf(); draw();
   $('#imp').onchange = (e) => importPdfs(sec, dir, [...e.target.files]);
+  if ($('#newr')) $('#newr').onclick = () => {
+    const n = (prompt('Nom de l’acte (tel qu’on le cherche, ex. « API suite dissolution de SCI ») :') || '').trim(); if (!n) return;
+    viewRenvoiPick(renvois.find((r) => r.k === Renvois.key(n)) || { nom: n, k: Renvois.key(n) }, items, sec, dir);
+  };
   $('#newf').onclick = async () => {
     const n = prompt('Nom du nouveau dossier :'); if (!n) return;
     await sub(dir, safeName(n)); viewMulti(sec, dir);
@@ -383,6 +444,7 @@ async function viewFolder(dir, opts) {
   const tabRef = (fiche.tableauAuto === false && fiche.tableau) || titleRef || fiche.tableau || '';
   const fileRow = (h, i, attr, icon) => `<div class="file"><a data-${attr}="${i}">${icon} ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted" title="Sera téléchargé à la prochaine synchro">☁</span>' : ''}<button class="ghost del" data-d${attr}="${i}" title="Supprimer">🗑</button></div>`;
   const two = taxe; // act / formality: two columns on wide screens
+  const rvHere = back && sec.id === 'actes' ? (await Renvois.load()).filter((r) => (r.cible ? r.cible === title : Renvois.artMatch(r, fiche))) : [];
   $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
       <div class="fttl"><h2>${sec.badge ? `<span class="kbadge kb-${sec.kind}">${sec.icon} ${sec.badge}</span>` : ''}${esc(title)}</h2>
         ${back ? `<div class="fmeta"><select id="f_statut" class="stsel st-${statutOf(fiche)}" title="Statut de la fiche">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${fiche.statut ? '' : '<span class="muted sm">statut proposé automatiquement</span>'}</div>` : ''}</div>
@@ -390,6 +452,7 @@ async function viewFolder(dir, opts) {
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
+    ${rvHere.length ? `<p class="rvhere">↪ Ce tarif sert aussi pour : ${rvHere.map((r) => `<b>${esc(r.nom)}</b>`).join(' · ')}</p>` : ''}
     <div class="fgrid ${two ? 'two' : ''}"><div class="fcol">
     ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}</p>` : ''}
     ${taxe ? `<div class="card"><h3>Références</h3>

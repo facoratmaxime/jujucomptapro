@@ -385,3 +385,8 @@ b.late{color:#b42318}
 .ech td.r{white-space:nowrap}
 .ech td.ck{width:28px;padding-right:0}.ech input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--brand)}
 .ech tr.passee td{background:#fdecec}
+.item.renvoi .n{color:var(--mute)}
+.item .rved{margin-left:8px;color:var(--mute);padding:0 4px;border-radius:4px}
+.item .rved:hover{background:var(--line)}
+.rvnone{color:#b45309}
+.rvhere{margin:0 0 10px;font-size:13px;color:var(--mute)}

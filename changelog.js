@@ -1,5 +1,11 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.63', d: '2026-12-19', items: [
+    'Actes : nouvelle rubrique « Actes taxés avec le tarif d’une autre fiche » en bas de la liste. Un clic sur l’acte ouvre directement la fiche du tarif. Premier acte : « API suite dissolution de SCI ». La recherche trouve aussi ces actes.',
+    'Actes : bouton « Acte sous un autre nom » pour en ajouter soi-même, et ✎ sur chaque ligne pour changer le tarif. La fiche du tarif indique « Ce tarif sert aussi pour : … ».',
+  ], resout: [
+    { t: '707ffcad', ouvert: true, pour: 'Justine', m: 'Premier essai avec ta capture : « API suite dissolution de SCI » est dans l’onglet Actes, en bas de la liste (rubrique « Actes taxés avec le tarif d’une autre fiche »). Un clic dessus ouvre la fiche du tarif. Une question : Notafrais indique « Art. A. 444-163-5 », mais cet article n’existe pas dans le tarif sur Légifrance (l’A. 444-163, ce sont les actes complémentaires à 75,46 €). Je n’ai donc pas pu relier l’acte tout seul. La première fois, clique dessus et choisis la fiche du tarif à appliquer : ce choix est gardé et synchronisé. Dis-moi quel tarif tu as choisi, et si ça te convient pour les autres captures.' },
+  ] },
   { v: '3.62', d: '2026-12-19', items: [
     'Tickets : « Décomptes vendeur / acquéreur » passe en « Plus tard » : on se concentre sur la pré-taxe pour l’instant.',
   ], resout: [
