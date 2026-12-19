@@ -5,7 +5,7 @@
 'use strict';
 
 const SECTIONS = [
-  { id: 'actes', nom: 'Actes', type: 'multi', cat: 'Actes', kind: 'acte', badge: 'Acte', icon: '📜' },
+  { id: 'actes', nom: 'Actes', type: 'multi', cat: 'Actes', kind: 'acte', badge: 'Acte', icon: '📜', taches: false },
   { id: 'formalites', nom: 'Formalités', type: 'multi', cat: 'Formalités', kind: 'formalite', badge: 'Formalité', icon: '🧾', droits: false, listeFormalites: false, tarif: false, modeles: false, journal: false, taches: false },
   { id: 'dg', nom: 'Dispositions générales', type: 'flat' },
   { id: 'reglements', nom: 'Règlements', type: 'flat' },

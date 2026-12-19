@@ -113,7 +113,7 @@ const Bareme = (() => {
         <div class="b-pastebox" hidden><textarea rows="5" placeholder="Colle ici le texte de l’article copié sur Légifrance (ex. « L'antichrèse et le cautionnement par acte séparé … donnent lieu à la perception : 1° … 2° … 3° … »)"></textarea>
           <p><button type="button" class="small b-go">Analyser le texte</button> <span class="muted sm">Remplace les situations actuelles.</span></p></div>`;
       const keepIn = box.querySelector('.c-in')?.value || '', keepSit = box.querySelector('.c-sit')?.value || '0', wasOpen = box.querySelector('.bedit')?.open;
-      box.innerHTML = `${incomplet ? `<p class="bprop">⚠ Le barème enregistré semble incomplet : il manque la dernière tranche lue sur Légifrance. <button type="button" class="sec small b-fix">Compléter le barème</button></p>` : ''}${rows.length ? `<div class="calc emacte">${rows.length > 1 ? `<label>Situation</label><div class="c-sits">${rows.map((r, i) => `<label class="csit"><input type="radio" name="csit" value="${i}"><span>${esc(r.label || 'Situation ' + (i + 1))}<span class="csitm">${esc(describe(r))}</span></span></label>`).join('')}</div><input type="hidden" class="c-sit" value="0">` : `<input type="hidden" class="c-sit" value="0"><p class="muted sm" style="margin:0">${esc(rows[0].label || '')}</p>`}
+      box.innerHTML = `${incomplet ? `<p class="bprop">⚠ Le barème enregistré semble incomplet : il manque la dernière tranche lue sur Légifrance. <button type="button" class="sec small b-fix">Compléter le barème</button></p>` : ''}${rows.length ? `<div class="calc emacte">${rows.length > 1 ? `<label>Situation</label><div class="c-sits">${rows.map((r, i) => `<label class="csit"><input type="radio" name="csit" value="${i}"><span>${esc(r.label || 'Situation ' + (i + 1))}<span class="csitm">${esc(describe(r))}</span></span></label>`).join('')}</div><input type="hidden" class="c-sit" value="0">` : `<input type="hidden" class="c-sit" value="0"><p class="muted sm" style="margin:0">${esc(rows[0].label || '')}<span class="csitm">${esc(describe(rows[0]))}</span></p>`}
           <label class="c-lab"></label><div class="row"><input type="text" inputmode="decimal" class="c-in" value="${esc(keepIn)}"><span class="c-out"></span></div></div>`
         : '<p class="muted">Aucun tarif défini pour cet acte : renseigne le barème ci-dessous.</p>'}
         <details class="bedit" ${!rows.length || proposed || wasOpen ? 'open' : ''}><summary>Barème appliqué <span class="muted sm">(${rows.length} situation(s), modifiable)</span></summary>${editor}</details>`;
@@ -144,6 +144,8 @@ const Bareme = (() => {
         const s = box.querySelector('.c-sit'); if (!s) return;
         const r = rows[+s.value] || rows[0], need = needs(r.mode);
         box.querySelector('.c-in').hidden = !need;
+        // the fixed amount is already written under its situation: no second « Émolument fixe » line
+        box.querySelector('.c-lab').hidden = !need; box.querySelector('.c-out').hidden = !need;
         box.querySelector('.c-lab').textContent = need || (r.mode === 'fixe' ? 'Émolument fixe' : r.mode === 'libre' ? 'Honoraires libres : pas de calcul.' : 'Voir le texte de l’article');
         box.querySelector('.c-in').placeholder = r.mode === 'tranches' ? 'ex. 250 000' : '';
         const c = compute(r, box.querySelector('.c-in').value);

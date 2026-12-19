@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.97', d: '2026-12-19', items: [
+    'Fiche d’un acte : la carte « À faire pour ce dossier » est retirée (une fiche de tarif n’est pas un dossier client). Les tâches restent dans « À faire ».',
+    'Fiche d’un acte : la ligne « Émolument fixe » et son montant sous les situations sont retirés, puisque le montant est déjà écrit sous chaque situation. Pour un barème, la case « Assiette » et le calcul restent.',
+  ], resout: [] },
   { v: '3.96', d: '2026-12-19', items: [
     'Sous chaque situation d’un tarif, l’émolument correspondant est indiqué (ex. « 26,41 € HT » pour l’abandon par acte séparé ; « Barème : 1,935 % de 0 à 6 500 € ; … » pour l’abandon accepté), dans la fiche comme dans la pré-taxe.',
   ], resout: [] },
