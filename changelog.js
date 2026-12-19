@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.94', d: '2026-12-19', items: [
+    'Quand un acte a plusieurs tarifs (situations 1°, 2°…), ils sont affichés directement, les uns sous les autres, avec une case à cocher pour chacun, au lieu d’un menu déroulant. Dans la fiche comme dans la pré-taxe.',
+    '« Faire une pré-taxe » reprend la situation et l’assiette choisies dans la fiche.',
+  ], resout: [] },
   { v: '3.93', d: '2026-12-19', items: [
     'Pré-taxes : les mentions « droits seuls » et « honoraires en plus » sont retirées des noms (Promesse de vente, Location-gérance, Option du conjoint survivant, Quasi-usufruit).',
     'Case « Honoraires (€ HT) » sous le montant tarifé : pour la promesse de vente et la location-gérance, et dans toute pré-taxe faite depuis une fiche (ex. règlement de copropriété : on choisit le tarif, puis on saisit les honoraires). Le montant est hors taxe et la TVA de 20 % s’ajoute.',

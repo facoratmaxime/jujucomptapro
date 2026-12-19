@@ -102,11 +102,12 @@ const Bareme = (() => {
         <div class="b-pastebox" hidden><textarea rows="5" placeholder="Colle ici le texte de l’article copié sur Légifrance (ex. « L'antichrèse et le cautionnement par acte séparé … donnent lieu à la perception : 1° … 2° … 3° … »)"></textarea>
           <p><button type="button" class="small b-go">Analyser le texte</button> <span class="muted sm">Remplace les situations actuelles.</span></p></div>`;
       const keepIn = box.querySelector('.c-in')?.value || '', keepSit = box.querySelector('.c-sit')?.value || '0', wasOpen = box.querySelector('.bedit')?.open;
-      box.innerHTML = `${incomplet ? `<p class="bprop">⚠ Le barème enregistré semble incomplet : il manque la dernière tranche lue sur Légifrance. <button type="button" class="sec small b-fix">Compléter le barème</button></p>` : ''}${rows.length ? `<div class="calc emacte">${rows.length > 1 ? `<label>Situation</label><select class="c-sit">${rows.map((r, i) => `<option value="${i}">${esc(r.label || 'Situation ' + (i + 1))}</option>`).join('')}</select>` : `<input type="hidden" class="c-sit" value="0"><p class="muted sm" style="margin:0">${esc(rows[0].label || '')}</p>`}
+      box.innerHTML = `${incomplet ? `<p class="bprop">⚠ Le barème enregistré semble incomplet : il manque la dernière tranche lue sur Légifrance. <button type="button" class="sec small b-fix">Compléter le barème</button></p>` : ''}${rows.length ? `<div class="calc emacte">${rows.length > 1 ? `<label>Situation</label><div class="c-sits">${rows.map((r, i) => `<label class="csit"><input type="radio" name="csit" value="${i}"> ${esc(r.label || 'Situation ' + (i + 1))}</label>`).join('')}</div><input type="hidden" class="c-sit" value="0">` : `<input type="hidden" class="c-sit" value="0"><p class="muted sm" style="margin:0">${esc(rows[0].label || '')}</p>`}
           <label class="c-lab"></label><div class="row"><input type="text" inputmode="decimal" class="c-in" value="${esc(keepIn)}"><span class="c-out"></span></div></div>`
         : '<p class="muted">Aucun tarif défini pour cet acte : renseigne le barème ci-dessous.</p>'}
         <details class="bedit" ${!rows.length || proposed || wasOpen ? 'open' : ''}><summary>Barème appliqué <span class="muted sm">(${rows.length} situation(s), modifiable)</span></summary>${editor}</details>`;
-      if (box.querySelector('select.c-sit')) box.querySelector('select.c-sit').value = rows[+keepSit] ? keepSit : '0';
+      { const k = rows[+keepSit] ? keepSit : '0', h = box.querySelector('.c-sit'); if (h) h.value = k;
+        box.querySelectorAll('input[name=csit]').forEach((r) => { r.checked = r.value === k; r.onchange = () => { h.value = r.value; calc(); }; }); }
       box.querySelectorAll('.brow').forEach((el) => {
         const i = +el.dataset.i;
         el.querySelector('.b-lab').oninput = (e) => { rows[i].label = e.target.value; onDirty(); };

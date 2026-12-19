@@ -419,3 +419,4 @@ button.pstar{background:none;border:none;padding:2px 4px;font-size:18px;line-hei
 button.pstar.on,button.pstar:hover{color:#f59e0b}
 .item.ptrowfav{cursor:pointer;gap:8px}.item.ptrowfav .t{font-weight:500;color:var(--brand-ink)}
 .famtar{margin-top:10px}.famtar summary{cursor:pointer;margin:0 0 6px}
+.c-sits{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}.csit{display:flex;gap:8px;align-items:flex-start;font-weight:400}.csit input{width:auto;margin-top:3px}

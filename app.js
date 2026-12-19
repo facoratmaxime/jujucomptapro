@@ -833,7 +833,7 @@ async function viewFolder(dir, opts) {
       if (!leave()) return; viewPretaxeActe.from = 'actes';
       if (calcF) return viewPretaxeActe(calcF.acte, undefined, calcF.preset); // a dedicated pre-tax exists (sale, loan, fixed-fee acts)
       const situations = (bm ? bm.read()?.situations : null) || fiche.bareme?.situations || (Lex.get(fiche.article) ? Bareme.parse(Lex.get(fiche.article).text) : []);
-      viewPretaxeActe('fiche', undefined, { ficheNom: title, article: fiche.article || '', situations: situations.map(({ label, mode, valeur }) => ({ label, mode, valeur })), sit: '0' });
+      viewPretaxeActe('fiche', undefined, { ficheNom: title, article: fiche.article || '', situations: situations.map(({ label, mode, valeur }) => ({ label, mode, valeur })), sit: $('#bm .c-sit')?.value || '0', assiette: $('#bm .c-in')?.value || '' }); // the situation and base chosen in the sheet
     };
     if ($('#lexFix')) $('#lexFix').onclick = async () => { const a = $('#lexFix').dataset.a;
       await updateFiche((f) => { f.articlesAutres = [f.article, ...(f.articlesAutres || [])].filter((x) => x && Lex.numOf(x) !== a).slice(0, 5); f.article = 'C. com., art. A. ' + a.slice(1); f.articleAuto = false; });
