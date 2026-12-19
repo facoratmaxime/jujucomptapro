@@ -68,8 +68,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
         ${ptDmtoNote()}
         <label>Taux départemental à appliquer, si différent (%)</label><input type="text" name="tauxDept" inputmode="decimal" value="${esc(v.tauxDept)}" placeholder="automatique">
         <label>Primo-accédant ${ptH('primo')}</label>${ptAide('primo')}${ptRadio('primo', [['false', 'Non'], ['true', 'Oui']], v.primo)}
-        <div class="ptsub" data-if="primo"><label>Quote-part du prix pour le primo-accédant (%)</label><input type="text" name="quotePrimo" inputmode="decimal" value="${esc(v.quotePrimo)}">
-          <label>Taux pour les primo-accédants (%)</label><input type="text" name="tauxPrimo" inputmode="decimal" value="${esc(v.tauxPrimo)}" placeholder="taux de droit commun du département"></div>
+        <div class="ptsub" data-if="primo"><label>Quote-part du prix pour le primo-accédant (%)</label><input type="text" name="quotePrimo" inputmode="decimal" value="${esc(v.quotePrimo)}"></div>
       </fieldset>
       <fieldset><legend>Données</legend>
         <label>Régime des droits ${ptH('regime')}</label>${ptAide('regime')}<select name="regime">${PT.REGIMES.map(([k, l]) => `<option value="${k}" ${PT.ptRegime(v) === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>

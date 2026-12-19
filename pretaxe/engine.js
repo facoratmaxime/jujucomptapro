@@ -101,7 +101,7 @@ const PT = (() => {
 
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
-    dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tauxPrimo: '', tarif: '2021', regime: '', usage: 'habitation', acquereur: 'aucun', bien: 'copro',
+    dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tarif: '2021', regime: '', usage: 'habitation', acquereur: 'aucun', bien: 'copro',
     revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   // duties regime (Justine, ticket #7: a drop-down, the usual case first); pré-taxes saved before 3.59 had two separate choices
@@ -210,7 +210,7 @@ const PT = (() => {
     } else {
       let dpt;
       if (v.primo && tauxDept > 4.5) {
-        const q = Math.min(Math.max(num(v.quotePrimo), 0), 100) / 100, tp = num(v.tauxPrimo) || dep?.droitCommun || 4.5; // first-time buyers: the department's ordinary rate (CGI 1594 D)
+        const q = Math.min(Math.max(num(v.quotePrimo), 0), 100) / 100, tp = dep?.droitCommun || 4.5; // first-time buyers: the department's ordinary rate (CGI 1594 D)
         const a = immeuble * q * tp / 100, b = immeuble * (1 - q) * tauxDept / 100; dpt = a + b;
         det.push(`Droit départemental : ${eur(immeuble * q)} × ${pct(tp)} (primo-accédant)` + (q < 1 ? ` + ${eur(immeuble * (1 - q))} × ${pct(tauxDept)}` : '') + ` = ${eur(dpt)}`);
       } else {

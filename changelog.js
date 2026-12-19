@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.68', d: '2026-12-19', items: [
+    'Pré-taxe de vente : la case « Taux pour les primo-accédants » est retirée. Le taux de droit commun du département (4,50 % presque partout) est pris automatiquement dans le tableau de la DGFiP. Restent « Primo-accédant : oui / non » et la quote-part du prix.',
+  ], resout: [] },
   { v: '3.67', d: '2026-12-19', items: [
     'La pré-taxe « Frais préalables d’une vente » passe d’Actes › Immobilier › Ventes à l’onglet Formalités (bouton en haut de la liste).',
   ], resout: [] },
