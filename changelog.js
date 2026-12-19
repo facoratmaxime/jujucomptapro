@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.96', d: '2026-12-19', items: [
+    'Sous chaque situation d’un tarif, l’émolument correspondant est indiqué (ex. « 26,41 € HT » pour l’abandon par acte séparé ; « Barème : 1,935 % de 0 à 6 500 € ; … » pour l’abandon accepté), dans la fiche comme dans la pré-taxe.',
+  ], resout: [] },
   { v: '3.95', d: '2026-12-19', items: [
     'Fiche d’un acte : un seul bouton « 🧮 Faire une pré-taxe », à droite de la ligne « Catégorie ». Il est retiré de la fiche de taxation et des boutons du haut.',
   ], resout: [] },

@@ -171,7 +171,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
 function ptFormFiche(v) {
   const s = v.situations || [];
   return `<fieldset><legend>${esc(v.ficheNom || 'Acte')}</legend>${v.article ? `<p class="muted sm">${esc(v.article)}</p>` : ''}
-      ${s.length > 1 ? `<label>Situation</label>${ptRadio('sit', s.map((x, i) => [String(i), esc(x.label || 'Situation ' + (i + 1))]), String(v.sit ?? 0))}` : `<input type="hidden" name="sit" value="0"><p class="muted sm">${esc(s[0]?.label || '')}</p>`}
+      ${s.length > 1 ? `<label>Situation</label>${ptRadio('sit', s.map((x, i) => [String(i), `<span>${esc(x.label || 'Situation ' + (i + 1))}<span class="csitm">${esc(typeof Bareme !== 'undefined' ? Bareme.describe(x) : '')}</span></span>`]), String(v.sit ?? 0))}` : `<input type="hidden" name="sit" value="0"><p class="muted sm">${esc(s[0]?.label || '')}${s[0] && typeof Bareme !== 'undefined' ? ' — ' + esc(Bareme.describe(s[0])) : ''}</p>`}
       <div data-if="assiette"><label id="assLab">Assiette de l’émolument (€)</label><input type="text" name="assiette" inputmode="decimal" value="${esc(v.assiette)}"></div>
       <label>Honoraires (€ HT) <span class="muted sm">s’il y en a en plus du tarif ; montant hors taxe, la TVA de 20 % s’ajoute</span></label><input type="text" name="honoraires" inputmode="decimal" value="${esc(v.honoraires ?? '')}" placeholder="0"></fieldset>
     <fieldset><legend>Formalités, droits et débours</legend>

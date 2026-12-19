@@ -421,3 +421,4 @@ button.pstar.on,button.pstar:hover{color:#f59e0b}
 .famtar{margin-top:10px}.famtar summary{cursor:pointer;margin:0 0 6px}
 .c-sits{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}.csit{display:flex;gap:8px;align-items:flex-start;font-weight:400}.csit input{width:auto;margin-top:3px}
 .catrow{position:relative}.catrow .catpt{order:9;margin-left:auto}
+.csitm{display:block;font-size:12.5px;color:var(--brand-ink);font-weight:600;margin-top:2px}

@@ -73,6 +73,17 @@ const Bareme = (() => {
     }
     return { ok: false };
   }
+  // the fee of a situation in words, shown under each choice: « 26,41 € HT », « Barème : 1,935 % de 0 à 6 500 € ; … », « 1/4 des émoluments de l’acte principal »
+  function describe(r) {
+    const v = String(r?.valeur ?? ''), n = (x) => Number(x).toLocaleString('fr-FR');
+    if (r.mode === 'fixe') return num(v) != null ? eur(num(v)) + ' HT' : 'Montant fixe';
+    if (r.mode === 'fraction') return `${v || '?'} des émoluments de l’acte principal`;
+    if (r.mode === 'pourcentage') return `${v.replace('.', ',')} % de l’assiette`;
+    if (r.mode === 'tranches') return 'Barème : ' + v.split(';').filter(Boolean).map((t) => { const m = t.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)?\s*:\s*(\d+(?:[.,]\d+)?)$/); if (!m) return t;
+      return `${String(m[3]).replace('.', ',')} % ${m[2] ? `de ${n(m[1])} à ${n(m[2])} €` : `au-delà de ${n(m[1])} €`}`; }).join(' ; ');
+    if (r.mode === 'libre') return 'Honoraires libres';
+    return 'Voir le texte de l’article';
+  }
   const needs = (mode) => (mode === 'fraction' ? 'Émoluments de l’acte principal (€ HT)' : mode === 'pourcentage' || mode === 'tranches' ? 'Assiette de l’émolument (€)' : null);
   const hint = { fraction: 'ex. 1/4, 1/2, 1', fixe: 'ex. 26,41', pourcentage: 'ex. 0,5', tranches: 'ex. 0-6500:3.870;6500-17000:1.596;17000-60000:1.064;60000-:0.799', libre: '', autre: '' };
 
@@ -102,7 +113,7 @@ const Bareme = (() => {
         <div class="b-pastebox" hidden><textarea rows="5" placeholder="Colle ici le texte de l’article copié sur Légifrance (ex. « L'antichrèse et le cautionnement par acte séparé … donnent lieu à la perception : 1° … 2° … 3° … »)"></textarea>
           <p><button type="button" class="small b-go">Analyser le texte</button> <span class="muted sm">Remplace les situations actuelles.</span></p></div>`;
       const keepIn = box.querySelector('.c-in')?.value || '', keepSit = box.querySelector('.c-sit')?.value || '0', wasOpen = box.querySelector('.bedit')?.open;
-      box.innerHTML = `${incomplet ? `<p class="bprop">⚠ Le barème enregistré semble incomplet : il manque la dernière tranche lue sur Légifrance. <button type="button" class="sec small b-fix">Compléter le barème</button></p>` : ''}${rows.length ? `<div class="calc emacte">${rows.length > 1 ? `<label>Situation</label><div class="c-sits">${rows.map((r, i) => `<label class="csit"><input type="radio" name="csit" value="${i}"> ${esc(r.label || 'Situation ' + (i + 1))}</label>`).join('')}</div><input type="hidden" class="c-sit" value="0">` : `<input type="hidden" class="c-sit" value="0"><p class="muted sm" style="margin:0">${esc(rows[0].label || '')}</p>`}
+      box.innerHTML = `${incomplet ? `<p class="bprop">⚠ Le barème enregistré semble incomplet : il manque la dernière tranche lue sur Légifrance. <button type="button" class="sec small b-fix">Compléter le barème</button></p>` : ''}${rows.length ? `<div class="calc emacte">${rows.length > 1 ? `<label>Situation</label><div class="c-sits">${rows.map((r, i) => `<label class="csit"><input type="radio" name="csit" value="${i}"><span>${esc(r.label || 'Situation ' + (i + 1))}<span class="csitm">${esc(describe(r))}</span></span></label>`).join('')}</div><input type="hidden" class="c-sit" value="0">` : `<input type="hidden" class="c-sit" value="0"><p class="muted sm" style="margin:0">${esc(rows[0].label || '')}</p>`}
           <label class="c-lab"></label><div class="row"><input type="text" inputmode="decimal" class="c-in" value="${esc(keepIn)}"><span class="c-out"></span></div></div>`
         : '<p class="muted">Aucun tarif défini pour cet acte : renseigne le barème ci-dessous.</p>'}
         <details class="bedit" ${!rows.length || proposed || wasOpen ? 'open' : ''}><summary>Barème appliqué <span class="muted sm">(${rows.length} situation(s), modifiable)</span></summary>${editor}</details>`;
@@ -157,5 +168,5 @@ const Bareme = (() => {
     if (l.length === 1) return one(l[0]);
     return l.map((s) => `${s.label.replace(/\s+/g, ' ').slice(0, 60)} : ${one(s)}`).join(' ; ');
   }
-  return { parse, compute, mount, summary, baseText, MODES };
+  return { parse, compute, mount, summary, baseText, describe, MODES };
 })();
