@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.88', d: '2026-12-19', items: [
+    'Fiche d’un acte : le bouton « 🔗 Lien » est retiré aussi.',
+  ], resout: [] },
   { v: '3.87', d: '2026-12-19', items: [
     'Fiche d’un acte : les boutons « Renommer » et « Supprimer » sont retirés (les fiches de tarif ne se modifient pas). Ils restent pour les pré-taxes enregistrées et dans les autres rubriques.',
   ], resout: [] },
