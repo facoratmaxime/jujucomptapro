@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '4.01', d: '2026-12-19', items: [
+    'Fiche d’un acte : la partie « Droits d’enregistrement » est retirée (les droits se saisissent dans la pré-taxe). Ce qui y était noté reste enregistré.',
+  ], resout: [] },
   { v: '4.00', d: '2026-12-19', items: [
     'Fiche d’un acte, plus compacte : le lien vers l’article sur Légifrance est directement sous le titre (la carte « Références » disparaît) ; le bouton « 🧮 Faire une pré-taxe » est sur la ligne « Catégorie », en taille normale.',
   ], resout: [] },

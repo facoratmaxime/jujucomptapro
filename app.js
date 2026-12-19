@@ -640,7 +640,7 @@ async function viewFolder(dir, opts) {
       ${sec.listeFormalites === false ? `<div class="fblock"><label>Actes liés <span class="muted">(actes dont la liste de formalités contient celle-ci)</span></label><div id="actlies"><p class="muted">Recherche…</p></div></div>`
         : sec.id === 'actes' ? '<div hidden><div id="fm"></div></div>'
         : '<h4 class="fpart">2. Émoluments de formalités</h4><div class="fblock"><div id="fm"></div></div>'}
-      ${sec.droits === false ? '' : `<h4 class="fpart">${sec.id === 'actes' ? '2' : '3'}. Droits d’enregistrement</h4><div><input type="text" id="f_droits" value="${esc(fiche.droits)}" placeholder="Taux ou montant des droits, notes…"><p class="muted sm" style="margin:4px 0 0">Calcul automatique à venir (avec la pré-taxe).</p></div>`}
+      ${sec.droits === false ? '' : `<div ${sec.id === 'actes' ? 'hidden' : ''}><h4 class="fpart">3. Droits d’enregistrement</h4><div><input type="text" id="f_droits" value="${esc(fiche.droits)}" placeholder="Taux ou montant des droits, notes…"><p class="muted sm" style="margin:4px 0 0">Calcul automatique à venir (avec la pré-taxe).</p></div></div>`}
       ${sec.listeFormalites !== false && sec.tarif !== false ? `<div class="ftotal" id="ftotal" ${sec.id === 'actes' ? 'hidden' : ''}></div>` : ''}</div>
       ${sec.modeles === false ? '' : `<div class="card"><h3>Modèles de taxe</h3><div>${modeles.map((h, i) => {
         const m = fiche.modeles?.[h.name];
