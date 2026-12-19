@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.82', d: '2026-12-19', items: [
+    '« Mes pré-taxes » quitte l’onglet Actes et revient dans le menu de gauche, sous Formalités : les pré-taxes enregistrées et les boutons pour en commencer une.',
+    'Actes : à l’ouverture, la liste de tous les actes s’affiche (« Tous les actes », par ordre alphabétique). On choisit ensuite une catégorie si besoin.',
+    'Pré-taxe : le bouton retour ramène à la page d’où on l’a ouverte (Actes, Formalités ou Mes pré-taxes).',
+  ], resout: [] },
   { v: '3.81', d: '2026-12-19', items: [
     'Actes : plus de sous-catégories. Chaque catégorie (Immobilier, Droit de la famille, Divorce, Société, Autres actes) affiche tous ses actes dans une seule liste par ordre alphabétique (ex. Immobilier : ventes, prêts, mainlevées, baux… ensemble), avec ses pré-taxes 🧮 en haut.',
     'Fiche d’un acte : le choix « Catégorie » propose les catégories seulement (Immobilier, Droit de la famille, Divorce, Société).',
