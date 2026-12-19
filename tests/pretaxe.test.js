@@ -22,6 +22,13 @@ eq('Paris 5 % — droits', line(r, 'droits'), 18956);
 // 3. first-time buyer in Paris: back to 4.50 %
 r = PT.venteAncien({ ...F, prix: 300000, dept: '75', primo: true }, { dept: ptDept });
 eq('Primo-accédant — droits', line(r, 'droits'), 17420);
+// 3 bis. total waiver (Justine's Notafrais screen, 19/12/2026): Paris, 100 000 €, formalities 1 153,35 €
+r = PT.venteAncien({ formSource: '__forfait', formalites: 1153.35, provision: 0, prix: 100000, dept: '75', remiseTotale: true }, { dept: ptDept });
+eq('Remise totale — renonciation', line(r, 'remiseTotale'), -2349.60);
+eq('Remise totale — cotisations (3 × 4 %)', r.lines.filter((l) => l.k === 'cotisation').reduce((a, l) => a + l.montant, 0), 281.94);
+eq('Remise totale — TVA sur cotisations', line(r, 'tva'), 56.40);
+eq('Remise totale — trésor', line(r, 'droits') + line(r, 'csi'), 6419);
+eq('Remise totale — total TTC', r.total, 6788.48);
 // 4. furniture excluded from duties and CSI
 r = PT.venteAncien({ ...F, prix: 300000, meubles: 10000, dept: '60' }, { dept: ptDept });
 eq('Meubles — CSI', line(r, 'csi'), 290);

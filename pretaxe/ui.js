@@ -14,7 +14,7 @@ const PT_AIDE = {
   prix: 'Prix de vente, meubles compris. L’émolument de vente est calculé sur ce prix par tranches (article A. 444-91).',
   meubles: 'La valeur des meubles vendus avec le bien est retirée de l’assiette des droits de mutation et de la CSI. Elle doit correspondre à des meubles réels, listés et estimés.',
   avant: 'Un avant-contrat authentique est un acte distinct, avec son propre émolument. Un avant-contrat sous seing privé rédigé par l’étude donne lieu à des honoraires libres, soumis à TVA.',
-  remise: 'Rare à l’étude. Le notaire peut consentir une remise de 20 % au plus sur la part de l’émolument calculée sur les tranches à partir de 100 000 € (article A. 444-174).',
+  remise: 'Quand l’étude fait une remise, elle est toujours totale : le notaire ne perçoit aucun émolument (ni d’acte ni de formalités). Les cotisations (CRPCEN, CSN… 3 × 4 % des émoluments) et la TVA sur ces cotisations restent dues par le client.',
   caution: 'Cautionnement (A. 444-127) : quand un tiers se porte caution dans l’acte de prêt, le quart des émoluments du prêt ; par acte séparé, la moitié. L’émolument se calcule sur le montant cautionné, quel que soit le nombre de cautions (confirmé par Justine, Q24).',
   pretSeul: 'Acte de prêt seul. Émolument : barème du prêt (A. 444-143) ou du prêt professionnel (A. 444-139). Droit fixe d’enregistrement de 125 €. Inscription : CSI de 0,05 % sur tout le prêt inscrit + accessoires ; taxe de publicité foncière de 0,715 % sur la part en hypothèque conventionnelle + accessoires (25 € au minimum).',
   pret: 'Prêt signé dans le même acte que la vente (A. 444-143). Avec une hypothèque conventionnelle : taxe de publicité foncière (0,715 %) et CSI (0,10 %) sur le prêt plus les accessoires ; sans hypothèque conventionnelle : CSI seule, sur la même base. Le taux des accessoires dépend de l’offre de prêt (20 % par défaut).',
@@ -79,7 +79,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
           <div><label>Dont meubles (€) ${ptH('meubles')}</label>${ptAide('meubles')}<input type="text" name="meubles" inputmode="decimal" value="${esc(v.meubles)}" placeholder="0"></div></div>
         <label>Avant-contrat ${ptH('avant')}</label>${ptAide('avant')}${ptRadio('avant', [['agence', 'Compromis d’agence ou pas d’avant-contrat'], ['authentique', 'Authentique'], ['ssp', 'Sous seing privé rédigé par l’étude']], v.avant)}
         <div class="ptsub" data-if="ssp"><label>Honoraires hors taxes (€)</label><input type="text" name="honoraires" inputmode="decimal" value="${esc(v.honoraires)}"></div>
-        <label>Remise sur émoluments (%, 20 au plus) ${ptH('remise')}</label>${ptAide('remise')}<input type="text" name="remise" inputmode="decimal" value="${esc(v.remise)}">
+        <label>Remise totale des émoluments ${ptH('remise')}</label>${ptAide('remise')}${ptRadio('remiseTotale', [['false', 'Non'], ['true', 'Oui']], v.remiseTotale)}
       </fieldset>
       <fieldset><legend>Prêt dans l’acte ${ptH('pret')}</legend>${ptAide('pret')}
         <div class="ptrow"><div><label>Montant du prêt (€)</label><input type="text" name="pret" inputmode="decimal" value="${esc(v.pret)}" placeholder="vide = pas de prêt"></div>
@@ -101,7 +101,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
   const form = $('#ptForm');
   const read = () => {
     const o = {}; for (const el of form.elements) { if (!el.name) continue; if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else o[el.name] = el.value; }
-    for (const b of ['primo', 'revente5', 'contratEnMains']) if (b in o) o[b] = o[b] === 'true';
+    for (const b of ['primo', 'revente5', 'contratEnMains', 'remiseTotale']) if (b in o) o[b] = o[b] === 'true';
     // the list is copied at the time of the pre-tax, so a saved pre-tax does not change when the sheet does
     const src = sources.find((x) => x.nom === o.formSource);
     o.formalitesListe = src ? src.liste : o.formSource && saved?.inputs?.formSource === o.formSource ? saved.inputs.formalitesListe : null;
@@ -193,16 +193,18 @@ function ptPrintHtml(A, inp, r) {
   for (const l of L('forfait')) body += row(`<b>${esc(l.lib)}</b> — forfait de l’étude`, '', '', `<b>${n(l.montant)}</b>`);
   for (const l of L('formPret')) body += row('<b>Formalités du prêt</b>', '', '', `<b>${n(l.montant)}</b>`) + items(l);
   for (const l of L('honoraires')) body += row(esc(l.lib), '', '', n(l.montant));
+  for (const l of L('remiseTotale')) body += row(esc(l.lib), '', '', n(l.montant));
+  for (const l of L('cotisation')) body += row(esc(l.lib), '', '', n(l.montant));
   const tresor = r.lines.filter((l) => l.cat === 'etat' && l.k !== 'tva');
   body += sub('Trésor public') + tresor.map((l) => row(esc(l.lib), '', '', n(l.montant))).join('');
   const deb = r.lines.filter((l) => l.cat === 'debours');
   body += sub('Débours') + deb.map((l) => (l.items ? l.items.map((f) => row(esc(f.libelle), '', '', n(f.montant))).join('') : row(esc(l.lib), '', '', n(l.montant)))).join('');
-  const emA = sum(['emol', 'remise', 'emolPret', 'forfait', 'caution']), emF = sum(['formalites', 'formPret']), ecr = sum(['ecretement']), hon = sum(['honoraires']);
-  const ht = emA + emF + ecr + hon, tva = sum(['tva']), tr = tresor.reduce((a, l) => a + l.montant, 0), db = deb.reduce((a, l) => a + l.montant, 0);
+  const emA = sum(['emol', 'remise', 'emolPret', 'forfait', 'caution']), emF = sum(['formalites', 'formPret']), ecr = sum(['ecretement']), hon = sum(['honoraires']), rem = sum(['remiseTotale']), cot = sum(['cotisation']);
+  const ht = emA + emF + ecr + hon + rem + cot, tva = sum(['tva']), tr = tresor.reduce((a, l) => a + l.montant, 0), db = deb.reduce((a, l) => a + l.montant, 0);
   const d = r.dept, meta = A.compute !== PT.ACTES['vente-ancien'].compute ? [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ...(inp.montant ? [['Prêt', E(PT.num(inp.montant)) + (inp.typePret === 'pro' ? ', professionnel' : '')]] : [])] : [['Acte', esc(A.titre)], ['Références', esc(inp.ref || '—')], ['Prix', E(PT.num(inp.prix)) + (PT.num(inp.meubles) ? ` dont meubles ${E(PT.num(inp.meubles))}` : '')],
     ['Bien', { copro: 'lots de copropriété', maison: 'maison individuelle', terrain: 'terrain' }[inp.bien] || '—'], ['Département', d ? esc(d.code + ' · ' + d.nom) + `, ${PT.pct(r.tauxDept)}${inp.primo ? ' (primo-accédant)' : ''}` : '—'],
     ...(PT.num(inp.pret) ? [['Prêt', E(PT.num(inp.pret)) + (inp.garantie === 'hypotheque' ? `, hypothèque conventionnelle (accessoires ${PT.num(inp.accessoires)} %)` : '')]] : [])];
-  const rec = [['Émoluments d’acte', emA], ['Émoluments de formalités', emF], ...(ecr ? [['Écrêtement', ecr]] : []), ...(hon ? [['Honoraires', hon]] : []),
+  const rec = [['Émoluments d’acte', emA], ['Émoluments de formalités', emF], ...(ecr ? [['Écrêtement', ecr]] : []), ...(hon ? [['Honoraires', hon]] : []), ...(rem ? [['Remise / renonciation', rem], ['Cotisations', cot]] : []),
     ['Total HT', ht, 'b'], ['TVA 20 %', tva], ['Trésor public', tr], ['Débours', db], ['Total des frais', r.total, 'b'], ['Provision à demander (arrondie)', r.arrondi, 'tot']];
   return `<style>
     .pt-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0ABAB5;padding-bottom:6px;margin-bottom:10px}

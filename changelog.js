@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.69', d: '2026-12-19', items: [
+    'Pré-taxe de vente : la case « Remise sur émoluments (%) » devient « Remise totale des émoluments » (oui / non). Avec une remise totale, les émoluments d’acte et de formalités sont mis à zéro, mais trois cotisations de 4 % (CRPCEN, CSN et une troisième) restent dues sur ces émoluments, avec une TVA de 20 % sur chacune. Vérifié au centime sur la simulation Notafrais de Justine (100 000 € à Paris : cotisations 281,94 €, TVA 56,40 €, total 6 788,48 €).',
+  ], resout: [] },
   { v: '3.68', d: '2026-12-19', items: [
     'Pré-taxe de vente : la case « Taux pour les primo-accédants » est retirée. Le taux de droit commun du département (4,50 % presque partout) est pris automatiquement dans le tableau de la DGFiP. Restent « Primo-accédant : oui / non » et la quote-part du prix.',
   ], resout: [] },

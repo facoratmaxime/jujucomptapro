@@ -102,7 +102,7 @@ const PT = (() => {
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
     dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tarif: '2021', regime: '', usage: 'habitation', acquereur: 'aucun', bien: 'copro',
-    revente5: false, contratEnMains: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
+    revente5: false, contratEnMains: false, remiseTotale: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: 'hypotheque', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   // duties regime (Justine, ticket #7: a drop-down, the usual case first); pré-taxes saved before 3.59 had two separate choices
   const IDF = ['75', '77', '78', '91', '92', '93', '94', '95']; // Île-de-France departments
@@ -111,6 +111,8 @@ const PT = (() => {
     ['revendre', 'Engagement de revendre dans les 5 ans : droit fixe 125 € (CGI, art. 1115)'], ['construire', 'Engagement de construire dans les 4 ans : droit fixe 125 € (CGI, art. 1594-0 G A)'],
     ['safer', 'Acquisition par la SAFER : exonération (CGI, art. 1028 ter)'], ['public', 'Acquisition par l’État ou une collectivité : exonération (CGI, art. 1042)']];
 
+  // contributions still due on waived fees (Justine 19/12/2026; the third one's name is to be confirmed)
+  const COTISATIONS = [['CRPCEN', 4], ['CSN', 4], ['professionnelle', 4]];
   function venteAncien(input, ctx = {}) {
     const v = { ...VENTE_DEFAUTS, ...input };
     if (input && input.provision === undefined && input.provisionPret !== undefined) v.provision = input.provisionPret; // saved before 3.41
@@ -125,7 +127,7 @@ const PT = (() => {
     lines.push({ k: 'emol', cat: 'notaire', lib: 'Émoluments de vente', montant: r2(em.total), base: prix,
       detail: em.det.map((d) => `${eur(d.a - d.de)} × ${pct(d.taux)} = ${eur(d.montant)}`), art: 'A444-91' });
     let emolTotal = r2(em.total);
-    if (num(v.remise) > 0) {
+    if (num(v.remise) > 0 && !v.remiseTotale) { // saved before 3.69 (the office only practises total waivers)
       const taux = Math.min(num(v.remise), 20), part = partAuDela(prix, BAREME_VENTE, 100000), rem = r2(part * taux / 100);
       if (rem > 0) { lines.push({ k: 'remise', cat: 'notaire', lib: `Remise de ${pct(taux)} sur la part au-delà de 100 000 €`, montant: -rem, art: 'A444-174' }); emolTotal = r2(emolTotal - rem); }
       if (num(v.remise) > 20) warn.push('La remise est limitée à 20 % (article A. 444-174) : 20 % appliqués.');
@@ -183,10 +185,22 @@ const PT = (() => {
     const hon = v.avant === 'ssp' ? r2(num(v.honoraires)) : 0;
     if (hon) lines.push({ k: 'honoraires', cat: 'notaire', lib: 'Honoraires d’avant-contrat sous seing privé (HT)', montant: hon });
     if (v.avant === 'authentique') warn.push('Avant-contrat authentique : son émolument (acte distinct) n’est pas compris dans cette pré-taxe.');
-    const notaireHT = r2(emolTotal + form - ecr + pretHT + hon);
+    let notaireHT = r2(emolTotal + form - ecr + pretHT + hon), tva = r2(notaireHT * 0.20), tvaDet = [`20 % × ${eur(notaireHT)}`];
+    // 4 bis. total waiver of fees (the office's only kind of discount, Justine 19/12/2026): no fee of the deed nor of the
+    // formalities, but the professional contributions on those fees are still due, each with its VAT (Notafrais: 3 × 4 %)
+    if (v.remiseTotale) {
+      const base = r2(emolTotal + form - ecr + pretHT);
+      lines.push({ k: 'remiseTotale', cat: 'notaire', lib: 'Remise / renonciation totale aux émoluments', montant: -base, detail: [`Émoluments d’acte et de formalités : ${eur(base)}`] });
+      const cots = COTISATIONS.map(([lib, t]) => ({ lib, t, m: r2(base * t / 100) }));
+      for (const c of cots) lines.push({ k: 'cotisation', cat: 'notaire', lib: `Cotisation ${c.lib} (${pct(c.t)})`, montant: c.m, detail: [`${pct(c.t)} × ${eur(base)} = ${eur(c.m)}`] });
+      notaireHT = r2(hon + cots.reduce((a, c) => a + c.m, 0));
+      // VAT counted per contribution, each rounded to the cent (Notafrais: 3 × 18,80 € = 56,40 €)
+      tva = r2(r2(hon * 0.20) + cots.reduce((a, c) => a + r2(c.m * 0.20), 0));
+      tvaDet = [...(hon ? [`20 % × ${eur(hon)} d’honoraires`] : []), ...cots.map((c) => `20 % × ${eur(c.m)} (${c.lib}) = ${eur(r2(c.m * 0.20))}`)];
+      warn.push('Remise totale : les émoluments sont à zéro, mais les cotisations (3 × 4 % des émoluments) et leur TVA restent dues.');
+    }
     // 5. VAT on fees
-    const tva = r2(notaireHT * 0.20);
-    lines.push({ k: 'tva', cat: 'etat', lib: 'TVA sur émoluments (20 %)', montant: tva, detail: [`20 % × ${eur(notaireHT)}`] });
+    lines.push({ k: 'tva', cat: 'etat', lib: v.remiseTotale ? 'TVA (20 %)' : 'TVA sur émoluments (20 %)', montant: tva, detail: tvaDet });
     // 6. property security contribution: 0.10 % of the price of the property, at least 15 €
     const csi = r2(Math.max(immeuble * 0.001, 15));
     lines.push({ k: 'csi', cat: 'etat', lib: 'Contribution de sécurité immobilière', montant: csi, detail: [`0,10 % × ${eur(immeuble)} (minimum 15 €)`] });
