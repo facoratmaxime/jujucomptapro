@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.93', d: '2026-12-19', items: [
+    'Pré-taxes : les mentions « droits seuls » et « honoraires en plus » sont retirées des noms (Promesse de vente, Location-gérance, Option du conjoint survivant, Quasi-usufruit).',
+    'Case « Honoraires (€ HT) » sous le montant tarifé : pour la promesse de vente et la location-gérance, et dans toute pré-taxe faite depuis une fiche (ex. règlement de copropriété : on choisit le tarif, puis on saisit les honoraires). Le montant est hors taxe et la TVA de 20 % s’ajoute.',
+  ], resout: [] },
   { v: '3.92', d: '2026-12-19', items: [
     'Actes : le menu déroulant d’une catégorie liste ses pré-taxes les unes sous les autres (Vente dans l’ancien, Promesse de vente, Prêt hypothécaire…), chacune avec son étoile ☆. Un clic sur l’étoile l’ajoute à « Mes favoris », un clic sur le nom lance la pré-taxe. Les fiches de tarif de la catégorie sont repliées en dessous.',
     'Les étoiles ne sont plus sur les fiches de tarif, et le bouton « Favori » est retiré des fiches d’acte. « Mes favoris » montre les pré-taxes favorites en liste (puis les fiches marquées dans les autres rubriques).',

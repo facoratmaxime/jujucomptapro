@@ -356,10 +356,10 @@ const PT = (() => {
     ['procuration', 'Procuration', 78.90], ['notoriete', 'Notoriété après décès', 133.24], ['renonciation', 'Renonciation à succession', 178.90],
     ['inventaire', 'Inventaire', 224.28], ['serment', 'Prestation de serment', 224.28], ['recepisse', 'Récépissé du tribunal + constatation (acte complémentaire)', 238.30],
     ['frais-prealables', 'Frais préalables d’une vente (formalités avant l’avant-contrat)', 516.17],
-    ['promesse', 'Promesse de vente (droits seuls, honoraires en plus)', 132.14], ['option-conjoint', 'Option du conjoint survivant (droits seuls)', 125],
-    ['quasi-usufruit', 'Quasi-usufruit : convention et constitution (droits seuls)', 125], ['location-gerance', 'Location-gérance (droits seuls, honoraires en plus)', 125],
+    ['promesse', 'Promesse de vente', 132.14], ['option-conjoint', 'Option du conjoint survivant', 125],
+    ['quasi-usufruit', 'Quasi-usufruit : convention et constitution', 125], ['location-gerance', 'Location-gérance', 125],
   ];
-  const FIXE_DEFAUTS = { acte: 'dee', ecFrance: '', ecEtranger: '', autres: '', ref: '' };
+  const FIXE_DEFAUTS = { acte: 'dee', ecFrance: '', ecEtranger: '', autres: '', honoraires: '', ref: '' };
   function acteFixe(input) {
     const v = { ...FIXE_DEFAUTS, ...input }, f = forfaits().find((x) => x[0] === v.acte) || forfaits()[0], lines = [];
     lines.push({ k: 'forfait', cat: 'notaire', lib: f[1], montant: f[2], detail: ['Forfait de l’étude : émoluments, TVA, formalités et débours habituels compris.'] });
@@ -367,9 +367,13 @@ const PT = (() => {
     if (nf) lines.push({ k: 'ecFrance', cat: 'debours', lib: 'Demandes d’état civil en France', montant: r2(nf * 3.84), detail: [`${nf} × 3,84 €`] });
     if (ne) lines.push({ k: 'ecEtranger', cat: 'debours', lib: 'Demandes d’état civil à l’étranger', montant: r2(ne * 0.66), detail: [`${ne} × 0,66 €`] });
     const au = r2(num(v.autres)); if (au) lines.push({ k: 'autres', cat: 'debours', lib: 'Autres frais', montant: au, detail: ['Saisis à la main.'] });
+    // fees on top of the amount (pre-contract, management lease…): excl. VAT, with 20 % VAT
+    const hon = r2(num(v.honoraires) || 0);
+    if (hon) { lines.push({ k: 'honoraires', cat: 'notaire', lib: 'Honoraires (HT)', montant: hon, detail: ['Montant hors taxe saisi.'] });
+      lines.push({ k: 'tva', cat: 'etat', lib: 'TVA sur honoraires (20 %)', montant: r2(hon * 0.2), detail: [`20 % × ${eur(hon)}`] }); }
     const part = (c) => r2(lines.filter((l) => l.cat === c).reduce((a, l) => a + l.montant, 0));
-    const notaire = part('notaire'), debours = part('debours'), total = r2(notaire + debours);
-    return { ok: true, lines, total, arrondi: total, repartition: { notaire, etat: 0, debours }, warn: [] };
+    const notaire = part('notaire'), etat = part('etat'), debours = part('debours'), total = r2(notaire + etat + debours);
+    return { ok: true, lines, total, arrondi: total, repartition: { notaire, etat, debours }, warn: [] };
   }
 
   /* ---------- the office's settings (Backoffice › Paramètres de l'étude): they replace the models above ---------- */
@@ -378,11 +382,14 @@ const PT = (() => {
   const mod = (k, def) => (Array.isArray(CFG.modeles?.[k]) && CFG.modeles[k].length ? CFG.modeles[k] : def);
   const deb = (k, def) => (Array.isArray(CFG.debours?.[k]) ? CFG.debours[k] : def);
   // an office's own list wins; acts added to Not'axe since it was saved are appended
+  const sansMention = (l) => l.map(([id, nom, m]) => [id, String(nom).replace(/\s*\((?:droits seuls|honoraires en plus)[^)]*\)/gi, ''), m]);
   const forfaits = () => {
     if (!Array.isArray(CFG.forfaits) || !CFG.forfaits.length) return FORFAITS_FIXES;
     const ids = new Set(CFG.forfaits.map((f) => f[0]));
-    return [...CFG.forfaits, ...FORFAITS_FIXES.filter((f) => !ids.has(f[0]))];
+    return sansMention([...CFG.forfaits, ...FORFAITS_FIXES.filter((f) => !ids.has(f[0]))]);
   };
+  // fixed-fee acts for which the office also takes fees (honoraires) on top of the amount (Justine 19/12/2026)
+  const AVEC_HONORAIRES = new Set(['promesse', 'location-gerance']);
   function arrondir(t) {
     const pas = { centaine: 100, dizaine: 10, euro: 1 }[CFG.arrondi || 'centaine'];
     return pas ? Math.ceil(t / pas - 1e-9) * pas : t;
@@ -396,7 +403,7 @@ const PT = (() => {
   }
 
   /* ---------- any act, from its sheet (Actes › fiche › « Faire une pré-taxe »): the fee rule of the sheet's tariff ---------- */
-  const FICHE_DEFAUTS = { ficheNom: '', article: '', situations: [], sit: '0', assiette: '', formalites: '', droits: '', debours: '', provision: 400, remiseTotale: false, ref: '' };
+  const FICHE_DEFAUTS = { ficheNom: '', article: '', situations: [], sit: '0', assiette: '', honoraires: '', formalites: '', droits: '', debours: '', provision: 400, remiseTotale: false, ref: '' };
   // fee of one situation of the tariff: fixed amount, brackets "0-6500:3.870;…", percentage or fraction of a base
   function emolSituation(sit, x) {
     const v = String(sit?.valeur ?? '');
@@ -426,12 +433,15 @@ const PT = (() => {
     lines.push({ k: 'emolActe', cat: 'notaire', lib: `Émoluments : ${v.ficheNom || 'acte'}`, montant: e.m, base: x || null, detail: [sit.label, ...e.det], ...(art ? { art } : {}) });
     const form = r2(num(v.formalites) || 0);
     if (form) lines.push({ k: 'formalites', cat: 'notaire', lib: 'Émoluments de formalités', montant: form, detail: ['Montant saisi.'] });
-    let ht = r2(e.m + form), tva = r2(ht * 0.20), tvaDet = [`20 % × ${eur(ht)}`];
+    const hon = r2(num(v.honoraires) || 0);
+    if (hon) lines.push({ k: 'honoraires', cat: 'notaire', lib: 'Honoraires (HT)', montant: hon, detail: ['Montant hors taxe saisi.'] });
+    let ht = r2(e.m + form + hon), tva = r2(ht * 0.20), tvaDet = [`20 % × ${eur(ht)}`];
     if (v.remiseTotale) {
-      const cot = r2(ht * 0.12);
-      lines.push({ k: 'remiseTotale', cat: 'notaire', lib: 'Remise / renonciation aux émoluments', montant: -ht, detail: ['Aucun émolument n’est perçu.'] });
+      // the waiver removes the fees of the tariff only; contributions on the gross subtotal (fees included)
+      const emo = r2(e.m + form), cot = r2(ht * 0.12);
+      lines.push({ k: 'remiseTotale', cat: 'notaire', lib: 'Remise / renonciation aux émoluments', montant: -emo, detail: ['Aucun émolument n’est perçu.'] });
       lines.push({ k: 'cotisation', cat: 'notaire', lib: 'Cotisations (3 × 4 %)', montant: cot, detail: [`12 % × ${eur(ht)} = ${eur(cot)}`] });
-      tva = r2(cot * 0.20); tvaDet = [`20 % × ${eur(cot)} de cotisations`];
+      tva = r2(r2(hon * 0.20) + r2(cot * 0.20)); tvaDet = [`20 % × ${eur(cot)} de cotisations${hon ? ` + 20 % × ${eur(hon)} d’honoraires` : ''}`];
     }
     lines.push({ k: 'tva', cat: 'etat', lib: 'TVA (20 %)', montant: tva, detail: tvaDet });
     const dr = r2(num(v.droits) || 0);
@@ -455,7 +465,7 @@ const PT = (() => {
   };
   const DEFAUTS_ETUDE = () => ({ modeles: { copro: MODELE_COPRO, maison: MODELE_MAISON, terrain: MODELE_TERRAIN, pretVente: FORMALITES_PRET, pretSeul: FORMALITES_PRET_SEUL },
     debours: { standard: DEBOURS_MODELE, terrain: DEBOURS_TERRAIN }, forfaits: FORFAITS_FIXES, provision: BASE.provision ?? VENTE_DEFAUTS.provision, dept: BASE.dept ?? VENTE_DEFAUTS.dept, arrondi: 'centaine' });
-  return { configure, forfaits, ptRegime, REGIMES, arrondir, arrondiMode: () => CFG.arrondi || 'centaine', identite: () => CFG.identite || {}, DEFAUTS_ETUDE, CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, BAREME_PRET_PRO, FORFAITS_FIXES, MODELE_TERRAIN, pretSeul, acteFixe, acteFiche, emolSituation, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
+  return { configure, forfaits, ptRegime, REGIMES, arrondir, arrondiMode: () => CFG.arrondi || 'centaine', identite: () => CFG.identite || {}, DEFAUTS_ETUDE, CATALOGUE, ACTES, BAREME_VENTE, BAREME_PRET, BAREME_PRET_PRO, FORFAITS_FIXES, MODELE_TERRAIN, pretSeul, acteFixe, acteFiche, AVEC_HONORAIRES, emolSituation, baremeConforme, tranches, venteAncien, MODELE_COPRO, MODELE_MAISON, FORMALITES_PRET, DEBOURS_MODELE, eur, pct, num, r2 };
 })();
 
 if (typeof module !== 'undefined') module.exports = PT;

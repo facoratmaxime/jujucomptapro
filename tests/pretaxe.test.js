@@ -221,6 +221,12 @@ eq('Prêt seul sans type choisi : pas de calcul', r.ok ? 1 : 0, 0);
   rf = PT.acteFiche({ ficheNom: 'Abandon', situations: sits, sit: '1', provision: 0 });
   eq('Fiche — sans assiette : pas de calcul', rf.ok ? 1 : 0, 0); }
 
+// 3.93: fees (honoraires) on top of a fixed amount or a tariff, excl. VAT + 20 % VAT
+{ let rh = PT.acteFixe({ acte: 'promesse', honoraires: 500 });
+  eq('Promesse + 500 € HT d’honoraires : total', rh.total, 132.14 + 500 + 100);
+  rh = PT.acteFiche({ ficheNom: 'Règlement de copropriété', situations: [{ label: 'x', mode: 'fixe', valeur: '100' }], honoraires: 1000, provision: 0 });
+  eq('Fiche + 1 000 € HT d’honoraires : TVA sur émol. + honoraires', line(rh, 'tva'), 220); }
+
 console.log(fails ? `${fails} échec(s)` : 'Tous les cas de référence passent.');
 process.exit(fails ? 1 : 0);
 

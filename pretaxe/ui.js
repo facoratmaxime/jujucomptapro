@@ -132,7 +132,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
     lastKey = key;
     const show = (sel, on) => form.querySelectorAll(`[data-if="${sel}"]`).forEach((el) => (el.hidden = !on));
     show('primo', inp.primo); show('pret', PT.num(inp.pret) > 0); show('ssp', inp.avant === 'ssp');
-    show('forfait', inp.formSource === '__forfait'); show('inscrit', !inp.sansInscription); show('cautionV', inp.caution === true);
+    show('forfait', inp.formSource === '__forfait'); show('inscrit', !inp.sansInscription); show('cautionV', inp.caution === true); show('honoFixe', PT.AVEC_HONORAIRES.has(inp.acte));
     if (acteId === 'fiche') { const st = (inp.situations || [])[+inp.sit] || {}, lab = { fraction: 'Émoluments de l’acte principal (€ HT)', libre: 'Honoraires (€ HT)', pourcentage: 'Assiette de l’émolument (€)', tranches: 'Assiette de l’émolument (€)' }[st.mode];
       show('assiette', !!lab); if (lab && $('#assLab')) $('#assLab').textContent = lab; }
     form.querySelectorAll('[data-ppd]').forEach((p) => { const m = PT.num(inp[p.dataset.ppd]) || 0, hc = Math.min(PT.num(inp.montantHC) || 0, m);
@@ -172,7 +172,8 @@ function ptFormFiche(v) {
   const s = v.situations || [];
   return `<fieldset><legend>${esc(v.ficheNom || 'Acte')}</legend>${v.article ? `<p class="muted sm">${esc(v.article)}</p>` : ''}
       <label>Situation</label><select name="sit">${s.map((x, i) => `<option value="${i}" ${String(v.sit) === String(i) ? 'selected' : ''}>${esc(x.label || 'Situation ' + (i + 1))}</option>`).join('')}</select>
-      <div data-if="assiette"><label id="assLab">Assiette de l’émolument (€)</label><input type="text" name="assiette" inputmode="decimal" value="${esc(v.assiette)}"></div></fieldset>
+      <div data-if="assiette"><label id="assLab">Assiette de l’émolument (€)</label><input type="text" name="assiette" inputmode="decimal" value="${esc(v.assiette)}"></div>
+      <label>Honoraires (€ HT) <span class="muted sm">s’il y en a en plus du tarif ; montant hors taxe, la TVA de 20 % s’ajoute</span></label><input type="text" name="honoraires" inputmode="decimal" value="${esc(v.honoraires ?? '')}" placeholder="0"></fieldset>
     <fieldset><legend>Formalités, droits et débours</legend>
       <div class="ptrow"><div><label>Émoluments de formalités HT (€)</label><input type="text" name="formalites" inputmode="decimal" value="${esc(v.formalites)}" placeholder="0"></div>
         <div><label>Droits et taxes (€)</label><input type="text" name="droits" inputmode="decimal" value="${esc(v.droits)}" placeholder="ex. 125 (enregistrement)"></div></div>
@@ -209,6 +210,7 @@ function ptFormPret(v) {
 function ptFormFixe(v) {
   return `<fieldset><legend>Acte</legend>
       <select name="acte">${PT.forfaits().map(([id, nom, m]) => `<option value="${id}" ${v.acte === id ? 'selected' : ''}>${esc(nom)} — ${PT.eur(m)}</option>`).join('')}</select>
+      <div data-if="honoFixe"><label>Honoraires (€ HT) <span class="muted sm">montant hors taxe, la TVA de 20 % s’ajoute</span></label><input type="text" name="honoraires" inputmode="decimal" value="${esc(v.honoraires ?? '')}" placeholder="0"></div>
       <p class="muted sm">Montants à demander de l’étude (réglables dans Backoffice › Paramètres de l’étude) : émoluments, TVA, formalités et débours habituels compris.</p></fieldset>
     <fieldset><legend>Frais en plus</legend>
       <div class="ptrow"><div><label>Demandes d’état civil en France (3,84 € chacune)</label><input type="text" name="ecFrance" inputmode="numeric" value="${esc(v.ecFrance)}" placeholder="0"></div>
