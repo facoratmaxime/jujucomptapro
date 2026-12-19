@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.72', d: '2026-12-19', items: [
+    'Pré-taxe de vente : « Remise des émoluments » devient une simple case à cocher. La remise ne touche que les émoluments du notaire (acte et formalités) ; les droits, la CSI et les débours restent dans la provision.',
+    'Cotisations : une seule ligne « Cotisations (3 × 4 %) » = 12 % du sous-total HT brut, et la TVA de 20 % sur ce total, sans le détail par organisme.',
+  ], resout: [] },
   { v: '3.71', d: '2026-12-19', items: [
     'Pré-taxe, remise totale : la troisième cotisation de 4 % s’appelle « Cotisation Chambre des notaires » (à côté de la CRPCEN et du CSN).',
   ], resout: [] },

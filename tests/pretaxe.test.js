@@ -25,14 +25,14 @@ eq('Primo-accédant — droits', line(r, 'droits'), 17420);
 // 3 bis. total waiver (Justine's Notafrais screen, 19/12/2026): Paris, 100 000 €, formalities 1 153,35 €
 r = PT.venteAncien({ formSource: '__forfait', formalites: 1153.35, provision: 0, prix: 100000, dept: '75', remiseTotale: true }, { dept: ptDept });
 eq('Remise totale — renonciation', line(r, 'remiseTotale'), -2349.60);
-eq('Remise totale — cotisations (3 × 4 %)', r.lines.filter((l) => l.k === 'cotisation').reduce((a, l) => a + l.montant, 0), 281.94);
-eq('Remise totale — TVA sur cotisations', line(r, 'tva'), 56.40);
+eq('Remise totale — cotisations (12 % du brut)', line(r, 'cotisation'), 281.95);
+eq('Remise totale — TVA sur cotisations', line(r, 'tva'), 56.39); // Notafrais counts per contribution (281,94 + 56,40): same total
 eq('Remise totale — trésor', line(r, 'droits') + line(r, 'csi'), 6419);
 eq('Remise totale — total TTC', r.total, 6788.48);
 // with a cap: the contributions stay on the gross subtotal (cap not counted)
 r = PT.venteAncien({ formSource: '__forfait', formalites: 1400, provision: 0, prix: 5000, dept: '60', remiseTotale: true }, { dept: ptDept });
 eq('Remise totale + petit prix — pas d’écrêtement', line(r, 'ecretement'), 0);
-eq('Remise totale + petit prix — cotisations sur le brut', r.lines.filter((l) => l.k === 'cotisation').reduce((a, l) => a + l.montant, 0), 3 * Math.round((line(r, 'emol') + 1400) * 4) / 100);
+eq('Remise totale + petit prix — cotisations sur le brut', line(r, 'cotisation'), Math.round((line(r, 'emol') + 1400) * 12) / 100);
 // 4. furniture excluded from duties and CSI
 r = PT.venteAncien({ ...F, prix: 300000, meubles: 10000, dept: '60' }, { dept: ptDept });
 eq('Meubles — CSI', line(r, 'csi'), 290);

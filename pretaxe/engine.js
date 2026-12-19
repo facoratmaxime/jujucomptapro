@@ -111,8 +111,6 @@ const PT = (() => {
     ['revendre', 'Engagement de revendre dans les 5 ans : droit fixe 125 € (CGI, art. 1115)'], ['construire', 'Engagement de construire dans les 4 ans : droit fixe 125 € (CGI, art. 1594-0 G A)'],
     ['safer', 'Acquisition par la SAFER : exonération (CGI, art. 1028 ter)'], ['public', 'Acquisition par l’État ou une collectivité : exonération (CGI, art. 1042)']];
 
-  // contributions still due on waived fees (Justine 19/12/2026)
-  const COTISATIONS = [['CRPCEN', 4], ['CSN', 4], ['Chambre des notaires', 4]];
   function venteAncien(input, ctx = {}) {
     const v = { ...VENTE_DEFAUTS, ...input };
     if (input && input.provision === undefined && input.provisionPret !== undefined) v.provision = input.provisionPret; // saved before 3.41
@@ -189,16 +187,14 @@ const PT = (() => {
     // 4 bis. total waiver of fees (the office's only kind of discount, Justine 19/12/2026): no fee of the deed nor of the
     // formalities, but the professional contributions on those fees are still due, each with its VAT (Notafrais: 3 × 4 %)
     if (v.remiseTotale) {
-      // base: the gross subtotal excl. VAT (fees of the deed + formalities + fees), the cap is not counted (Justine 19/12/2026)
-      const base = r2(emolTotal + form + pretHT + hon);
-      lines.push({ k: 'remiseTotale', cat: 'notaire', lib: 'Remise / renonciation totale aux émoluments', montant: -base, detail: [`Sous-total HT brut (émoluments, formalités${hon ? ', honoraires' : ''}) : ${eur(base)}`, 'L’écrêtement n’est pas compté.'] });
-      const cots = COTISATIONS.map(([lib, t]) => ({ lib, t, m: r2(base * t / 100) }));
-      for (const c of cots) lines.push({ k: 'cotisation', cat: 'notaire', lib: `Cotisation ${c.lib} (${pct(c.t)})`, montant: c.m, detail: [`${pct(c.t)} × ${eur(base)} = ${eur(c.m)}`] });
-      notaireHT = r2(cots.reduce((a, c) => a + c.m, 0));
-      // VAT counted per contribution, each rounded to the cent (Notafrais: 3 × 18,80 € = 56,40 €)
-      tva = r2(cots.reduce((a, c) => a + r2(c.m * 0.20), 0));
-      tvaDet = [...cots.map((c) => `20 % × ${eur(c.m)} (${c.lib}) = ${eur(r2(c.m * 0.20))}`)];
-      warn.push('Remise totale : les émoluments sont à zéro, mais les cotisations (CRPCEN, CSN et Chambre des notaires, 4 % chacune) et leur TVA restent dues.');
+      // the waiver only removes the notary's fees (deed + formalities); fees for the pre-contract, duties and disbursements stay.
+      // Contributions: 3 × 4 % (CRPCEN, CSN, Chambre des notaires) of the gross subtotal excl. VAT, the cap not counted,
+      // shown as one line, with 20 % VAT on their total (Justine 19/12/2026)
+      const emol = r2(emolTotal + form + pretHT), base = r2(emol + hon), cot = r2(base * 0.12);
+      lines.push({ k: 'remiseTotale', cat: 'notaire', lib: 'Remise / renonciation aux émoluments', montant: -emol, detail: ['Émoluments d’acte et de formalités : aucun n’est perçu.'] });
+      lines.push({ k: 'cotisation', cat: 'notaire', lib: 'Cotisations (3 × 4 %)', montant: cot, detail: [`12 % × ${eur(base)} (sous-total HT brut, sans écrêtement) = ${eur(cot)}`] });
+      notaireHT = r2(hon + cot); tva = r2(r2(hon * 0.20) + r2(cot * 0.20));
+      tvaDet = [`20 % × ${eur(cot)} de cotisations${hon ? ` + 20 % × ${eur(hon)} d’honoraires` : ''}`];
     }
     // 5. VAT on fees
     lines.push({ k: 'tva', cat: 'etat', lib: v.remiseTotale ? 'TVA (20 %)' : 'TVA sur émoluments (20 %)', montant: tva, detail: tvaDet });

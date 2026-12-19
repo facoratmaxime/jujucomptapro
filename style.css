@@ -396,3 +396,4 @@ b.late{color:#b42318}
 button.famb{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:500}
 button.famb.on{background:var(--brand-strong);color:var(--on-brand);border-color:transparent}
 .famcalc{margin:0 0 8px;align-items:center}
+.ptchk{display:flex;align-items:center;gap:8px;font-weight:500;margin-top:10px}.ptchk input{width:auto;margin:0}
