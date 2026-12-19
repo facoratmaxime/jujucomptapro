@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.81', d: '2026-12-19', items: [
+    'Actes : plus de sous-catégories. Chaque catégorie (Immobilier, Droit de la famille, Divorce, Société, Autres actes) affiche tous ses actes dans une seule liste par ordre alphabétique (ex. Immobilier : ventes, prêts, mainlevées, baux… ensemble), avec ses pré-taxes 🧮 en haut.',
+    'Fiche d’un acte : le choix « Catégorie » propose les catégories seulement (Immobilier, Droit de la famille, Divorce, Société).',
+  ], resout: [] },
   { v: '3.80', d: '2026-12-19', items: [
     'Actes : tous les actes du tableau 5 ont maintenant une place. Cahiers des charges, adjudication, expropriation et transports de droits litigieux vont dans Immobilier › Ventes ; ordre amiable, cession de biens et quittances dans Prêts et garanties ; devis et marchés dans Construction ; associations dans Société. Les actes de toutes matières (actes complémentaires et rectificatifs, décharges, dépôts, procès-verbaux, prorogation, attestations…) sont dans « Autres actes › Actes courants ».',
     'Actes : chaque sous-famille est classée par ordre alphabétique. Le nombre d’actes s’affiche sur chaque catégorie. La « Table alphabétique » n’est plus comptée comme un acte.',

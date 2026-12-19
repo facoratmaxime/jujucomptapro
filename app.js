@@ -422,21 +422,20 @@ async function viewMulti(sec, dir) {
     const fams = new Map(items.map((i) => [i, famOfFiche(i.name, i.fiche)]));
     const inSub = (i, S) => (fams.get(i) || []).some(([, s2]) => s2 === S);
     const rvIn = (r, S) => { const t = Renvois.target(r, items); return t ? inSub(t, S) : false; };
+    const alpha = (x, y) => (x.name || x.nom).localeCompare(y.name || y.nom, 'fr', { sensitivity: 'base' });
     if (viewMulti.fam === 'autres') {
-      const alpha = (a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
-      const all = items.filter((i) => !fams.get(i).length).sort(alpha), lr = renvois.filter((r) => { const t = Renvois.target(r, items); return !t || !fams.get(t).length; });
-      const cour = all.filter((i) => inNums(ficheNums(i.fiche), NUMS_COURANTS)), l = all.filter((i) => !cour.includes(i));
-      $('#lst').innerHTML = `<h3 class="grp">Actes courants, toutes matières <span class="muted">(${cour.length})</span></h3>${cour.map(itemRow).join('') || '<p class="muted sm">Aucune fiche.</p>'}
-        <h3 class="grp">Non rangés <span class="muted">(${l.length + lr.length})</span></h3><p class="muted sm">Fiches que Not’axe n’a pas pu ranger (ni n° du tableau 5, ni mot connu dans le nom) : ouvre-les et choisis leur catégorie. Et les actes dont le tarif reste à choisir.</p>` + (l.map(itemRow).join('') + lr.map(rvRow).join('') || '<p class="muted sm">Aucun.</p>');
+      // acts of every field and the sheets not placed in a category, in one alphabetical list
+      const l = items.filter((i) => !fams.get(i).length), lr = renvois.filter((r) => { const t = Renvois.target(r, items); return !t || !fams.get(t).length; });
+      $('#lst').innerHTML = [...l, ...lr].sort(alpha).map((x) => (x.handle ? itemRow(x) : rvRow(x))).join('') || '<p class="muted">Aucun acte.</p>';
       return wire();
     }
+    // a family: its pre-taxes, then all its acts in one alphabetical list (no sub-categories)
     const F = FAMILLES.find((x) => x.id === viewMulti.fam) || FAMILLES[0];
-    $('#lst').innerHTML = F.subs.map((S) => {
-      const l = items.filter((i) => inSub(i, S)).sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
-      const lr = renvois.filter((r) => rvIn(r, S)).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
-      const calc = (S.calc || []).map(calcBtn).join('');
-      return `<h3 class="grp">${esc(S.nom)} <span class="muted">(${l.length + lr.length})</span></h3>${calc ? `<div class="ptacts famcalc">${calc}</div>` : ''}${l.map(itemRow).join('')}${lr.map(rvRow).join('')}${!l.length && !lr.length ? '<p class="muted sm">Aucune fiche de tarif importée pour l’instant.</p>' : ''}`;
-    }).join('');
+    const inF = (i) => (fams.get(i) || []).some(([F2]) => F2 === F);
+    const l = items.filter(inF), lr = renvois.filter((r) => { const t = Renvois.target(r, items); return t && inF(t); });
+    const seen = new Set(), calc = F.subs.flatMap((S) => S.calc || []).filter((c) => { const k = JSON.stringify(c); return !seen.has(k) && seen.add(k); }).map(calcBtn).join('');
+    $('#lst').innerHTML = (calc ? `<div class="ptacts famcalc"><span class="muted sm">Pré-taxe :</span>${calc}</div>` : '')
+      + ([...l, ...lr].sort(alpha).map((x) => (x.handle ? itemRow(x) : rvRow(x))).join('') || '<p class="muted">Aucune fiche de tarif dans cette catégorie pour l’instant.</p>');
     wire();
   };
   const drawMes = () => {
@@ -580,7 +579,7 @@ async function viewFolder(dir, opts) {
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
-    ${back && sec.id === 'actes' ? `<div class="catrow"><label for="f_cat">Catégorie</label><select id="f_cat"><option value="">Automatique : ${esc(famOfFiche(title, { ...fiche, categorie: '' }).map(([F, S]) => F.nom + ' › ' + S.nom).join(' ; ') || 'non rangée (Autres actes)')}</option>${FAMILLES.map((F) => `<optgroup label="${esc(F.nom)}">${F.subs.map((S) => `<option value="${esc(F.id + '|' + S.nom)}" ${fiche.categorie === F.id + '|' + S.nom ? 'selected' : ''}>${esc(F.nom + ' › ' + S.nom)}</option>`).join('')}</optgroup>`).join('')}</select></div>` : ''}
+    ${back && sec.id === 'actes' ? `<div class="catrow"><label for="f_cat">Catégorie</label><select id="f_cat"><option value="">Automatique : ${esc([...new Set(famOfFiche(title, { ...fiche, categorie: '' }).map(([F]) => F.nom))].join(' et ') || 'Autres actes')}</option>${FAMILLES.map((F) => `<option value="${esc(F.id + '|' + F.subs[0].nom)}" ${String(fiche.categorie || '').startsWith(F.id + '|') ? 'selected' : ''}>${esc(F.nom)}</option>`).join('')}</select></div>` : ''}
     ${rvHere.length ? `<p class="rvhere">↪ Ce tarif sert aussi pour : ${rvHere.map((r) => `<b>${esc(r.nom)}</b>`).join(' · ')}</p>` : ''}
     <div class="fgrid ${two ? 'two' : ''}"><div class="fcol">
     ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}</p>` : ''}
