@@ -425,3 +425,4 @@ button.pstar.on,button.pstar:hover{color:#f59e0b}
 .ptcta{display:flex;justify-content:center;margin:4px 0 14px}.ptcta .catpt{font-size:16px;padding:11px 28px;border-radius:10px;box-shadow:var(--shadow)}
 table.btab{border-collapse:collapse;margin:6px 0 2px;font-size:13px;min-width:280px}table.btab th,table.btab td{border:1px solid var(--line);padding:3px 10px;text-align:left}table.btab th{background:var(--tint);color:var(--head);font-weight:600}table.btab td:last-child,table.btab th:last-child{text-align:right;white-space:nowrap}
 .fttl .lfref{font-size:13.5px;margin:2px 0 4px}
+span.pstar{font-size:18px;line-height:1;color:var(--mute);cursor:pointer;padding:0 4px}span.pstar.on,span.pstar:hover{color:#f59e0b}

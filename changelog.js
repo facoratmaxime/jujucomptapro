@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '4.04', d: '2026-12-19', items: [
+    'Actes › catégories : le menu déroulant d’une catégorie liste les actes généraux qui y sont classés et les actes ajoutés sous leur propre nom (ex. « Apport d’un bien propre à la communauté »). Un clic ouvre toujours la fiche du tarif à appliquer (pour l’apport : le contrat de mariage / changement de régime). Chaque acte a son étoile ☆ pour Mes favoris.',
+    '« + Ajouter un acte dans la catégorie » : on donne le nom de l’acte, puis on choisit le tarif à appliquer. L’acte apparaît dans le menu de la catégorie, pas dans la liste générale « Tous les actes », qui ne garde que les fiches de tarif.',
+    'Les pré-taxes ne sont plus listées dans les menus des catégories : elles se lancent depuis la fiche du tarif (« Faire une pré-taxe ») ou depuis « Mes pré-taxes ».',
+  ], resout: [] },
   { v: '4.03', d: '2026-12-19', items: [
     'Actes › catégories : un clic sur un acte du menu déroulant (ex. Droit de la famille › « Contrat de mariage sans apport ») ouvre la fiche du tarif correspondant (ici « Contrat de mariage, contre-lettre, changement de régime matrimonial », n° 41), et non plus la pré-taxe. La pré-taxe se lance ensuite depuis la fiche.',
     'Si la fiche du tarif n’est pas encore importée (ou si l’acte n’a pas de tarif, comme la promesse de vente), la pré-taxe s’ouvre directement, avec un message.',
