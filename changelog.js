@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.67', d: '2026-12-19', items: [
+    'La pré-taxe « Frais préalables d’une vente » passe d’Actes › Immobilier › Ventes à l’onglet Formalités (bouton en haut de la liste).',
+  ], resout: [] },
   { v: '3.66', d: '2026-12-19', items: [
     'Nouvelle organisation : l’onglet « Pré-taxe » est fusionné dans « Actes ». En haut, un menu par famille : Immobilier, Droit de la famille, Divorce, Société, plus « Autres actes », « Tous les tarifs » et « Mes pré-taxes ».',
     'Chaque famille range ses actes par sous-famille (ex. Immobilier › Ventes, Prêts et garanties, Mainlevées, Baux…), d’après le n° du tableau 5 de chaque fiche. Les pré-taxes disponibles (🧮) sont en tête de chaque sous-famille.',

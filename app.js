@@ -256,7 +256,7 @@ const R = (...l) => l.map((x) => (Array.isArray(x) ? x : [x, x]));
 const FX = (id) => ({ acte: 'actes-fixes', preset: { acte: id } });
 const FAMILLES = [
   { id: 'immo', nom: 'Immobilier', icon: '🏠', subs: [
-    { nom: 'Ventes', nums: R([51, 69], [96, 99], 104, [113, 118]), calc: [{ acte: 'vente-ancien' }, FX('frais-prealables'), FX('promesse')] },
+    { nom: 'Ventes', nums: R([51, 69], [96, 99], 104, [113, 118]), calc: [{ acte: 'vente-ancien' }, FX('promesse')] },
     { nom: 'Prêts et garanties', nums: R([109, 112], [119, 130], [135, 147]), calc: [{ acte: 'pret' }] },
     { nom: 'Mainlevées', nums: R([131, 134]) },
     { nom: 'Baux', nums: R([70, 86]), calc: [FX('location-gerance')] },
@@ -358,6 +358,7 @@ async function viewMulti(sec, dir) {
       <button class="sec" id="newf">Nouveau dossier</button>${sec.id === 'actes' ? '<button class="sec" id="newr" title="Un acte taxé avec le tarif d’une autre fiche">Acte sous un autre nom</button>' : ''}</div>
       <p class="muted" style="margin:8px 0 0">${intro}</p></div>
     ${sec.id === 'actes' ? '<div class="fambar" id="fam"></div>' : ''}
+    ${sec.id === 'formalites' && calcBtn(FX('frais-prealables')) ? `<div class="ptacts famcalc" id="fcalc"><span class="muted sm">Pré-taxe :</span>${calcBtn(FX('frais-prealables'))}</div>` : ''}
     <div class="stf" id="stf"></div>
     <div class="list" id="lst"></div>`;
   $('#q').value = q0;
@@ -429,6 +430,7 @@ async function viewMulti(sec, dir) {
     wire();
   };
   $('#q').oninput = draw; drawFam(); drawStf(); draw();
+  $('#main').querySelectorAll('#fcalc [data-calc]').forEach((b) => (b.onclick = () => { const c = JSON.parse(b.dataset.calc); viewPretaxeActe(c.acte, undefined, c.preset); }));
   $('#imp').onchange = (e) => importPdfs(sec, dir, [...e.target.files]);
   if ($('#newr')) $('#newr').onclick = () => {
     const n = (prompt('Nom de l’acte (tel qu’on le cherche, ex. « API suite dissolution de SCI ») :') || '').trim(); if (!n) return;
