@@ -399,3 +399,4 @@ button.famb.on{background:var(--brand-strong);color:var(--on-brand);border-color
 .ptchk{display:flex;align-items:center;gap:8px;font-weight:500;margin-top:10px}.ptchk input{width:auto;margin:0}
 .catrow{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}.catrow label{font-weight:500;margin:0}.catrow select{width:auto;max-width:100%}
 #q{flex:1 1 240px;min-width:200px}
+.lexrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}

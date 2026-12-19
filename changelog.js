@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.84', d: '2026-12-19', items: [
+    'Fiche d’un acte : bouton « 📘 Chercher dans Lexis 360 ». Il ouvre Lexis 360 (connexion avec ton propre compte) et copie la référence de l’acte (nom, n° du tableau 5, article) pour la coller dans la recherche.',
+    'Fiche d’un acte : « Enregistrer le lien du commentaire ». Une fois le lien Lexis 360 du commentaire collé, le bouton devient « Ouvrir dans Lexis 360 » et y mène directement. Rien n’est copié depuis Lexis 360 : seul le lien est gardé.',
+  ], resout: [] },
   { v: '3.83', d: '2026-12-19', items: [
     'Actes : la case de recherche garde une largeur suffisante sur les écrans moyens (elle était écrasée par les boutons).',
   ], resout: [] },

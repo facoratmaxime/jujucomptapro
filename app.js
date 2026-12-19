@@ -570,6 +570,8 @@ async function viewFolder(dir, opts) {
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
+    ${back && sec.id === 'actes' ? `<div class="lexrow"><button type="button" class="sec small" id="lxOpen" title="${fiche.lexis ? 'Ouvre le commentaire enregistré pour cette fiche' : 'Ouvre Lexis 360 et copie la référence de l’acte pour la coller dans la recherche'}">📘 ${fiche.lexis ? 'Ouvrir dans Lexis 360' : 'Chercher dans Lexis 360'} ↗</button>
+      <button type="button" class="linkbtn sm" id="lxSet">${fiche.lexis ? 'Changer le lien' : 'Enregistrer le lien du commentaire'}</button></div>` : ''}
     ${back && sec.id === 'actes' ? `<div class="catrow"><label for="f_cat">Catégorie</label><select id="f_cat"><option value="">Automatique : ${esc([...new Set(famOfFiche(title, { ...fiche, categorie: '' }).map(([F]) => F.nom))].join(' et ') || 'Autres actes')}</option>${FAMILLES.map((F) => `<option value="${esc(F.id + '|' + F.subs[0].nom)}" ${String(fiche.categorie || '').startsWith(F.id + '|') ? 'selected' : ''}>${esc(F.nom)}</option>`).join('')}</select></div>` : ''}
     ${rvHere.length ? `<p class="rvhere">↪ Ce tarif sert aussi pour : ${rvHere.map((r) => `<b>${esc(r.nom)}</b>`).join(' · ')}</p>` : ''}
     <div class="fgrid ${two ? 'two' : ''}"><div class="fcol">
@@ -792,6 +794,20 @@ async function viewFolder(dir, opts) {
   }
   if (taxe) {
     drawArts(artsInit, 0);
+    // Lexis 360: the link of the commentary (pasted once, opened with the user's own subscription), else a search helper
+    if ($('#lxOpen')) $('#lxOpen').onclick = async () => {
+      if (fiche.lexis) return window.open(fiche.lexis, '_blank', 'noopener');
+      const ref = [title, fiche.numero ? `tableau 5 n° ${fiche.numero}` : '', fiche.article ? fiche.article.replace(/^C\. com\., art\. /, '') : ''].filter(Boolean).join(' ');
+      try { await navigator.clipboard.writeText(ref); toast('Référence copiée : colle-la dans la recherche de Lexis 360'); } catch { toast(ref); }
+      window.open('https://www.lexis360intelligence.fr/', '_blank', 'noopener');
+    };
+    if ($('#lxSet')) $('#lxSet').onclick = async () => {
+      const u = prompt('Colle l’adresse du commentaire dans Lexis 360 (dans Lexis : bouton de partage ou copie du lien du document). Laisse vide pour retirer le lien.', fiche.lexis || '');
+      if (u === null) return;
+      const v = u.trim();
+      if (v && !/^https:\/\/([a-z0-9-]+\.)*(lexis360intelligence\.fr|lexisnexis\.(fr|com)|lexis360\.fr)\//i.test(v)) return toast('Ce lien ne vient pas de Lexis 360 : non enregistré.');
+      await updateFiche((f) => { if (v) f.lexis = v; else delete f.lexis; }); toast(v ? 'Lien Lexis 360 enregistré ✓' : 'Lien retiré'); viewFolder(dir, opts);
+    };
     if ($('#f_cat')) $('#f_cat').onchange = async () => { const v = $('#f_cat').value; await updateFiche((f) => { if (v) f.categorie = v; else delete f.categorie; }); toast('Catégorie enregistrée ✓'); };
     if ($('#mkpt')) $('#mkpt').onclick = () => { viewPretaxeActe.from = 'actes'; if (leave()) viewPretaxeActe(calcF.acte, undefined, calcF.preset); };
     if ($('#lexFix')) $('#lexFix').onclick = async () => { const a = $('#lexFix').dataset.a;
