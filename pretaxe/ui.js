@@ -86,6 +86,8 @@ async function viewPretaxeActe(acteId, savedId, preset) {
           <div data-if="pret"><label>Accessoires (%)</label><input type="text" name="accessoires" inputmode="decimal" value="${esc(v.accessoires)}"></div></div>
         <div data-if="pret"><label class="ptchk"><input type="checkbox" name="typePret" ${v.typePret === 'pro' ? 'checked' : ''}> Prêt professionnel <span class="muted sm">(A. 444-139 ; non coché : prêt particulier, A. 444-143)</span></label>
           ${ptHC(v, 'pret')}
+          <label class="ptchk"><input type="checkbox" name="caution" ${v.caution === true ? 'checked' : ''}> Caution <span class="muted sm">(caution d’un tiers dans l’acte : ¼ des émoluments du prêt, A. 444-127)</span></label>
+          <div class="ptsub" data-if="cautionV"><label>Montant cautionné (€)</label><input type="text" name="montantCaution" inputmode="decimal" value="${esc(v.montantCaution ?? '')}" placeholder="tout le prêt si vide"><p class="muted sm">Peu importe le nombre de cautions : l’émolument se calcule sur le montant cautionné.</p></div>
           <div class="ptrow"><div><label>Pages de la copie exécutoire</label><input type="text" name="pagesPret" inputmode="numeric" value="${esc(v.pagesPret)}" placeholder="50 (modèle)"></div></div></div></fieldset>
       <fieldset><legend>Formalités et débours ${ptH('forfaits')}</legend>${ptAide('forfaits')}
         <label>Émoluments de formalités</label>
@@ -117,7 +119,7 @@ async function viewPretaxeActe(acteId, savedId, preset) {
     lastKey = key;
     const show = (sel, on) => form.querySelectorAll(`[data-if="${sel}"]`).forEach((el) => (el.hidden = !on));
     show('primo', inp.primo); show('pret', PT.num(inp.pret) > 0); show('ssp', inp.avant === 'ssp');
-    show('forfait', inp.formSource === '__forfait'); show('inscrit', !inp.sansInscription);
+    show('forfait', inp.formSource === '__forfait'); show('inscrit', !inp.sansInscription); show('cautionV', inp.caution === true);
     form.querySelectorAll('[data-ppd]').forEach((p) => { const m = PT.num(inp[p.dataset.ppd]) || 0, hc = Math.min(PT.num(inp.montantHC) || 0, m);
       p.textContent = m ? `Privilège de prêteur de deniers (calculé) : ${PT.eur(m - hc)}${PT.num(inp.montantHC) > m ? ' — l’hypothèque dépasse le prêt : ramenée au montant du prêt' : ''}` : ''; }); show('caution', inp.caution === 'dans' || inp.caution === 'separe');
     const r = last = A.compute(inp, { dept: ptDept });

@@ -106,7 +106,7 @@ const PT = (() => {
   /* ---------- sale of an old property ---------- */
   const VENTE_DEFAUTS = {
     dept: '75', tauxDept: '', primo: false, quotePrimo: 100, tarif: '2021', regime: '', usage: 'habitation', acquereur: 'aucun', bien: 'copro',
-    revente5: false, contratEnMains: false, remiseTotale: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: '', montantHC: '', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
+    revente5: false, contratEnMains: false, remiseTotale: false, prix: '', meubles: '', formSource: '', formalitesListe: null, pages: '', pret: '', typePret: 'particulier', accessoires: 20, garantie: '', montantHC: '', caution: false, montantCaution: '', pagesPret: '', provision: 400, avant: 'agence', honoraires: '', formalites: 1400, debours: '', remise: 0, ref: '',
   };
   // duties regime (Justine, ticket #7: a drop-down, the usual case first); pré-taxes saved before 3.59 had two separate choices
   const IDF = ['75', '77', '78', '91', '92', '93', '94', '95']; // Île-de-France departments
@@ -170,6 +170,13 @@ const PT = (() => {
         items: lp.map((f) => ({ ...f, montant: r2(f.qte * f.pu) })),
         detail: lp.map((f) => `${f.code} · ${f.libelle} : ${f.qte} × ${eur(f.pu)}`) });
       pretHT = r2(ep.total) + fp;
+      // guarantor in the deed (A. 444-127): a quarter of the loan fee computed on the amount guaranteed (whole loan by default, Q24)
+      if (v.caution === true) {
+        const mc = Math.min(num(v.montantCaution) || pret, pret), ec = mc === pret ? ep : tranches(mc, pro ? BAREME_PRET_PRO : BAREME_PRET), cau = r2(r2(ec.total) * 0.25);
+        lines.push({ k: 'caution', cat: 'notaire', lib: 'Cautionnement', montant: cau, base: r2(ec.total), art: 'A444-127',
+          detail: [`Caution d’un tiers dans l’acte : le quart des émoluments du prêt calculés sur le montant cautionné (${eur(mc)}${mc === pret ? ', tout le prêt' : ''})`, `${eur(r2(ec.total))} × 1/4 = ${eur(cau)}`] });
+        pretHT = r2(pretHT + cau);
+      }
       const acc = num(v.accessoires) || 0, k = 1 + acc / 100, base = r2(pret * k), hc = hcOf(v, pret), ppd = r2(pret - hc);
       const gar = `Prêt ${eur(pret)} : hypothèque conventionnelle ${eur(hc)}, privilège de prêteur de deniers (hypothèque légale) ${eur(ppd)}`;
       if (hc > 0) {

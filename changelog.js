@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.74', d: '2026-12-19', items: [
+    'Prêt dans la vente : case à cocher « Caution ». Caution d’un tiers dans l’acte : le quart des émoluments du prêt (A. 444-127), calculé sur le montant cautionné (tout le prêt si la case « Montant cautionné » reste vide).',
+  ], resout: [] },
   { v: '3.73', d: '2026-12-19', items: [
     'Prêt (dans la vente et prêt seul) : case « Montant du prêt », case à cocher « Prêt professionnel » (non cochée : prêt particulier) et case « Montant de l’hypothèque conventionnelle ». Le reste du prêt est un privilège de prêteur de deniers (PPD), calculé et affiché sous la case.',
     'Calcul : taxe de publicité foncière (0,715 %, 25 € au minimum) sur la seule hypothèque conventionnelle + accessoires ; CSI d’inscription (0,05 %) sur tout le prêt + accessoires. Sans montant d’hypothèque, tout le prêt est en PPD. Les pré-taxes déjà enregistrées gardent leur garantie.',
