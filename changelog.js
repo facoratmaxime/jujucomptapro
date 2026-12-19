@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.95', d: '2026-12-19', items: [
+    'Fiche d’un acte : un seul bouton « 🧮 Faire une pré-taxe », à droite de la ligne « Catégorie ». Il est retiré de la fiche de taxation et des boutons du haut.',
+  ], resout: [] },
   { v: '3.94', d: '2026-12-19', items: [
     'Quand un acte a plusieurs tarifs (situations 1°, 2°…), ils sont affichés directement, les uns sous les autres, avec une case à cocher pour chacun, au lieu d’un menu déroulant. Dans la fiche comme dans la pré-taxe.',
     '« Faire une pré-taxe » reprend la situation et l’assiette choisies dans la fiche.',
