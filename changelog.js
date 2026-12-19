@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.89', d: '2026-12-19', items: [
+    'Menu de gauche : « ⭐ Mes favoris », sous « Mes pré-taxes ». On y retrouve, par ordre alphabétique, les fiches marquées favorites (actes, formalités, textes…).',
+    'Dans une fiche, le bouton « Épingler » devient « ☆ Favori ». Les favoris restent aussi sur l’accueil (carte « Mes favoris », ex-« Accès épinglés »).',
+  ], resout: [] },
   { v: '3.88', d: '2026-12-19', items: [
     'Fiche d’un acte : le bouton « 🔗 Lien » est retiré aussi.',
   ], resout: [] },

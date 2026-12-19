@@ -179,7 +179,7 @@ function renderNav() {
   const it = (ico, label) => `<span class="ni" aria-hidden="true">${ico}</span><span class="nl">${label}</span>`;
   $('#nav').innerHTML = `<div class="nbar"><button id="home" title="Accueil" class="${current === 'home' ? 'on' : ''}">${it('🏠', 'Accueil')}</button>
     <button id="todoNav" title="À faire" class="${current === 'taches' ? 'on' : ''}">${it('✅', 'À faire')}<span id="todoCount" class="ncount" hidden></span></button>
-    <h2 class="nsec">Tarif</h2><div class="navtarif">${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" title="${esc(s.nom)}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}">${it(s.icon, esc(s.nom))}</button>`).join('')}<button id="ptNav" title="Mes pré-taxes" class="nk nk-pretaxe ${current === 'pretaxe' ? 'on' : ''}">${it('🧮', 'Mes pré-taxes')}</button></div>
+    <h2 class="nsec">Tarif</h2><div class="navtarif">${SECTIONS.filter((s) => s.kind).map((s) => `<button data-id="${s.id}" title="${esc(s.nom)}" class="nk nk-${s.kind} ${current?.id === s.id ? 'on' : ''}">${it(s.icon, esc(s.nom))}</button>`).join('')}<button id="ptNav" title="Mes pré-taxes" class="nk nk-pretaxe ${current === 'pretaxe' ? 'on' : ''}">${it('🧮', 'Mes pré-taxes')}</button><button id="favNav" title="Mes favoris" class="nk nk-fav ${current === 'favoris' ? 'on' : ''}">${it('⭐', 'Mes favoris')}</button></div>
     <h2 class="nsec">Suivi</h2><button id="tkNav" title="Tickets" class="${current === 'tickets' ? 'on' : ''}">${it('🎫', 'Tickets')}<span id="tkCount" class="ncount" hidden></span></button>
     ${group(it('📚', 'Textes de référence'), ref.map((s) => s.id), ref.map(secBtn).join(''))}
     ${group(it('📁', 'Documents'), docs.map((s) => s.id), docs.map(secBtn).join(''))}
@@ -196,6 +196,7 @@ function renderNav() {
     t.onclick = tog; t.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
   });
   $('#ptNav').onclick = () => { if (leave()) { viewPretaxe(); $('#nav').classList.remove('open'); } };
+  $('#favNav').onclick = () => { if (leave()) { viewFavoris(); $('#nav').classList.remove('open'); } };
   $('#nav').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { if (leave()) { if (b.dataset.id === 'actes') viewMulti.fam = 'tous'; show(SECTIONS.find((s) => s.id === b.dataset.id)); $('#nav').classList.remove('open'); } }));
   $('#home').onclick = () => { if (leave()) { viewHome(); $('#nav').classList.remove('open'); } };
   $('#todoNav').onclick = () => { if (leave()) { viewTaches(); $('#nav').classList.remove('open'); } };
@@ -566,7 +567,7 @@ async function viewFolder(dir, opts) {
   $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
       <div class="fttl"><h2>${sec.badge ? `<span class="kbadge kb-${sec.kind}">${sec.icon} ${sec.badge}</span>` : ''}${esc(title)}</h2>
         ${back ? `<div class="fmeta"><select id="f_statut" class="stsel st-${statutOf(fiche)}" title="Statut de la fiche">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${fiche.statut ? '' : '<span class="muted sm">statut proposé automatiquement</span>'}</div>` : ''}</div>
-      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back && sec.id === 'actes' ? `<button class="small" id="mkpt" title="${calcF ? esc(calcLabel(calcF)) : 'Pré-taxe d’après le tarif de cette fiche'}">🧮 Faire une pré-taxe</button>` : ''}${back ? '' + (sec.id === 'actes' ? '' : '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button>') + '<button class="sec small" id="pdf">🖨 PDF</button>' + (sec.id === 'actes' ? '' : '<button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>') : ''}
+      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Ajouter à « Mes favoris » (menu de gauche et accueil)">${pinned ? '★ Favori' : '☆ Favori'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back && sec.id === 'actes' ? `<button class="small" id="mkpt" title="${calcF ? esc(calcLabel(calcF)) : 'Pré-taxe d’après le tarif de cette fiche'}">🧮 Faire une pré-taxe</button>` : ''}${back ? '' + (sec.id === 'actes' ? '' : '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button>') + '<button class="sec small" id="pdf">🖨 PDF</button>' + (sec.id === 'actes' ? '' : '<button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>') : ''}
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
@@ -635,7 +636,7 @@ async function viewFolder(dir, opts) {
   if ($('#pinf')) $('#pinf').onclick = async () => {
     const now = !(await Shared.get('accueil', 'pin:' + dir.id));
     await Shared.set('accueil', 'pin:' + dir.id, now ? { id: dir.id, sec: sec.id } : null);
-    $('#pinf').textContent = now ? '★ Épinglée' : '☆ Épingler'; toast(now ? 'Épinglée sur l’accueil ✓' : 'Retirée de l’accueil');
+    $('#pinf').textContent = now ? '★ Favori' : '☆ Favori'; toast(now ? 'Ajoutée à Mes favoris ✓' : 'Retirée de Mes favoris');
   };
   if (back && $('#fRdv')) $('#fRdv').onclick = () => { $('#fRdv').hidden = true;
     eventForm($('#fRdvForm'), { titre: dir.name, description: `Dossier Not’axe : ${sec.nom} › ${dir.name}`, dossier: dir.id, dossierSec: sec.id }, () => { $('#fRdvForm').innerHTML = ''; $('#fRdv').hidden = false; }); };
@@ -1210,7 +1211,7 @@ function when(t) {
 /* home cards: id, title; order and visibility are chosen per device ("Personnaliser") */
 const HOME_CARDS = [
   ['jour', 'Aujourd’hui : rendez-vous et dossiers'], ['todo', 'À faire'], ['echeances', 'Calendrier fiscal de l’étude'], ['agenda', 'Agenda'], ['semaine', 'Tâches des rendez-vous de la semaine'],
-  ['calc', 'Calculette express'], ['pins', 'Accès épinglés'], ['note', 'Note du moment'],
+  ['calc', 'Calculette express'], ['pins', 'Mes favoris'], ['note', 'Note du moment'],
   ['recent', 'Derniers dossiers consultés'], ['modified', 'Derniers ajouts et modifications'],
   ['controles', 'Derniers contrôles de taxe'], ['incompletes', 'Fiches incomplètes'], ['arevoir', 'Articles modifiés à revoir'], ['anomalies', 'Anomalies fréquentes'],
   ['articles', 'Derniers articles de loi répertoriés'], ['veille', 'Veille Légifrance'], ['valeurs', 'Valeurs à jour'],
@@ -1326,6 +1327,18 @@ function dossierOfEvent(e, cards) {
   return cards.filter((c) => fold(c.card.name).length >= 5 && t.includes(' ' + fold(c.card.name) + ' ')).sort((a, b) => b.card.name.length - a.card.name.length)[0] || null;
 }
 
+// « Mes favoris » (menu on the left): the sheets marked ☆ Favori (the same list as the home card)
+async function viewFavoris() {
+  current = 'favoris'; renderNav(); formDirty = false; rerender = () => viewFavoris();
+  const pins = [];
+  for (const e of await Shared.all('accueil', 'pin:')) { const n = await Nodes.get(e.v.id), sec = SECTIONS.find((x) => x.id === e.v.sec); if (n && !n.deleted && sec) pins.push({ n, sec }); }
+  pins.sort((a, b) => a.n.name.localeCompare(b.n.name, 'fr', { sensitivity: 'base' }));
+  $('#main').innerHTML = `<div class="hhead"><h2>⭐ Mes favoris <span class="muted">(${pins.length})</span></h2></div>
+    <p class="muted sm">Les fiches marquées ☆ Favori (actes, formalités, textes…), pour les retrouver vite. Elles sont aussi sur l’accueil.</p>
+    <div class="list">${pins.map((p, i) => `<button class="item" data-i="${i}"><span class="t">${esc(p.n.name)}</span><span class="art">${esc(p.sec.nom)}</span></button>`).join('') || '<p class="muted">Aucun favori pour l’instant : ouvre une fiche et clique sur « ☆ Favori ».</p>'}</div>`;
+  $('#main').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => { const p = pins[+b.dataset.i]; viewFolder(p.n, { title: p.n.name, sec: p.sec, back: () => viewFavoris() }); }));
+}
+
 async function viewHome() {
   current = 'home'; renderNav(); formDirty = false;
   rerender = () => viewHome();
@@ -1386,8 +1399,8 @@ async function viewHome() {
     calc: () => `<h3>Calculette express</h3>${calcOpts.length ? `<div class="xcalc"><select id="cxSit">${calcOpts.map((o, k) => `<option value="${k}">${esc(o.c.card.name)}${(o.c.fiche.bareme.situations.length > 1) ? ' — ' + esc(o.x.label.slice(0, 60)) : ''}</option>`).join('')}</select>
         <label class="cxl"><span id="cxLbl">Base</span> <input type="text" id="cxIn" inputmode="decimal" placeholder="ex. 250 000"></label><div id="cxOut" class="cxout"></div></div>`
       : '<p class="muted">Aucune fiche n’a encore de tarif chiffré. Remplis « Tarif à utiliser selon la situation » dans une fiche d’acte pour l’utiliser ici.</p>'}`,
-    pins: () => `<h3>Accès épinglés</h3>${pins.length ? `<div class="pins">${pins.map((p) => `<button class="pin" data-c="${esc(p.id)}" data-s="${esc(p.sec)}"><b>${esc(byId.get(p.id).name)}</b><span class="muted sm">${esc(SECTIONS.find((s) => s.id === p.sec)?.nom || '')}</span></button>`).join('')}</div>`
-      : '<p class="muted">Épingle une fiche avec le bouton ☆ en haut de la fiche pour la retrouver ici.</p>'}`,
+    pins: () => `<h3>⭐ Mes favoris</h3>${pins.length ? `<div class="pins">${pins.map((p) => `<button class="pin" data-c="${esc(p.id)}" data-s="${esc(p.sec)}"><b>${esc(byId.get(p.id).name)}</b><span class="muted sm">${esc(SECTIONS.find((s) => s.id === p.sec)?.nom || '')}</span></button>`).join('')}</div>`
+      : '<p class="muted">Ajoute une fiche avec le bouton ☆ Favori en haut de la fiche pour la retrouver ici.</p>'}`,
     note: () => `<h3>Note du moment</h3><textarea id="hNote" rows="5" placeholder="Pense-bête partagé entre tes appareils…">${esc(note)}</textarea><p class="muted sm" id="hNoteSt">Enregistrée automatiquement.</p>`,
     recent: () => `<h3>Derniers dossiers consultés</h3><div class="list">${recent.map(row).join('') || '<p class="muted">Aucun pour l’instant sur cet appareil.</p>'}</div>`,
     modified: () => `<h3>Derniers ajouts et modifications</h3><div class="list">${modified.map(row).join('') || '<p class="muted">Aucun dossier pour l’instant.</p>'}</div>`,
