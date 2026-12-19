@@ -566,7 +566,7 @@ async function viewFolder(dir, opts) {
   $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
       <div class="fttl"><h2>${sec.badge ? `<span class="kbadge kb-${sec.kind}">${sec.icon} ${sec.badge}</span>` : ''}${esc(title)}</h2>
         ${back ? `<div class="fmeta"><select id="f_statut" class="stsel st-${statutOf(fiche)}" title="Statut de la fiche">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${fiche.statut ? '' : '<span class="muted sm">statut proposé automatiquement</span>'}</div>` : ''}</div>
-      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back && sec.id === 'actes' ? `<button class="small" id="mkpt" title="${calcF ? esc(calcLabel(calcF)) : 'Pré-taxe d’après le tarif de cette fiche'}">🧮 Faire une pré-taxe</button>` : ''}${back ? '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button><button class="sec small" id="pdf">🖨 PDF</button><button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>' : ''}
+      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Épingler sur l’accueil">${pinned ? '★ Épinglée' : '☆ Épingler'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back && sec.id === 'actes' ? `<button class="small" id="mkpt" title="${calcF ? esc(calcLabel(calcF)) : 'Pré-taxe d’après le tarif de cette fiche'}">🧮 Faire une pré-taxe</button>` : ''}${back ? '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button><button class="sec small" id="pdf">🖨 PDF</button>' + (sec.id === 'actes' ? '' : '<button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>') : ''}
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
@@ -667,7 +667,7 @@ async function viewFolder(dir, opts) {
           saveJournal((j) => { const e = j.find((x) => x.id === id); if (e) { e.t = t; e.m = new Date().toISOString(); } }); };
       };
     });
-    $('#ren').onclick = async () => {
+    if ($('#ren')) $('#ren').onclick = async () => {
       const nn = prompt('Nouveau nom du dossier :', dir.name); if (!nn) return;
       const name = safeName(nn); if (name === dir.name) return;
       const other = await FS.find({ id: dir.parent }, name);
@@ -675,7 +675,7 @@ async function viewFolder(dir, opts) {
       await FS.rename(dir, name); dir.name = name; opts.title = name;
       toast('Dossier renommé ✓'); viewFolder(dir, opts);
     };
-    $('#delf').onclick = async () => {
+    if ($('#delf')) $('#delf').onclick = async () => {
       if (!confirm(`Supprimer le dossier « ${dir.name} » et tout son contenu ?\n(Il ira dans la corbeille de Google Drive à la prochaine synchro.)`)) return;
       formDirty = false; await FS.remove(dir); toast('Dossier supprimé'); back();
     };
