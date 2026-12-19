@@ -1,5 +1,10 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.62', d: '2026-12-19', items: [
+    'Tickets : « Décomptes vendeur / acquéreur » passe en « Plus tard » : on se concentre sur la pré-taxe pour l’instant.',
+  ], resout: [
+    { t: 'cl-decomptes', ouvert: true, statut: 'plustard', m: 'Remis à plus tard : on se concentre sur les taxes pour l’instant. Ta fiche Excel est gardée pour quand on s’y remettra.' },
+  ] },
   { v: '3.61', d: '2026-12-19', items: [
     'Tickets : le ticket « Prochains actes de la pré-taxe » est clos ; les actes à émolument proportionnel continuent dans le ticket « NOUVELLE ORGANISATION ».',
   ], resout: [
