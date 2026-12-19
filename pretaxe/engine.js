@@ -155,7 +155,7 @@ const PT = (() => {
     // 3. cap: fees of the deed + formalities cannot exceed 10 % of the value, nor go below 90 € (R. 444-9, A. 444-175)
     const somme = r2(emolTotal + form), plafond = Math.max(r2(prix * 0.10), 90);
     let ecr = 0;
-    if (somme > plafond) { ecr = r2(somme - plafond); lines.push({ k: 'ecretement', cat: 'notaire', lib: 'Écrêtement (10 % de la valeur, minimum 90 €)', montant: -ecr, art: 'A444-175' }); }
+    if (somme > plafond && !v.remiseTotale) { ecr = r2(somme - plafond); lines.push({ k: 'ecretement', cat: 'notaire', lib: 'Écrêtement (10 % de la valeur, minimum 90 €)', montant: -ecr, art: 'A444-175' }); }
     // 3 bis. loan in the same deed: fee, formalities, and (with a mortgage) land registration tax + CSI on loan + accessories
     const pret = num(v.pret); let pretHT = 0, pretEtat = [];
     if (pret > 0) {
@@ -189,14 +189,15 @@ const PT = (() => {
     // 4 bis. total waiver of fees (the office's only kind of discount, Justine 19/12/2026): no fee of the deed nor of the
     // formalities, but the professional contributions on those fees are still due, each with its VAT (Notafrais: 3 × 4 %)
     if (v.remiseTotale) {
-      const base = r2(emolTotal + form - ecr + pretHT);
-      lines.push({ k: 'remiseTotale', cat: 'notaire', lib: 'Remise / renonciation totale aux émoluments', montant: -base, detail: [`Émoluments d’acte et de formalités : ${eur(base)}`] });
+      // base: the gross subtotal excl. VAT (fees of the deed + formalities + fees), the cap is not counted (Justine 19/12/2026)
+      const base = r2(emolTotal + form + pretHT + hon);
+      lines.push({ k: 'remiseTotale', cat: 'notaire', lib: 'Remise / renonciation totale aux émoluments', montant: -base, detail: [`Sous-total HT brut (émoluments, formalités${hon ? ', honoraires' : ''}) : ${eur(base)}`, 'L’écrêtement n’est pas compté.'] });
       const cots = COTISATIONS.map(([lib, t]) => ({ lib, t, m: r2(base * t / 100) }));
       for (const c of cots) lines.push({ k: 'cotisation', cat: 'notaire', lib: `Cotisation ${c.lib} (${pct(c.t)})`, montant: c.m, detail: [`${pct(c.t)} × ${eur(base)} = ${eur(c.m)}`] });
-      notaireHT = r2(hon + cots.reduce((a, c) => a + c.m, 0));
+      notaireHT = r2(cots.reduce((a, c) => a + c.m, 0));
       // VAT counted per contribution, each rounded to the cent (Notafrais: 3 × 18,80 € = 56,40 €)
-      tva = r2(r2(hon * 0.20) + cots.reduce((a, c) => a + r2(c.m * 0.20), 0));
-      tvaDet = [...(hon ? [`20 % × ${eur(hon)} d’honoraires`] : []), ...cots.map((c) => `20 % × ${eur(c.m)} (${c.lib}) = ${eur(r2(c.m * 0.20))}`)];
+      tva = r2(cots.reduce((a, c) => a + r2(c.m * 0.20), 0));
+      tvaDet = [...cots.map((c) => `20 % × ${eur(c.m)} (${c.lib}) = ${eur(r2(c.m * 0.20))}`)];
       warn.push('Remise totale : les émoluments sont à zéro, mais les cotisations (3 × 4 % des émoluments) et leur TVA restent dues.');
     }
     // 5. VAT on fees
