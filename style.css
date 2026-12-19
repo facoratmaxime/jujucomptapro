@@ -390,3 +390,5 @@ b.late{color:#b42318}
 .item .rved:hover{background:var(--line)}
 .rvnone{color:#b45309}
 .rvhere{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.lexok2{margin:6px 0 0;color:#15803d}
+.lexwarn{margin:6px 0 0;color:#b45309}

@@ -1,5 +1,11 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.64', d: '2026-12-19', items: [
+    'Actes : à l’import d’un PDF, les références à droite du nom de l’acte sont reprises (ex. « ABANDON DE BIENS OU DROITS PAR ACTE SÉPARÉ. – Tableau 5, n° 98. – C. com., art. A. 444-118 ») : nom de la fiche, n° du tableau 5 et article principal. Les fiches déjà importées sont mises à jour toutes seules.',
+    'Fiche d’acte : le n° du tableau 5 et l’article sont vérifiés sur Légifrance. « ✓ Vérifié » s’ils concordent, sinon un avertissement propose l’article que donne Légifrance.',
+  ], resout: [
+    { t: '707ffcad', ouvert: true, pour: 'Justine', m: 'Fait pour « Abandon de biens ou droits par acte séparé » : à l’import du PDF, Not’axe reprend les références à droite du titre (Tableau 5, n° 98 et C. com., art. A. 444-118) et les vérifie sur Légifrance (l’A. 444-118 vise bien le n° 98 du tableau 5 : « ✓ Vérifié » s’affiche dans la fiche). Les fiches déjà importées sont mises à jour toutes seules ; si une fiche a un article qui ne correspond pas à son n°, un bouton propose l’article de Légifrance. Dis-moi si c’est bon sur ta fiche, et on fait pareil pour les autres actes.' },
+  ] },
   { v: '3.63', d: '2026-12-19', items: [
     'Actes : nouvelle rubrique « Actes taxés avec le tarif d’une autre fiche » en bas de la liste. Un clic sur l’acte ouvre directement la fiche du tarif. Premier acte : « API suite dissolution de SCI ». La recherche trouve aussi ces actes.',
     'Actes : bouton « Acte sous un autre nom » pour en ajouter soi-même, et ✎ sur chaque ligne pour changer le tarif. La fiche du tarif indique « Ce tarif sert aussi pour : … ».',

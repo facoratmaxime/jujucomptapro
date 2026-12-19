@@ -369,7 +369,16 @@ async function pdfText(file) {
   const n = (t) => t.normalize('NFC').replace(/\s+/g, ' ').trim();
   return [n(a), n(b)];
 }
+// "ABANDON DE BIENS OU DROITS PAR ACTE SÉPARÉ" -> "Abandon de biens ou droits par acte séparé"
+const sentenceCase = (t) => (t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t);
+// the references on the right of the act's name in the PDF title:
+// "ABANDON DE BIENS OU DROITS PAR ACTE SÉPARÉ. – Tableau 5, n° 98. – C. com., art. A. 444-118"
+function titleRefs(text) {
+  const m = String(text || '').match(/([A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ0-9'’ ,()/-]{2,}?)\s*\.\s*[–—-]\s*Tableau\s*(\d+)\s*,\s*n\s*[°o]\s*(\d+)\s*\.?\s*[–—-]\s*C\.\s*com\.\s*,\s*art\.\s*([AR])\s*\.?\s*(\d{3})\s*-\s*(\d+(?:-\d+)?)/);
+  return m ? { titre: sentenceCase(m[1].trim()), tableau: m[2], numero: m[3], article: `C. com., art. ${m[4]}. ${m[5]}-${m[6]}` } : null;
+}
 function extract(texts, cat) {
+  for (const t of texts) { const r = titleRefs(t); if (r) return r; }
   const re = new RegExp('Tableau\\s*5\\s*,\\s*' + cat + '\\s*\\.\\s*[–—-]\\s*(.+?)\\s*\\.?\\s*[–—-]\\s*Tableau\\s*5\\s*,\\s*n\\s*[°o]\\s*(\\d+)', 'i');
   for (const t of texts) { const m = t.match(re); if (m) return { titre: m[1].trim(), numero: m[2] }; }
   return null;
@@ -382,8 +391,8 @@ async function importPdfs(sec, dir, files) {
     const f0 = files[i]; let f = null, r = null;
     try { f = await memCopy(f0); } catch (e) { console.warn(e); }
     let article = '', perception = '';
-    if (f) { try { const tx = await pdfText(f); if (sec.cat) r = extract(tx, sec.cat); article = Taxe.articles(tx.join(' ')).principal; if (sec.tarif === false) perception = Taxe.basePerception(tx.join(' ')); } catch (e) { console.warn(e); } }
-    rows.push({ file: f || f0, nom: safeName(r ? r.titre : f0.name.replace(/\.pdf$/i, '')), titre: r?.titre || '', numero: r?.numero || '', article, perception, ok: !!r || !sec.cat, err: !f, use: !!f });
+    if (f) { try { const tx = await pdfText(f); if (sec.cat) r = extract(tx, sec.cat); article = r?.article || Taxe.articles(tx.join(' ')).principal; if (sec.tarif === false) perception = Taxe.basePerception(tx.join(' ')); } catch (e) { console.warn(e); } }
+    rows.push({ file: f || f0, nom: safeName(r ? r.titre : f0.name.replace(/\.pdf$/i, '')), titre: r?.titre || '', numero: r?.numero || '', tableau: r?.tableau && r.tableau !== '5' ? `Tableau ${r.tableau}, n° ${r.numero}` : '', article, perception, ok: !!r || !sec.cat, err: !f, use: !!f });
   }
   $('#toast').hidden = true;
   const dlg = $('#dlg');
@@ -408,7 +417,7 @@ async function importPdfs(sec, dir, files) {
         await copyInto(d, r.file);
         const old = await readJSON(d, FICHE_FILE);
         const per = r.perception ? { base: r.perception, baseAuto: true, basePerception: r.perception } : {};
-        if (!old) await writeFile(d, FICHE_FILE, JSON.stringify({ numero: r.numero, titre: r.titre || r.nom, ...(r.article ? { article: r.article, articleAuto: true } : {}), ...per }, null, 2));
+        if (!old) await writeFile(d, FICHE_FILE, JSON.stringify({ numero: r.numero, titre: r.titre || r.nom, ...(r.tableau ? { tableau: r.tableau, tableauAuto: true } : {}), ...(r.article ? { article: r.article, articleAuto: true } : {}), ...per }, null, 2));
         else if (r.perception && (!old.base || old.baseAuto)) await writeFile(d, FICHE_FILE, JSON.stringify({ ...old, ...per }, null, 2));
         else if (!old.article && r.article) await writeFile(d, FICHE_FILE, JSON.stringify({ ...old, article: r.article, articleAuto: true }, null, 2));
         ok++;
@@ -459,7 +468,15 @@ async function viewFolder(dir, opts) {
       <div class="tabrow"><label for="f_tab">Correspondance au tarif <span class="muted">(Tableau X, n° Y du titre du PDF${fiche.tableauAuto === false ? ', saisie manuelle' : ''})</span></label>
         <div class="artrow"><input type="text" id="f_tab" value="${esc(tabRef)}" placeholder="ex. Tableau 5, n° 98">
         ${Taxe.tableauUrl(tabRef) ? `<a class="lf" id="f_tabL" href="${Taxe.tableauUrl(tabRef)}" target="_blank" rel="noopener" title="Article correspondant sur Légifrance">↗</a>` : '<span class="lf"></span>'}</div>
-        ${fiche.tableauxAutres?.length ? `<p class="muted sm" style="margin:4px 0 0">Autres références citées : ${fiche.tableauxAutres.map(esc).join(' · ')}</p>` : ''}</div>
+        ${fiche.tableauxAutres?.length ? `<p class="muted sm" style="margin:4px 0 0">Autres références citées : ${fiche.tableauxAutres.map(esc).join(' · ')}</p>` : ''}
+        ${(() => { // the tableau 5 number and the tariff article, checked against the text of the article on Légifrance
+          if (!fiche.numero || (fiche.tableau && !/Tableau\s*5\b/i.test(fiche.tableau))) return '';
+          const good = Lex.articleOfNumero(fiche.numero), cur = Lex.numOf(fiche.article);
+          if (!good) return '';
+          const lab = (n) => 'A. ' + n.slice(1);
+          if (cur === good) return `<p class="lexok2 sm">✓ Vérifié sur Légifrance : l’article ${esc(lab(good))} vise le n° ${esc(fiche.numero)} du tableau 5.</p>`;
+          return `<p class="lexwarn sm">⚠ Sur Légifrance, le n° ${esc(fiche.numero)} du tableau 5 relève de l’article <b>${esc(lab(good))}</b>${cur ? ` et non de l’${esc(lab(cur))}` : ''}. <button class="sec small" id="lexFix" data-a="${esc(good)}" type="button">Prendre l’${esc(lab(good))}</button></p>`;
+        })()}</div>
       <div><label>Articles de loi <span class="muted">(● article principal, affiché dans la liste)</span></label>
         <div id="artList" class="artlist"></div>
         <p style="margin:6px 0 0"><button class="sec small" id="artAdd" type="button">+ Ajouter un article</button></p>
@@ -665,6 +682,9 @@ async function viewFolder(dir, opts) {
   }
   if (taxe) {
     drawArts(artsInit, 0);
+    if ($('#lexFix')) $('#lexFix').onclick = async () => { const a = $('#lexFix').dataset.a;
+      await updateFiche((f) => { f.articlesAutres = [f.article, ...(f.articlesAutres || [])].filter((x) => x && Lex.numOf(x) !== a).slice(0, 5); f.article = 'C. com., art. A. ' + a.slice(1); f.articleAuto = false; });
+      toast('Article corrigé d’après Légifrance ✓'); viewFolder(dir, opts); };
     $('#artAdd').onclick = () => { const cur = readArts(); cur.list.push(''); drawArts(cur.list, cur.princ); M.querySelectorAll('.artIn')[cur.list.length - 1].focus(); markDirty(); };
   }
   $('#add').onchange = async (e) => { await addFiles(dir, [...e.target.files]); rerender(); };
@@ -706,14 +726,16 @@ async function fillArticles() {
         const pdfs = (await entries(d)).filter((x) => x.kind === 'file' && /\.pdf$/i.test(x.name));
         if (!pdfs.length) continue;
         const stampA = pdfs.map((p) => p.id + ':' + (p.md5 || p.rev || 0)).join('|');
-        if ((await kvGet('ref6:' + d.id)) === stampA) continue;
+        if ((await kvGet('ref7:' + d.id)) === stampA) continue;
         const f = (await readJSON(d, FICHE_FILE)) || {};
         let text = '', missing = false;
         for (const p of pdfs) { const t = await Search.textOf(p); if (t == null) missing = true; else text += ' ' + t; }
         if (missing) continue; // not indexed yet
-        const upd = {};
+        const upd = {}, tr = titleRefs(text);
+        if (tr && !f.numero) Object.assign(upd, { numero: tr.numero });
         if (!(f.article && f.articleAuto === false)) { // typed by hand: keep
           const a = Taxe.articles(text);
+          if (tr && a.principal !== tr.article) { a.autres = [a.principal, ...a.autres].filter((x) => x && x !== tr.article).slice(0, 5); a.principal = tr.article; } // the title's article is the act's tariff
           if (a.principal && (a.principal !== f.article || JSON.stringify(a.autres) !== JSON.stringify(f.articlesAutres || [])))
             Object.assign(upd, { article: a.principal, articleAuto: true, articlesAutres: a.autres });
         }
@@ -737,7 +759,7 @@ async function fillArticles() {
           } else if (fromPdf && (f.base || '') !== per) Object.assign(upd, { base: per, baseAuto: true });
         }
         if (Object.keys(upd).length) { await writeFile(d, FICHE_FILE, JSON.stringify({ ...f, ...upd }, null, 2)); n++; }
-        await kvSet('ref6:' + d.id, stampA);
+        await kvSet('ref7:' + d.id, stampA);
       }
     }
   } finally { fillArticles.running = false; }
