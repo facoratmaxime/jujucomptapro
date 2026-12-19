@@ -3,14 +3,14 @@
  "source": "API Légifrance (DILA) via PISTE",
  "code": "Code de commerce",
  "texte": "LEGITEXT000005634379",
- "maj": "2026-12-18",
+ "maj": "2026-12-19",
  "nb": 200,
  "plage": "A444-1 à A444-200",
  "etat": {
   "ok": true,
   "partiel": false,
   "message": "À jour.",
-  "date": "2026-12-18T08:17:31.334Z",
+  "date": "2026-12-19T01:18:48.462Z",
   "verifies": 200,
   "total": 200
  },
@@ -1125,7 +1125,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "54c275fcec8f",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Sans préjudice des honoraires éventuellement perçus au titre de la prestation mentionnée au h du 4° du I de l'article annexe 4-9 , les ventes de fonds de commerce, d'éléments de fonds de commerce, d'unités de production, de branches d'activité d'entreprise (numéro 68 du tableau 5) donnent lieu, lorsqu'elles sont soumises à publicité foncière, à la perception d'un émolument proportionnel à la valeur des biens soumis à cette publicité, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-102": {
@@ -1136,7 +1136,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "55e057532fcc",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les ventes par adjudication judiciaire de tous biens et droits autres que meubles et objets mobiliers, arbres en détail, et bateaux (numéro 69 du tableau 5) donnent lieu, à la perception : 1° Si le cahier des charges rédigé par le notaire, d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 7,256 % De 6 500 € à 17 000 € 2,993 % De 17 000 € à 60 000 € 1,995 % Plus de 60 000 € 1,497 % 2° Si le cahier des charges est rédigé par l'avocat, d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 % Lorsque le montant de l'adjudication ne dépasse pas 30 €, le notaire n'a droit qu'au remboursement de ses débours, dûment justifiés. L'émolument est calculé séparément sur le prix d'adjudication de chaque lot, même si plusieurs lots distincts sont adjugés séparément au même adjudicataire. Toutefois, l'émolument est calculé sur le prix des lots réunis si l'adjudication a lieu après la réunion totale ou partielle des lots mis en vente."
   },
   "A444-103": {
@@ -1147,7 +1147,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "69c8836d0667",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les baux de gré à gré et les sous-baux (numéros 70 à 77 du tableau 5) donnent lieu, à la perception : 1° S'il s'agit d'un bail d'habitation ou professionnel et d'habitation, sans préjudice des honoraires éventuellement perçus au titre de la prestation mentionnée au b du 4° du I de l'article annexe 4-9, d'un émolument égal à un demi-mois de loyer ; 2° S'il s'agit d'un bail à ferme, à nourriture, à métayage : a) Pour le premier bail, d'un émolument proportionnel au montant cumulé des loyers des trois premières années augmentés des charges, et de la moitié des loyers des années suivantes augmentés des charges, selon le barème : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,645 % De 6 500 € à 17 000 € 0,905 % De 17 000 € à 30 000 € 0,617 % Plus de 30 000 € 0,452 % b) Pour le renouvellement ou la prorogation du bail mentionné au a, d'un émolument fixe de 56,60 € ; c) Pour le bail à long terme, d'un émolument proportionnel au montant total des loyers dus pour la durée du bail augmentés des charges, selon le barème prévu au a ; d) Pour l'établissement du bail cessible en dehors du cadre familial, d'un émolument proportionnel au montant total des loyers dus pour la durée du bail augmentés des charges, selon le barème prévu au a ; e) Pour la cession du bail mentionné au d, d'un émolument proportionnel au prix de cession, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 % 3° Pour le bail à cheptel, d'un émolument proportionnel à la somme servant de base à la perception des droits d'enregistrement ou, à défaut, à l'évaluation des parties, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,289 % De 6 500 € à 17 000 € 1,809 % De 17 000 € à 30 000 € 1,234 % Plus de 30 000 € 0,905 % 4° Pour le bail à vie, à durée illimitée ou emphytéotique, d'un émolument proportionnel à la somme retenue pour les besoins de la publicité foncière, selon le barème prévu au 3°."
   },
   "A444-104": {
@@ -1158,7 +1158,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "feb91d7df77f",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les baux à construction ou à réhabilitation (numéro 78 du tableau 5) donnent lieu à la perception d'un émolument composé : 1° D'une composante proportionnelle aux versements effectués à quelque titre que ce soit pendant les cinq premières années du bail (à l'exclusion des charges d'entretien et de réparations), augmentés de la valeur des constructions et droits sociaux remis pendant la même période, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,289 % De 6 500 € à 17 000 € 1,809 % De 17 000 € à 30 000 € 1,234 % Plus de 30 000 € 0,905 % 2° D'une composante proportionnelle aux éléments définis au 1°, respectivement retenus : a) Pour la totalité de leur valeur, lorsqu'ils sont afférents à la période courue entre la sixième année du bail et la vingtième année incluse ; b) Pour la moitié de cette valeur, s'ils se rapportent à la période comprise entre la vingt et unième année du bail et la soixantième année incluse ; c) Pour le quart de cette valeur, pour la période comprise entre la soixante et unième année et l'expiration du bail ; Selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,258 % De 6 500 € à 17 000 € 0,692 % De 17 000 € à 30 000 € 0,472 % Plus de 30 000 € 0,346 % 3° D'une composante proportionnelle à la valeur résiduelle des constructions ou droits sociaux à remettre en fin de bail estimée dans l'acte par les parties, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 2,322 % De 6 500 € à 17 000 € 1,277 % De 17 000 € à 30 000 € 0,871 % Plus de 30 000 € 0,639 %"
   },
   "A444-105": {
@@ -1169,7 +1169,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "18af53073881",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le bail par adjudication, y compris le cahier des charges (numéro 79 du tableau 5) donne lieu, à la perception d'un émolument proportionnel selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,281 % De 6 500 € à 17 000 € 1,805 % De 17 000 € à 30 000 € 1,231 % Plus de 30 000 € 0,902 %"
   },
   "A444-106": {
@@ -1180,7 +1180,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "a73f91226c4e",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les cessions de bail (numéros 80 à 82 du tableau 5) donnent lieu à la perception : 1° S'il s'agit d'une cession de bail à construction, d'un émolument composé : a) D'une composante égale à l'émolument prévu à l'article A. 444-104 en matière de bail à construction, calculé sur les versements restant à effectuer et les valeurs des constructions et droits sociaux restant à remettre au bailleur, les périodes définies commençant à courir du jour de la cession ; b) D'une composante égale à l'émolument proportionnel au prix prévu aux articles A. 444-90 à A. 444-100 en matière de vente d'immeubles, en tenant le cas échéant compte des règles applicables aux ventes de locaux d'habitation neufs ; 2° S'il s'agit d'une cession de bail autre qu'à construction ou d'une cession de concession immobilière : a) Pure et simple, d'un émolument proportionnel au loyer des années restant à courir, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,645 % De 6 500 € à 17 000 € 0,905 % De 17 000 € à 30 000 € 0,617 % Plus de 30 000 € 0,452 % b) Avec stipulation de prix, d'un émolument proportionnel au prix de cession payé au cédant seulement dans le cas où cet émolument serait supérieur à celui prévu au a, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,798 %"
   },
   "A444-107": {
@@ -1191,7 +1191,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "60bb0fb2c6ed",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La concession immobilière (numéro 83 du tableau 5) donne lieu à la perception d'un émolument proportionnel au montant total des loyers dus pour la durée du bail augmentés des charges, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,645 % De 6 500 € à 17 000 € 0,905 % De 17 000 € à 30 000 € 0,617 % Plus de 30 000 € 0,452 %"
   },
   "A444-108": {
@@ -1202,7 +1202,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "0c818ce3139e",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le bail, la cession, l'exploitation ou la vente de mines et carrières (numéro 84 du tableau 5) donnent lieu à la perception d'un émolument proportionnel au prix stipulé ou, à défaut, à l'évaluation donnée à l'acte des matières qui seront extraites ou des superficies qui seront exploitées, lorsque la redevance est fixée par volume ou poids d'extraction ou encore par superficie exploitée, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-109": {
@@ -1213,7 +1213,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "7cda6675b011",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les résiliations ou résolutions de bail (numéros 85 et 86 du tableau 5) donnent lieu à la perception : 1° D'un émolument proportionnel au loyer des années restant à courir, selon le barème suivant, s'agissant de la résiliation ou résolution pure et simple : Tranches d'assiette Taux applicable De 0 à 6 500 € 0,822 % De 6 500 € à 17 000 € 0,452 % De 17 000 € à 30 000 € 0,308 % Plus de 30 000 € 0,226 % 2° D'un émolument proportionnel, selon le barème suivant, s'agissant de la résiliation ou résolution avec stipulation de prix : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,87 % De 6 500 € à 17 000 € 1,60 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-110": {
@@ -1224,7 +1224,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "7be3a9cdfcff",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le contrat de construction (numéro 87 du tableau 5) donne lieu à la perception d'un émolument proportionnel au prix convenu, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,645 % De 6 500 € à 17 000 € 0,905 % De 17 000 € à 30 000 € 0,617 % Plus de 30 000 € 0,452 %"
   },
   "A444-111": {
@@ -1235,7 +1235,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "e616d7f1cea2",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le contrat de promotion immobilière (numéro 88 du tableau 5) donne lieu à la perception d'un émolument proportionnel à la rémunération convenue du promoteur, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,645 % De 6 500 € à 17 000 € 0,033 % Plus de 17 000 € 0,001 %"
   },
   "A444-112": {
@@ -1246,7 +1246,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "11cf1eae45df",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La convention d'indivision (numéro 89 du tableau 5) donne lieu à la perception : 1° Lorsque la valeur de l'assiette définie à l'article A. 444-54 est inférieure ou égale à 29 800 €, d'un émolument fixe de 264,12 € ; 2° Lorsque cette valeur dépasse le seuil de 29 800 € mentionné au 1°, d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,548 % De 6 500 € à 17 000 € 0,851 % De 17 000 € à 30 000 € 0,580 % Plus de 30 000 € 0,426 %"
   },
   "A444-113": {
@@ -1257,7 +1257,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "35f6438afe38",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La déclaration de mobilier pour éviter une confusion (numéro 90 du tableau 5) donne lieu à la perception d'un émolument de 113,20 €."
   },
   "A444-114": {
@@ -1268,7 +1268,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "f33461ecbcae",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le lotissement de biens indivis (numéro 91 du tableau 5) donne lieu à la perception : 1° D'un émolument proportionnel, selon le barème suivant, en cas de tirage au sort ou d'attribution amiable : Tranches d'assiette Taux applicable De 0 à 6 500 € 4,837 % De 6 500 € à 17 000 € 1,995 % De 17 000 € à 60 000 € 1,330 % Plus de 60 000 € 0,998 % 2° D'un émolument proportionnel, selon le barème suivant, s'il n'y a ni tirage au sort ni attribution : Tranches d'assiette Taux applicable De 0 à 6 500 € 2,902 % De 6 500 € à 17 000 € 1,197 % De 17 000 € à 60 000 € 0,799 % Plus de 60 000 € 0,599 %"
   },
   "A444-115": {
@@ -1279,7 +1279,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "355ab68d32f1",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les prestations en matière de mitoyenneté ou servitudes (numéros 92 et 93 du tableau 5) donnent lieu, à la perception : 1° En cas de constitution, convention modificative ou cession de mitoyenneté ou servitudes : a) Lorsque la valeur de l'assiette définie à l'article A. 444-54 est inférieure ou égale à 4 875 €, d'un émolument fixe de 188,66 € ; b) Lorsque cette valeur dépasse le seuil de 4 875 € mentionné au 1°, d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 % 2° En cas d'abandon de mitoyenneté ou servitudes, d'un émolument fixe de 26,41 €."
   },
   "A444-116": {
@@ -1290,7 +1290,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "eb3cb26f844f",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les prestations en matière de règlement de copropriété ou de descriptif (numéros 94 et 95 du tableau 5) donnent lieu à la perception d'un émolument : 1° De 377,31 €, pour l'établissement de l'acte de règlement de copropriété ou du descriptif ; 2° De 188,66 € pour : a) La mise en conformité du règlement ou du descriptif aux obligations légales ; ou b) La modification du règlement ou du descriptif afin de prendre en compte la volonté des copropriétaires ou des parties ; 3° De 11,32 € par lot, pour l'établissement du descriptif ; 4° De 5,66 € par lot, pour : a) La mise en conformité du descriptif aux obligations légales ; ou b) La modification du descriptif afin de prendre en compte la volonté des copropriétaires ou des parties. Les émoluments prévus au 2°, 3° et 4° sont, le cas échéant, perçus en sus de celui prévu au 1."
   },
   "A444-117": {
@@ -1301,7 +1301,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "980bb3a9aed5",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les prestations en matière d'échange (numéros 96 et 97 du tableau 5) donnent lieu à la perception : 1° S'agissant de l'échange bilatéral, d'un émolument proportionnel à la valeur du plus fort des deux lots échangés, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 % 2° S'agissant de l'échange multilatéral, d'un émolument proportionnel à la valeur globale des biens échangés, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 2,580 % De 6 500 € à 17 000 € 1,064 % De 17 000 € à 60 000 € 0,709 % Plus de 60 000 € 0,532 %"
   },
   "A444-118": {
@@ -1312,7 +1312,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "61817db0e894",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "L'abandon de biens ou droits (numéro 98 du tableau 5) donne lieu à la perception : 1° S'agissant de l'abandon unilatéral par acte séparé, d'un émolument fixe de 26,41 € ; 2° S'agissant de l'abandon accepté dans le même acte, d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,935 % De 6 500 € à 17 000 € 1,064 % De 17 000 € à 30 000 € 0,726 % Plus de 30 000 € 0,532 %"
   },
   "A444-119": {
@@ -1323,7 +1323,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "66e2125b1591",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La vente à réméré (numéro 99 du tableau 5) donne lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 % Le rachat de biens vendus à réméré donne lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,935 % De 6 500 € à 17 000 € 1,064 % De 17 000 € à 30 000 € 0,726 % Plus de 30 000 € 0,532 %"
   },
   "A444-120": {
@@ -1334,7 +1334,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "b22fcfb620b6",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le partage de sociétés de construction (numéro 100 du tableau 5) donne lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 0,967 % De 6 500 € à 17 000 € 0,532 % De 17 000 € à 30 000 € 0,363 % Plus de 30 000 € 0,266 % En cas de partage partiel, le montant des émoluments supportés par chaque copartageant sortant de la société ne pourra être supérieur au montant de ceux dont il aurait été redevable si le partage avait été total."
   },
   "A444-121": {
@@ -1345,7 +1345,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "3d95e35cb57e",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le partage volontaire ou judiciaire (numéro 101 du tableau 5) donne lieu à la perception : 1° D'un émolument proportionnel à l'actif brut, déduction faite seulement des legs particuliers, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 4,837 % De 6 500 € à 17 000 € 1,995 % De 17 000 € à 60 000 € 1,330 % Plus de 60 000 € 0,998 % 2° D'un émolument proportionnel non dégressif de 0,484 % sur les reprises en nature. L'émolument prévu au 1° n'est perçu qu'une seule fois sur les valeurs qui figurent dans plusieurs opérations successives comprises dans un même acte de liquidation."
   },
   "A444-122": {
@@ -1356,7 +1356,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "573bccc0687d",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le partage de biens indivis (numéro 102 du tableau 5) donne lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 2,580 % De 6 500 € à 17 000 € 1,064 % De 17 000 € à 60 000 € 0,709 % Plus de 60 000 € 0,532 %"
   },
   "A444-123": {
@@ -1367,7 +1367,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "bdbd934c32db",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La liquidation sans partage (numéro 103 du tableau 5) donne lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,935 % De 6 500 € à 17 000 € 0,799 % De 17 000 € à 60 000 € 0,532 % Plus de 60 000 € 0,399 %"
   },
   "A444-124": {
@@ -1378,7 +1378,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "d5314321cbbb",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "En application du deuxième alinéa de l'article L. 444-1 , les ventes par adjudication judiciaire de meubles et objets mobiliers, d'arbres en détail et de bateaux (numéro 104 du tableau 5) donnent lieu à la perception des émoluments prévus à la section 1 pour les commissaires-priseurs judiciaires."
   },
   "A444-125": {
@@ -1389,7 +1389,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "d2413b881c04",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les prestations en matière d'affectation d'un bien immobilier dans le patrimoine de l'entrepreneur individuel à responsabilité limitée (numéros 105 à 108 du tableau 5) donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 5 de l'article annexe 4-7) Désignation de la prestation Émolument 105 Établissement de l'acte et le dépôt prévus à l'article L. 526-9 113,20 € 106 Renonciation à l'affectation prévue à l'article 526-15 113,20 € 107 Acte comportant reprise, cession ou apport du bien affecté, prévu aux articles L. 526-16 et L. 526-17 113,20 € 108 Évaluation d'un bien immobilier dont la valeur doit être déclarée en vertu de l'article L. 526-10 113,20 €"
   },
   "A444-126": {
@@ -1400,7 +1400,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "77a9e1440436",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "L'acte de consentement à l'antériorité (numéro 109 du tableau 5) donne lieu à la perception d'un émolument proportionnel à la somme profitant effectivement de l'antériorité, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 0,645 % De 6 500 € à 17 000 € 0,266 % De 17 000 € à 60 000 € 0,177 % Plus de 60 000 € 0,133 %"
   },
   "A444-127": {
@@ -1411,7 +1411,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "4de752c43343",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "L'antichrèse et le cautionnement par acte séparé (numéros 110 et 111 du tableau 5) donnent lieu à la perception : 1° Lorsque l'antichrèse ou le cautionnement est consenti par un tiers dans l'acte principal : au quart des émoluments de l'acte principal ; 2° Lorsqu'il n'y a pas d'acte principal : aux émoluments qui auraient été perçus sur cet acte ; 3° Dans les autres cas que ceux prévus aux 1° et 2° : à la moitié des émoluments de l'acte principal."
   },
   "A444-128": {
@@ -1422,7 +1422,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "94d80f6dc701",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La compensation (numéro 112 du tableau 5) donne lieu à la perception d'un émolument proportionnel aux sommes compensées, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,935 % De 6 500 € à 17 000 € 1,064 % De 17 000 € à 30 000 € 0,726 % Plus de 30 000 € 0,532 %"
   },
   "A444-129": {
@@ -1433,7 +1433,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "380d60517f81",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La vente à la société de crédit-bail dans le cadre d'un crédit-bail ou d'une cession-bail (numéro 113 du tableau 5) donne lieu à la perception d'un émolument proportionnel, qui varie selon que la vente à la société de crédit-bail est réalisée par l'utilisateur ou par un tiers, selon le barème suivant : Tranches d'assiette Taux applicable Vente réalisée à la société de crédit-bail : Par un tiers Par l'utilisateur De 0 à 6 500 € 3,870 % 1,290 % De 6 500 € à 17 000 € 1,596 % 0,532 % De 17 000 € à 60 000 € 1,064 % 0,355 % Plus de 60 000 € 0,799 % 0,266 %"
   },
   "A444-130": {
@@ -1444,7 +1444,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "20244c5dabb5",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le crédit-bail (numéro 114 du tableau 5) donne lieu à la perception d'un émolument proportionnel au montant de l'investissement, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 2,580 % De 6 500 € à 17 000 € 1,064 % De 17 000 € à 60 000 € 0,709 % Plus de 60 000 € 0,532 %"
   },
   "A444-131": {
@@ -1455,7 +1455,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "c74dcc689903",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La vente à l'utilisateur dans le cadre d'une opération de crédit-bail (numéro 115 du tableau 5) donne lieu à la perception d'un émolument proportionnel à la valeur résiduelle de l'immeuble, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-132": {
@@ -1466,7 +1466,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "949b30c1a148",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les cessions de crédit-bail (numéros 116 et 117 du tableau 5) donnent lieu à la perception : 1° S'agissant de la cession pure et simple, d'un émolument proportionnel au montant de l'investissement résiduel à la date de la cession, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 2,580 % De 6 500 € à 17 000 € 1,064 % De 17 000 € à 60 000 € 0,709 % Plus de 60 000 € 0,532 % 2° S'agissant de la cession moyennant un prix, d'un émolument proportionnel au prix de cession payé au cédant, selon le barème suivant, dans le cas où cet émolument est supérieur à celui prévu au 1° : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-133": {
@@ -1477,7 +1477,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "7b63c2e6283b",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La dation en paiement (numéro 118 du tableau 5) donne lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-134": {
@@ -1488,7 +1488,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "51f309a2f709",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les délégations de créances (numéros 119 à 121 du tableau 5) donnent lieu à la perception : 1° S'agissant des délégations parfaites, d'un émolument proportionnel au total de la somme déléguée : a) Lorsqu'elle intervient par acte séparé, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 2,580 % De 6 500 € à 17 000 € 1,064 % De 17 000 € à 60 000 € 0,709 % Plus de 60 000 € 0,532 % b) Lorsqu'elle intervient dans un acte dont elle n'est pas l'objet principal, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,290 % De 6 500 € à 17 000 € 0,532 % De 17 000 € à 60 000 € 0,355 % Plus de 60 000 € 0,266 % 2° S'agissant des délégations imparfaites, d'un émolument fixe de 26,41 €."
   },
   "A444-135": {
@@ -1499,7 +1499,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "7af279e93b66",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La distribution de deniers par contribution (numéro 122 du tableau 5) donne lieu à la perception d'un émolument proportionnel à l'actif brut, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-136": {
@@ -1510,7 +1510,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "f678a5592c8a",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "L'acte d'affectation hypothécaire (numéro 123 du tableau 5) donne lieu, à la perception : 1° Lorsque l'affectation hypothécaire est consentie par un tiers dans l'acte principal : au quart des émoluments de l'acte principal ; 2° Lorsqu'il n'y a pas d'acte principal : aux émoluments qui auraient été perçus sur cet acte ; 3° Dans les autres cas que ceux prévus aux 1° et 2° : à la moitié des émoluments de l'acte principal."
   },
   "A444-137": {
@@ -1521,7 +1521,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "ed141543bb56",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La division d'hypothèque, dans le cas de partage de société de construction ou de vente de logements dépendant d'un même ensemble immobilier (numéro 124 du tableau 5) donne lieu à la perception d'un émolument proportionnel au total des créances garanties, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 0,242 % De 6 500 € à 17 000 € 0,133 % De 17 000 € à 30 000 € 0,091 % Plus de 30 000 € 0,067 %"
   },
   "A444-138": {
@@ -1532,7 +1532,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "9f5a85481ac5",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les prestations relatives à l'hypothèque rechargeable (numéros 125 à 127 du tableau 5) donnent lieu à la perception d'un émolument proportionnel : 1° S'agissant de la convention de rechargement d'une hypothèque, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 0,774 % De 6 500 € à 17 000 € 0,426 % De 17 000 € à 30 000 € 0,290 % Plus de 30 000 € 0,213 % 2° S'agissant de l'avenant transformant la dernière hypothèque conventionnelle inscrite antérieurement à l'entrée en vigueur de l' ordonnance n° 2006-346 du 23 mars 2006 , en hypothèque rechargeable, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 0,484 % De 6 500 € à 17 000 € 0,264 % De 17 000 € à 30 000 € 0,180 % Plus de 30 000 € 0,133 % Lorsque les actes mentionnés au 1° et au 2° sont reçus simultanément, ils ne donnent lieu à la perception que de l'émolument prévu au 1°."
   },
   "A444-139": {
@@ -1543,7 +1543,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "2058f156e100",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les prêts hypothécaires destinés à financer une activité professionnelle (numéro 128 du tableau 5) donnent lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 2,128 % De 6 500 € à 17 000 € 0,878 % De 17 000 € à 60 000 € 0,585 % Plus de 60 000 € 0,439 %"
   },
   "A444-140": {
@@ -1554,7 +1554,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "0deb58a6606c",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les translations d'hypothèque (numéros 129 et 130 du tableau 5) donnent lieu à la perception : 1° Lorsque la translation porte sur la totalité du gage, aux mêmes émoluments que ceux prévus à l'article A. 444-136 en matière d'affectation hypothécaire ; 2° Lorsque la translation est partielle, aux émoluments mentionnés au 1°, perçus sur une somme fixée en appliquant au montant de la créance le rapport existant entre la valeur du bien dégrevé et celle de la totalité du gage."
   },
   "A444-141": {
@@ -1565,7 +1565,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "db1b87cfdbd9",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les mainlevées (numéros 131 à 134 du tableau 5) donnent lieu à la perception : 1° S'agissant de la mainlevée de saisie, d'un émolument fixe de 26,41 € ; 2° S'agissant de la mainlevée d'inscription hypothécaire, de privilège, de nantissement, de gage et réduction d'hypothèque : a) Définitive ou partielle réduisant la créance, d'un émolument proportionnel au capital évalué au bordereau d'inscription ou à concurrence duquel la mainlevée est consentie ; b) Réduisant le gage ou le nantissement, d'un émolument proportionnel à la valeur déclarée à l'acte du bien dégrevé, sans pouvoir excéder l'émolument calculé comme au 1° sur la créance garantie ; c) Réduisant la créance et le gage ou le nantissement, d'un émolument proportionnel à la valeur déclarée à l'acte du bien dégrevé, sans pouvoir excéder l'émolument calculé comme au 1°, Selon le barème suivant : Tranches d'assiette Émoluments De 0 à 77 090 € 78 € Plus de 77 090 € 150 €"
   },
   "A444-142": {
@@ -1576,7 +1576,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "3d6a2c87ae50",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le prêt viticole ou agricole, ainsi que le prêt maritime (numéros 135 et 136 du tableau 5) donnent lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,290 % De 6 500 € à 17 000 € 0,532 % De 17 000 € à 60 000 € 0,355 % Plus de 60 000 € 0,266 %"
   },
   "A444-143": {
@@ -1587,7 +1587,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "5405d2783761",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le prêt, l'obligation avec ou sans garantie, la reconnaissance de dette, et l'ouverture de crédit (numéro 137 du tableau 5) donnent lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,290 % De 6 500 € à 17 000 € 0,532 % De 17 000 € à 60 000 € 0,355 % Plus de 60 000 € 0,266 % En cas de prêts par plusieurs personnes physiques au même emprunteur, dans le même acte, aux mêmes conditions, l'émolument est calculé sur le montant global des capitaux empruntés."
   },
   "A444-144": {
@@ -1598,7 +1598,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "a1d51a5a718d",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les prêts conventionnés, prêts d'épargne logement et prêts complémentaires ou d'anticipation de ceux-ci, ainsi que les autres prêts du secteur aidé (numéro 138 du tableau 5) donnent lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,290 % De 6 500 € à 17 000 € 0,532 % De 17 000 € à 60 000 € 0,355 % Plus de 60 000 € 0,266 %"
   },
   "A444-145": {
@@ -1609,7 +1609,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "4cb473506a75",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les prestations relatives à l'insaisissabilité des droits de l'entrepreneur individuel sur tout bien foncier, bâti ou non bâti, mentionnés au deuxième alinéa de l'article L. 526-1 (numéros 139 à 141 du tableau 5) donnent lieu à la perception des émoluments suivants : Numéro de la prestation (tableau 5 de l'article annexe 4-7) Désignation de la prestation Émolument 139 Déclaration d'insaisissabilité de la résidence principale, prévue aux articles L. 526-1 et L. 526-2 113,20 € 140 Renonciation à l'insaisissabilité des droits sur la résidence principale ou à la déclaration mentionnée au numéro 139, prévue à la première phrase du deuxième alinéa de l'article L. 526-3 24,53 € 141 Révocation de la renonciation mentionnée au numéro 140, prévue à la quatrième phrase du deuxième aliéna de l'article L. 526-3 49,05 €"
   },
   "A444-146": {
@@ -1620,7 +1620,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "4be0f5d18be6",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les prestations liées à l'endossement (numéros 142 à 144 du tableau 5) donnent lieu à la perception : 1° S'agissant de l'endossement de copie exécutoire à ordre mentionnée dans la loi n° 76-519 du 15 juin 1976 relative à certaines formes de transmission des créances, sans négociation, d'un émolument fixe de 52,82 € ; 2° S'agissant de l'endossement de la copie mentionnée au 1°, avec négociation, d'un émolument proportionnel au capital de la créance transmise, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 % 3° S'agissant de l'endossement dans les autres cas que ceux prévus au 1° et 2°, d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,935 % De 6 500 € à 17 000 € 1,064 % De 17 000 € à 30 000 € 0,726 % Plus de 30 000 € 0,532 %"
   },
   "A444-147": {
@@ -1631,7 +1631,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "a67138300cd7",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La réalisation de crédit ou de prêt conditionnel (numéro 145 du tableau 5) donne lieu à la perception d'un émolument de 26,41 €."
   },
   "A444-148": {
@@ -1642,7 +1642,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "67d0727a97f7",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le nantissement et le gage ainsi que le warrant agricole (numéros 146 et 147 du tableau 5) donnent lieu à la perception : 1° Lorsqu'il est consenti par un tiers dans l'acte principal : au quart des émoluments de l'acte principal ; 2° Lorsqu'il n'y a pas d'acte principal : aux émoluments qui auraient été perçus sur cet acte ; 3° Dans les autres cas que ceux prévus aux 1° et 2° : à la moitié des émoluments de l'acte principal."
   },
   "A444-149": {
@@ -1653,7 +1653,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "3d3d103edcfb",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La cession de biens par un débiteur à ses créanciers (numéro 148 du tableau 5) donne lieu à la perception d'un émolument proportionnel valeur des biens, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-150": {
@@ -1664,7 +1664,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "24b47e83aa00",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le compromis prévu au titre XVI du livre III du code civil (numéro 149 du tableau 5) donne lieu à la perception d'un émolument fixe de 7,54 €."
   },
   "A444-151": {
@@ -1675,7 +1675,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "c9c236960f1c",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Le contrat de franchisage (numéro 150 du tableau 5) donne lieu, à la perception d'un émolument proportionnel au total des redevances, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,645 % De 6 500 € à 17 000 € 0,905 % De 17 000 € à 30 000 € 0,617 % Plus de 30 000 € 0,452 %"
   },
   "A444-152": {
@@ -1686,7 +1686,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "8d34ac5cd75f",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les contrôles de légalité à l'occasion d'événements affectant l'existence des sociétés européennes (numéros 151 et 152 du tableau 5) donnent lieu, à la perception des émoluments suivants : Numéro de la prestation (tableau 5 de l'article annexe 4-7) Désignation de la prestation Émolument 151 Certificat de légalité pour les fusions 377,31 € 152 Certificat de légalité pour les transferts de siège 264,12 €"
   },
   "A444-153": {
@@ -1697,7 +1697,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "ad66160b9690",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les devis et marchés (numéros 153 et 154 du tableau 5) donnent lieu, à la perception d'un émolument proportionnel : 1° S'agissant du devis et marché vente, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 % 2° S'agissant du devis et marché bail, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,645 % De 6 500 € à 17 000 € 0,899 % De 17 000 € à 30 000 € 0,613 % Plus de 30 000 € 0,450 %"
   },
   "A444-154": {
@@ -1708,7 +1708,7 @@
    "debut": "2016-03-01",
    "fin": null,
    "hash": "6ba43cd2e5c9",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La promesse d'attribution faite dans un procès-verbal d'adjudication judiciaire (numéro 155 du tableau 5) donne lieu aux mêmes émoluments qu'en cas de vente par adjudication judiciaire."
   },
   "A444-155": {
@@ -1719,7 +1719,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "f1bed7119345",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "L'acte d'inventaire (numéro 156 du tableau 5) donne lieu à la perception d'un émolument de 75,46 €."
   },
   "A444-156": {
@@ -1730,7 +1730,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "58bc76bea2f5",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "La liquidation de reprise par acte séparé (numéro 157 du tableau 5) donne lieu à la perception des émoluments suivants : 1° Un émolument proportionnel aux sommes payées ou garanties, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,846 % De 6 500 € à 17 000 € 1,587 % De 17 000 € à 60 000 € 1,058 % Plus de 60 000 € 0,793 % 2° Un émolument proportionnel aux sommes qui sont déterminées, sans paiement ni garanties, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,935 % De 6 500 € à 17 000 € 0,798 % De 17 000 € à 60 000 € 0,532 % Plus de 60 000 € 0,399 % 3° Un émolument proportionnel aux reprises en nature de 0,484 % non dégressif."
   },
   "A444-157": {
@@ -1741,7 +1741,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "eed3c8522f82",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "L'ordre amiable, avec ou sans quittance (numéro 158 du tableau 5), donne lieu à la perception d'un émolument proportionnel à l'actif brut, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-158": {
@@ -1752,7 +1752,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "b5de322c0e72",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Sans préjudice des honoraires éventuellement perçus au titre de la prestation mentionnée au g du 4° du I de l'article annexe 4-9 , en matière de sociétés (numéro 159 du tableau 5), les actes relatifs à des biens faisant l'objet d'une publicité foncière donnent lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,935 % De 6 500 € à 17 000 € 0,798 % De 17 000 € à 60 000 € 0,532 % Plus de 60 000 € 0,399 %"
   },
   "A444-159": {
@@ -1763,7 +1763,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "963304fc581f",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Sans préjudice des honoraires éventuellement perçus au titre de la prestation mentionnée au d du 4° du I de l'article annexe 4-9 , en matière d'association (numéro 160 du tableau 5), les actes relatifs à des biens faisant l'objet d'une publicité foncière donnent lieu à la perception d'un émolument proportionnel, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-160": {
@@ -1774,7 +1774,7 @@
    "debut": "2020-03-01",
    "fin": null,
    "hash": "4ff58f85c602",
-   "verifie": "2026-12-16",
+   "verifie": "2026-12-19",
    "text": "Les règlements d'indemnité en cas d'expropriation pour cause d'utilité publique (numéros 161 à 163 du tableau 5) donnent lieu à la perception d'un émolument proportionnel : 1° Avant expropriation prononcée, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 % 2° Après expropriation prononcée : a) Sans traité d'adhésion, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 1,935 % De 6 500 € à 17 000 € 1,064 % De 17 000 € à 30 000 € 0,726 % Plus de 30 000 € 0,532 % b) Avec traité d'adhésion, selon le barème suivant : Tranches d'assiette Taux applicable De 0 à 6 500 € 3,870 % De 6 500 € à 17 000 € 1,596 % De 17 000 € à 60 000 € 1,064 % Plus de 60 000 € 0,799 %"
   },
   "A444-161": {
