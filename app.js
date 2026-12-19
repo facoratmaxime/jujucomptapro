@@ -321,6 +321,9 @@ const calcLabel = (c) => (c.preset ? (PT.forfaits().find((x) => x[0] === c.prese
 const calcBtn = (c) => (PT.ACTES[c.acte] && (!c.preset || PT.forfaits().some((x) => x[0] === c.preset.acte))
   ? `<button class="ptact ok" data-calc="${esc(JSON.stringify(c))}">🧮 ${esc(calcLabel(c))}</button>` : '');
 
+/* « À savoir » of each act (data/a-savoir.json, by tariff article): checked link and tariff, base to use… written with Justine */
+const ASavoir = (() => { let d = null; return { async get(art) { if (!d) { try { d = await (await fetch('data/a-savoir.json', { cache: 'no-cache' })).json(); } catch { d = {}; } } const n = Lex.numOf(art); return n ? d[n] || null : null; } }; })();
+
 /* ---------- acts known under another name ("renvois") ----------
  * An act that is taxed with the tariff of a sheet named differently (e.g. "API suite dissolution de SCI").
  * data/renvois.json: the links Claude read in Justine's Notafrais captures (shared by every study);
@@ -610,6 +613,7 @@ async function viewFolder(dir, opts) {
   const fileRow = (h, i, attr, icon) => `<div class="file"><a data-${attr}="${i}">${icon} ${esc(h.name)}</a>${h.hasBlob === false ? '<span class="muted" title="Sera téléchargé à la prochaine synchro">☁</span>' : ''}<button class="ghost del" data-d${attr}="${i}" title="Supprimer">🗑</button></div>`;
   const two = taxe; // act / formality: two columns on wide screens
   const calcF = back && sec.id === 'actes' ? ficheNums(fiche).map((n) => CALC_PAR_NUM[n]).find((c) => c && calcBtn(c)) : null; // a pre-tax exists for this tariff
+  const asav = back && sec.id === 'actes' ? await ASavoir.get(fiche.article) : null;
   const rvHere = back && sec.id === 'actes' ? (await Renvois.load()).filter((r) => (r.cible ? r.cible === title : Renvois.artMatch(r, fiche))) : [];
   $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
       <div class="fttl"><h2>${sec.badge ? `<span class="kbadge kb-${sec.kind}">${sec.icon} ${sec.badge}</span>` : ''}${esc(title)}</h2>
@@ -621,6 +625,7 @@ async function viewFolder(dir, opts) {
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
     ${back && sec.id === 'actes' ? `<div class="catrow"><label for="f_cat">Catégorie</label><select id="f_cat"><option value="">Automatique : ${esc([...new Set(famOfFiche(title, { ...fiche, categorie: '' }).map(([F]) => F.nom))].join(' et ') || 'Autres actes')}</option>${FAMILLES.map((F) => `<option value="${esc(F.id + '|' + F.subs[0].nom)}" ${String(fiche.categorie || '').startsWith(F.id + '|') ? 'selected' : ''}>${esc(F.nom)}</option>`).join('')}</select><button type="button" class="sec small catpt" id="liesb">↪ Actes liés (${rvHere.length}) ▾</button><button type="button" class="small catpt" id="mkpt" title="${calcF ? esc(calcLabel(calcF)) : 'Pré-taxe d’après le tarif de cette fiche'}">🧮 Faire une pré-taxe</button></div>` : ''}
+    ${asav ? `<div class="card asavoir"><h3>📌 À savoir${asav.verifie ? ` <span class="muted sm">vérifié le ${new Date(asav.verifie).toLocaleDateString('fr-FR')}</span>` : ''}</h3><ul>${asav.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
     ${back && sec.id === 'actes' ? `<div id="liesbox" hidden class="famdrop"><div class="famdh"><b>↪ Actes taxés avec ce tarif</b><button type="button" class="ghost small" id="liesx" title="Fermer">✕</button></div>
       <div class="list">${rvHere.map((r) => `<div class="item ptrowfav" data-lie="${esc(r.k)}"><span class="t">${esc(r.nom)}</span><span class="art">🧮 pré-taxe</span></div>`).join('') || '<p class="muted sm">Aucun acte lié pour l’instant.</p>'}</div>
       <p style="margin:8px 0 0"><button type="button" class="sec small" id="lieadd">+ Ajouter un acte lié</button></p></div>` : ''}

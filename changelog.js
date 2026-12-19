@@ -1,5 +1,8 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '4.05', d: '2026-12-19', items: [
+    'Fiche d’un acte : nouvelle carte « 📌 À savoir » avec ce qui a été vérifié pour l’acte (lien Légifrance, tarif) et les notes utiles (base à utiliser, arrondis…). Premier acte traité : Abandon de biens ou droits (A. 444-118).',
+  ], resout: [] },
   { v: '4.04', d: '2026-12-19', items: [
     'Actes › catégories : le menu déroulant d’une catégorie liste les actes généraux qui y sont classés et les actes ajoutés sous leur propre nom (ex. « Apport d’un bien propre à la communauté »). Un clic ouvre toujours la fiche du tarif à appliquer (pour l’apport : le contrat de mariage / changement de régime). Chaque acte a son étoile ☆ pour Mes favoris.',
     '« + Ajouter un acte dans la catégorie » : on donne le nom de l’acte, puis on choisit le tarif à appliquer. L’acte apparaît dans le menu de la catégorie, pas dans la liste générale « Tous les actes », qui ne garde que les fiches de tarif.',
