@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.92', d: '2026-12-19', items: [
+    'Actes : le menu déroulant d’une catégorie liste ses pré-taxes les unes sous les autres (Vente dans l’ancien, Promesse de vente, Prêt hypothécaire…), chacune avec son étoile ☆. Un clic sur l’étoile l’ajoute à « Mes favoris », un clic sur le nom lance la pré-taxe. Les fiches de tarif de la catégorie sont repliées en dessous.',
+    'Les étoiles ne sont plus sur les fiches de tarif, et le bouton « Favori » est retiré des fiches d’acte. « Mes favoris » montre les pré-taxes favorites en liste (puis les fiches marquées dans les autres rubriques).',
+  ], resout: [] },
   { v: '3.91', d: '2026-12-19', items: [
     'Actes : les catégories (Immobilier, Droit de la famille, Divorce, Société, Autres actes) sont de nouveau sur une ligne en haut. Un clic sur une catégorie ouvre un menu déroulant avec ses actes en liste, chacun avec son étoile ☆, et ses pré-taxes 🧮 en tête. Un second clic ou ✕ le referme. En dessous, la liste de tous les actes reste affichée.',
   ], resout: [] },

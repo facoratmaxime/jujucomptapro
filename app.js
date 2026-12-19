@@ -393,7 +393,7 @@ async function viewMulti(sec, dir) {
   $('#q').value = q0;
   const actes = sec.id === 'actes';
   if (actes && (!viewMulti.fam || viewMulti.fam === 'mes')) viewMulti.fam = 'tous'; // all the acts by default
-  const pinSet = new Set(actes ? (await Shared.all('accueil', 'pin:')).map((e) => e.v.id) : []);
+  const favPt = new Set(actes ? (await Shared.all('accueil', 'favpt:')).map((e) => e.key.slice(6)) : []); // favourite pre-taxes (☆ next to « Vente dans l’ancien »…)
   const drawFam = () => {
     if (!actes || !$('#fam')) return;
     const cnt = (fid) => items.filter((i) => famOfFiche(i.name, i.fiche).some(([F]) => F.id === fid)).length, nAutres = items.filter((i) => !famOfFiche(i.name, i.fiche).length).length;
@@ -408,7 +408,7 @@ async function viewMulti(sec, dir) {
       .map(([k, l]) => `<button class="chip ${(viewMulti.st || '') === k ? 'princ' : ''}" data-st="${k}">${l}</button>`).join('');
     $('#stf').querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { viewMulti.st = b.dataset.st; drawStf(); draw(); }));
   };
-  const itemRow = (i) => `<button class="item" data-k="${items.indexOf(i)}">${actes ? `<span class="star ${pinSet.has(i.handle.id) ? 'on' : ''}" data-star="${items.indexOf(i)}" title="${pinSet.has(i.handle.id) ? 'Retirer de Mes favoris' : 'Ajouter à Mes favoris'}">${pinSet.has(i.handle.id) ? '★' : '☆'}</span>` : ''}<span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span><span class="art">${esc(i.fiche.article || '')}</span>${statutBadge(i.fiche)}</button>`;
+  const itemRow = (i) => `<button class="item" data-k="${items.indexOf(i)}"><span class="n">${esc(i.fiche.numero ? 'n° ' + i.fiche.numero : '')}</span><span class="t">${esc(i.name)}</span><span class="art">${esc(i.fiche.article || '')}</span>${statutBadge(i.fiche)}</button>`;
   const rvRow = (r) => { const t = Renvois.target(r, items);
     return `<button class="item renvoi" data-r="${esc(r.k)}"><span class="n">↪</span><span class="t">${esc(r.nom)}</span><span class="art">${t ? '→ ' + esc(t.name) : '<span class="rvnone">tarif à choisir</span>'}</span><span class="rved" data-re="${esc(r.k)}" title="Changer le tarif">✎</span></button>`; };
   const wire = (root = $('#lst')) => {
@@ -416,10 +416,10 @@ async function viewMulti(sec, dir) {
       if (b.dataset.r != null) { const r = renvois.find((x) => x.k === b.dataset.r), t = Renvois.target(r, items);
         return t ? viewFolder(t.handle, { title: t.name, sec, back: () => viewMulti(sec, dir) }) : viewRenvoiPick(r, items, sec, dir); }
       const i = items[+b.dataset.k]; viewFolder(i.handle, { title: i.name, sec, back: () => viewMulti(sec, dir) }); }));
-    root.querySelectorAll('[data-star]').forEach((e) => (e.onclick = async (ev) => {
-      ev.stopPropagation(); const i = items[+e.dataset.star], id = i.handle.id, on = !pinSet.has(id);
-      await Shared.set('accueil', 'pin:' + id, on ? { id, sec: sec.id } : null); on ? pinSet.add(id) : pinSet.delete(id);
-      toast(on ? `« ${i.name} » ajoutée à Mes favoris ✓` : `« ${i.name} » retirée de Mes favoris`); draw(); }));
+    root.querySelectorAll('[data-favpt]').forEach((e) => (e.onclick = async (ev) => {
+      ev.stopPropagation(); const k = e.dataset.favpt, on = !favPt.has(k), c = JSON.parse(k);
+      await Shared.set('accueil', 'favpt:' + k, on ? c : null); on ? favPt.add(k) : favPt.delete(k);
+      toast(on ? `« ${calcLabel(c)} » ajoutée à Mes favoris ✓` : `« ${calcLabel(c)} » retirée de Mes favoris`); draw(); }));
     root.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => { const o = viewMulti.open; o.has(b.dataset.acc) ? o.delete(b.dataset.acc) : o.add(b.dataset.acc); draw(); }));
     root.querySelectorAll('[data-re]').forEach((e) => (e.onclick = (ev) => { ev.stopPropagation(); viewRenvoiPick(renvois.find((x) => x.k === e.dataset.re), items, sec, dir); }));
     root.querySelectorAll('[data-calc]').forEach((b) => (b.onclick = () => { const c = JSON.parse(b.dataset.calc); viewPretaxeActe.from = 'actes'; viewPretaxeActe(c.acte, undefined, c.preset); }));
@@ -450,16 +450,20 @@ async function viewMulti(sec, dir) {
     const fams = new Map(items.map((i) => [i, famOfFiche(i.name, i.fiche)])), rvT = (r) => Renvois.target(r, items);
     return [...FAMILLES.map((F) => { const inF = (i) => fams.get(i).some(([F2]) => F2 === F), seen = new Set();
         return { id: F.id, label: `${F.icon} ${F.nom}`, list: [...items.filter(inF), ...renvois.filter((r) => rvT(r) && inF(rvT(r)))],
-          calc: F.subs.flatMap((S) => S.calc || []).filter((c) => { const k = JSON.stringify(c); return !seen.has(k) && seen.add(k); }).map(calcBtn).join('') }; }),
+          calc: F.subs.flatMap((S) => S.calc || []).filter((c) => { const k = JSON.stringify(c); return !seen.has(k) && seen.add(k); }).map(calcStar).join('') }; }),
       { id: 'autres', label: 'Autres actes', list: [...items.filter((i) => !fams.get(i).length), ...renvois.filter((r) => !rvT(r) || !fams.get(rvT(r)).length)], calc: '' }];
   };
+  // one pre-tax as a row of the drop-down list: its star, then its name (a click starts it)
+  const calcStar = (c) => { if (!calcBtn(c)) return ''; const k = JSON.stringify(c), on = favPt.has(k);
+    return `<div class="item ptrowfav" data-calc="${esc(k)}"><button type="button" class="pstar ${on ? 'on' : ''}" data-favpt="${esc(k)}" title="${on ? 'Retirer de Mes favoris' : 'Ajouter à Mes favoris'}">${on ? '★' : '☆'}</button><span class="t">🧮 ${esc(calcLabel(c))}</span></div>`; };
   const alpha = (x, y) => (x.name || x.nom).localeCompare(y.name || y.nom, 'fr', { sensitivity: 'base' });
   const rows = (l) => l.sort(alpha).map((x) => (x.handle ? itemRow(x) : rvRow(x))).join('');
   const drawAcc = () => {
     const secs = famSecs(), open = secs.find((S) => S.id === viewMulti.drop);
     $('#fam').innerHTML = secs.map((S) => `<button class="famb ${open === S ? 'on' : ''}" data-drop="${S.id}">${esc(S.label)} <span class="muted">(${S.list.length})</span> <span class="chev">${open === S ? '▴' : '▾'}</span></button>`).join('');
     $('#famdrop').innerHTML = open ? `<div class="famdrop"><div class="famdh"><b>${esc(open.label)}</b><button class="ghost small" data-drop="${open.id}" title="Fermer">✕</button></div>
-      ${open.calc ? `<div class="ptacts famcalc"><span class="muted sm">Pré-taxe :</span>${open.calc}</div>` : ''}<div class="list">${rows([...open.list]) || '<p class="muted sm">Aucun acte dans cette catégorie pour l’instant.</p>'}</div></div>` : '';
+      ${open.calc ? `<div class="list">${open.calc}</div>` : '<p class="muted sm">Pas encore de pré-taxe dans cette catégorie.</p>'}
+      ${open.list.length ? `<details class="famtar"><summary class="muted sm">Fiches de tarif de la catégorie (${open.list.length})</summary><div class="list">${rows([...open.list])}</div></details>` : ''}</div>` : '';
     $('#lst').innerHTML = `<h3 class="grp">📜 Tous les actes <span class="muted">(${items.length + renvois.length})</span></h3>` + rows([...items, ...renvois]);
     wire($('#famdrop')); wire();
     $('#main').querySelectorAll('[data-drop]').forEach((b) => (b.onclick = () => { viewMulti.drop = viewMulti.drop === b.dataset.drop ? '' : b.dataset.drop; drawAcc(); }));
@@ -592,7 +596,7 @@ async function viewFolder(dir, opts) {
   $('#main').innerHTML = `<div class="ftop">${back ? '<button class="sec" id="back">← Retour</button>' : ''}
       <div class="fttl"><h2>${sec.badge ? `<span class="kbadge kb-${sec.kind}">${sec.icon} ${sec.badge}</span>` : ''}${esc(title)}</h2>
         ${back ? `<div class="fmeta"><select id="f_statut" class="stsel st-${statutOf(fiche)}" title="Statut de la fiche">${STATUTS.map(([k, l]) => `<option value="${k}" ${statutOf(fiche) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${fiche.statut ? '' : '<span class="muted sm">statut proposé automatiquement</span>'}</div>` : ''}</div>
-      <div class="factions">${back ? `<button class="sec small" id="pinf" title="Ajouter à « Mes favoris » (menu de gauche et accueil)">${pinned ? '★ Favori' : '☆ Favori'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back && sec.id === 'actes' ? `<button class="small" id="mkpt" title="${calcF ? esc(calcLabel(calcF)) : 'Pré-taxe d’après le tarif de cette fiche'}">🧮 Faire une pré-taxe</button>` : ''}${back ? '' + (sec.id === 'actes' ? '' : '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button>') + '<button class="sec small" id="pdf">🖨 PDF</button>' + (sec.id === 'actes' ? '' : '<button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>') : ''}
+      <div class="factions">${back && sec.id !== 'actes' ? `<button class="sec small" id="pinf" title="Ajouter à « Mes favoris » (menu de gauche et accueil)">${pinned ? '★ Favori' : '☆ Favori'}</button>` : ''}${taxe && sec.modeles !== false ? '<button class="sec small" id="ctl">🔍 Contrôler une taxe</button>' : ''}${back && sec.id === 'actes' ? `<button class="small" id="mkpt" title="${calcF ? esc(calcLabel(calcF)) : 'Pré-taxe d’après le tarif de cette fiche'}">🧮 Faire une pré-taxe</button>` : ''}${back ? '' + (sec.id === 'actes' ? '' : '<button class="sec small" id="lnk" title="Copier le lien de cette fiche">🔗 Lien</button>') + '<button class="sec small" id="pdf">🖨 PDF</button>' + (sec.id === 'actes' ? '' : '<button class="sec small" id="ren">✎ Renommer</button><button class="sec small" id="delf">🗑 Supprimer</button>') : ''}
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
@@ -1358,9 +1362,14 @@ async function viewFavoris() {
   const pins = [];
   for (const e of await Shared.all('accueil', 'pin:')) { const n = await Nodes.get(e.v.id), sec = SECTIONS.find((x) => x.id === e.v.sec); if (n && !n.deleted && sec) pins.push({ n, sec }); }
   pins.sort((a, b) => a.n.name.localeCompare(b.n.name, 'fr', { sensitivity: 'base' }));
-  $('#main').innerHTML = `<div class="hhead"><h2>⭐ Mes favoris <span class="muted">(${pins.length})</span></h2></div>
-    <p class="muted sm">Les fiches marquées ☆ Favori (actes, formalités, textes…), pour les retrouver vite. Elles sont aussi sur l’accueil.</p>
-    <div class="list">${pins.map((p, i) => `<button class="item" data-i="${i}"><span class="t">${esc(p.n.name)}</span><span class="art">${esc(p.sec.nom)}</span></button>`).join('') || '<p class="muted">Aucun favori pour l’instant : ouvre une fiche et clique sur « ☆ Favori ».</p>'}</div>`;
+  const favs = (await Shared.all('accueil', 'favpt:')).map((e) => ({ k: e.key.slice(6), c: e.v })).filter((f) => calcBtn(f.c)).sort((a, b) => calcLabel(a.c).localeCompare(calcLabel(b.c), 'fr'));
+  $('#main').innerHTML = `<div class="hhead"><h2>⭐ Mes favoris</h2></div>
+    <h3 class="grp">🧮 Pré-taxes <span class="muted">(${favs.length})</span></h3>
+    ${favs.length ? `<div class="list">${favs.map((f) => `<div class="item ptrowfav" data-calc="${esc(f.k)}"><button type="button" class="pstar on" data-unfav="${esc(f.k)}" title="Retirer de Mes favoris">★</button><span class="t">🧮 ${esc(calcLabel(f.c))}</span></div>`).join('')}</div>`
+      : '<p class="muted sm">Aucune pré-taxe favorite : dans Actes, ouvre une catégorie et clique sur l’étoile ☆ à côté d’une pré-taxe (ex. « Vente dans l’ancien »).</p>'}
+    ${pins.length ? `<h3 class="grp">Fiches <span class="muted">(${pins.length})</span></h3><div class="list">${pins.map((p, i) => `<button class="item" data-i="${i}"><span class="t">${esc(p.n.name)}</span><span class="art">${esc(p.sec.nom)}</span></button>`).join('')}</div>` : ''}`;
+  $('#main').querySelectorAll('[data-calc]').forEach((b) => (b.onclick = () => { const c = JSON.parse(b.dataset.calc); viewPretaxeActe.from = 'favoris'; viewPretaxeActe(c.acte, undefined, c.preset); }));
+  $('#main').querySelectorAll('[data-unfav]').forEach((b) => (b.onclick = async (ev) => { ev.stopPropagation(); await Shared.set('accueil', 'favpt:' + b.dataset.unfav, null); toast('Retirée de Mes favoris'); viewFavoris(); }));
   $('#main').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => { const p = pins[+b.dataset.i]; viewFolder(p.n, { title: p.n.name, sec: p.sec, back: () => viewFavoris() }); }));
 }
 

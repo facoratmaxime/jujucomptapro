@@ -414,3 +414,8 @@ button.acch.open{border-color:var(--brand);background:var(--tint3)}
 .famb .chev{font-size:11px;color:var(--mute)}button.famb.on .chev,button.famb.on .muted{color:inherit;opacity:.85}
 .famdrop{background:var(--card);border:1px solid var(--brand);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;margin:-4px 0 14px;max-height:60vh;overflow:auto}
 .famdh{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;color:var(--head)}
+.ptfav{display:inline-flex;align-items:center;gap:2px}
+button.pstar{background:none;border:none;padding:2px 4px;font-size:18px;line-height:1;color:var(--mute);cursor:pointer}
+button.pstar.on,button.pstar:hover{color:#f59e0b}
+.item.ptrowfav{cursor:pointer;gap:8px}.item.ptrowfav .t{font-weight:500;color:var(--brand-ink)}
+.famtar{margin-top:10px}.famtar summary{cursor:pointer;margin:0 0 6px}
