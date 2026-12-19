@@ -125,7 +125,7 @@ const Bareme = (() => {
       box.innerHTML = `${incomplet ? `<p class="bprop">⚠ Le barème enregistré semble incomplet : il manque la dernière tranche lue sur Légifrance. <button type="button" class="sec small b-fix">Compléter le barème</button></p>` : ''}${rows.length ? `<div class="calc emacte">${rows.length > 1 ? `<label>Situation</label><div class="c-sits">${rows.map((r, i) => `<label class="csit"><input type="radio" name="csit" value="${i}"><span>${esc(r.label || 'Situation ' + (i + 1))}${describeHtml(r)}</span></label>`).join('')}</div><input type="hidden" class="c-sit" value="0">` : `<input type="hidden" class="c-sit" value="0"><p class="muted sm" style="margin:0">${esc(rows[0].label || '')}</p>${describeHtml(rows[0])}`}
           <label class="c-lab"></label><div class="row"><input type="text" inputmode="decimal" class="c-in" value="${esc(keepIn)}"><span class="c-out"></span></div></div>`
         : '<p class="muted">Aucun tarif défini pour cet acte : renseigne le barème ci-dessous.</p>'}
-        <details class="bedit" ${!rows.length || proposed || wasOpen ? 'open' : ''}><summary>Barème appliqué <span class="muted sm">(${rows.length} situation(s), modifiable)</span></summary>${editor}</details>`;
+        <details class="bedit" hidden><summary>Barème appliqué <span class="muted sm">(${rows.length} situation(s), modifiable)</span></summary>${editor}</details>`;
       { const k = rows[+keepSit] ? keepSit : '0', h = box.querySelector('.c-sit'); if (h) h.value = k;
         box.querySelectorAll('input[name=csit]').forEach((r) => { r.checked = r.value === k; r.onchange = () => { h.value = r.value; calc(); }; }); }
       box.querySelectorAll('.brow').forEach((el) => {
