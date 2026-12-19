@@ -570,13 +570,15 @@ async function viewFolder(dir, opts) {
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
-    ${back && sec.id === 'actes' ? `<div class="lexrow"><button type="button" class="sec small" id="lxOpen" title="${fiche.lexis ? 'Ouvre le commentaire enregistré pour cette fiche' : 'Ouvre Lexis 360 et copie la référence de l’acte pour la coller dans la recherche'}">📘 ${fiche.lexis ? 'Ouvrir dans Lexis 360' : 'Chercher dans Lexis 360'} ↗</button>
-      <button type="button" class="linkbtn sm" id="lxSet">${fiche.lexis ? 'Changer le lien' : 'Enregistrer le lien du commentaire'}</button></div>` : ''}
     ${back && sec.id === 'actes' ? `<div class="catrow"><label for="f_cat">Catégorie</label><select id="f_cat"><option value="">Automatique : ${esc([...new Set(famOfFiche(title, { ...fiche, categorie: '' }).map(([F]) => F.nom))].join(' et ') || 'Autres actes')}</option>${FAMILLES.map((F) => `<option value="${esc(F.id + '|' + F.subs[0].nom)}" ${String(fiche.categorie || '').startsWith(F.id + '|') ? 'selected' : ''}>${esc(F.nom)}</option>`).join('')}</select></div>` : ''}
     ${rvHere.length ? `<p class="rvhere">↪ Ce tarif sert aussi pour : ${rvHere.map((r) => `<b>${esc(r.nom)}</b>`).join(' · ')}</p>` : ''}
     <div class="fgrid ${two ? 'two' : ''}"><div class="fcol">
     ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}</p>` : ''}
     ${taxe ? `<div class="card"><h3>Références</h3>
+      ${sec.id === 'actes' ? (() => { // acts: only the link to the article on Légifrance (the other references stay stored, hidden)
+        const a = Lex.get(fiche.article), url = a?.id ? 'https://www.legifrance.gouv.fr/codes/article_lc/' + a.id : fiche.article ? legifranceUrl(fiche.article) : null;
+        return url ? `<p class="lfref"><a href="${url}" target="_blank" rel="noopener">${esc(fiche.article.replace(/^C\. com\., art\. /, 'Code de commerce, article '))} sur Légifrance ↗</a></p>` : '<p class="muted">Aucun article trouvé pour cette fiche.</p>'; })() : ''}
+      <div ${sec.id === 'actes' ? 'hidden' : ''}>
       <div class="tabrow"><label for="f_tab">Correspondance au tarif <span class="muted">(Tableau X, n° Y du titre du PDF${fiche.tableauAuto === false ? ', saisie manuelle' : ''})</span></label>
         <div class="artrow"><input type="text" id="f_tab" value="${esc(tabRef)}" placeholder="ex. Tableau 5, n° 98">
         ${Taxe.tableauUrl(tabRef) ? `<a class="lf" id="f_tabL" href="${Taxe.tableauUrl(tabRef)}" target="_blank" rel="noopener" title="Article correspondant sur Légifrance">↗</a>` : '<span class="lf"></span>'}</div>
@@ -593,7 +595,7 @@ async function viewFolder(dir, opts) {
         <div id="artList" class="artlist"></div>
         <p style="margin:6px 0 0"><button class="sec small" id="artAdd" type="button">+ Ajouter un article</button></p>
         ${(() => { const known = [fiche.article, ...(fiche.articlesAutres || [])].filter(Boolean).map((a) => Lex.get(a)).filter(Boolean);
-          return known.length ? `<details class="lextxt"><summary>📖 Texte des articles (Légifrance, mis à jour le ${Lex.fr(Lex.data.maj)})</summary>${known.map((a) => `<div class="lexa"><b>${esc(a.num)}</b>${a.debut ? ` <span class="muted sm">en vigueur depuis le ${Lex.fr(a.debut)}</span>` : ''}<div class="lext">${esc(a.text)}</div></div>`).join('')}</details>` : ''; })()}</div></div>
+          return known.length ? `<details class="lextxt"><summary>📖 Texte des articles (Légifrance, mis à jour le ${Lex.fr(Lex.data.maj)})</summary>${known.map((a) => `<div class="lexa"><b>${esc(a.num)}</b>${a.debut ? ` <span class="muted sm">en vigueur depuis le ${Lex.fr(a.debut)}</span>` : ''}<div class="lext">${esc(a.text)}</div></div>`).join('')}</details>` : ''; })()}</div></div></div>
       <div class="card"><h3>Fiche de taxation</h3>
       ${sec.tarif === false ? '' : `<h4 class="fpart">1. Émoluments d’acte</h4><div class="bareme"><div id="bm"></div></div>`}
       <div class="grid2">
@@ -794,20 +796,6 @@ async function viewFolder(dir, opts) {
   }
   if (taxe) {
     drawArts(artsInit, 0);
-    // Lexis 360: the link of the commentary (pasted once, opened with the user's own subscription), else a search helper
-    if ($('#lxOpen')) $('#lxOpen').onclick = async () => {
-      if (fiche.lexis) return window.open(fiche.lexis, '_blank', 'noopener');
-      const ref = [title, fiche.numero ? `tableau 5 n° ${fiche.numero}` : '', fiche.article ? fiche.article.replace(/^C\. com\., art\. /, '') : ''].filter(Boolean).join(' ');
-      try { await navigator.clipboard.writeText(ref); toast('Référence copiée : colle-la dans la recherche de Lexis 360'); } catch { toast(ref); }
-      window.open('https://www.lexis360intelligence.fr/', '_blank', 'noopener');
-    };
-    if ($('#lxSet')) $('#lxSet').onclick = async () => {
-      const u = prompt('Colle l’adresse du commentaire dans Lexis 360 (dans Lexis : bouton de partage ou copie du lien du document). Laisse vide pour retirer le lien.', fiche.lexis || '');
-      if (u === null) return;
-      const v = u.trim();
-      if (v && !/^https:\/\/([a-z0-9-]+\.)*(lexis360intelligence\.fr|lexisnexis\.(fr|com)|lexis360\.fr)\//i.test(v)) return toast('Ce lien ne vient pas de Lexis 360 : non enregistré.');
-      await updateFiche((f) => { if (v) f.lexis = v; else delete f.lexis; }); toast(v ? 'Lien Lexis 360 enregistré ✓' : 'Lien retiré'); viewFolder(dir, opts);
-    };
     if ($('#f_cat')) $('#f_cat').onchange = async () => { const v = $('#f_cat').value; await updateFiche((f) => { if (v) f.categorie = v; else delete f.categorie; }); toast('Catégorie enregistrée ✓'); };
     if ($('#mkpt')) $('#mkpt').onclick = () => { viewPretaxeActe.from = 'actes'; if (leave()) viewPretaxeActe(calcF.acte, undefined, calcF.preset); };
     if ($('#lexFix')) $('#lexFix').onclick = async () => { const a = $('#lexFix').dataset.a;

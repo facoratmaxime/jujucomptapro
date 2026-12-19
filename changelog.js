@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.85', d: '2026-12-19', items: [
+    'Fiche d’un acte : la carte « Références » ne montre plus que le lien vers l’article sur Légifrance (ex. « Code de commerce, article A. 444-118 sur Légifrance ↗ »), qui ouvre directement l’article. Les autres références restent enregistrées mais ne s’affichent plus.',
+    'Les boutons Lexis 360 de la version 3.84 sont retirés.',
+  ], resout: [] },
   { v: '3.84', d: '2026-12-19', items: [
     'Fiche d’un acte : bouton « 📘 Chercher dans Lexis 360 ». Il ouvre Lexis 360 (connexion avec ton propre compte) et copie la référence de l’acte (nom, n° du tableau 5, article) pour la coller dans la recherche.',
     'Fiche d’un acte : « Enregistrer le lien du commentaire ». Une fois le lien Lexis 360 du commentaire collé, le bouton devient « Ouvrir dans Lexis 360 » et y mène directement. Rien n’est copié depuis Lexis 360 : seul le lien est gardé.',
