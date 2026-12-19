@@ -256,11 +256,11 @@ const R = (...l) => l.map((x) => (Array.isArray(x) ? x : [x, x]));
 const FX = (id) => ({ acte: 'actes-fixes', preset: { acte: id } });
 const FAMILLES = [
   { id: 'immo', nom: 'Immobilier', icon: '🏠', subs: [
-    { nom: 'Ventes', nums: R([51, 69], [96, 99], 104, [113, 118]), calc: [{ acte: 'vente-ancien' }, FX('promesse')] },
-    { nom: 'Prêts et garanties', nums: R([109, 112], [119, 130], [135, 147]), calc: [{ acte: 'pret' }] },
+    { nom: 'Ventes', nums: R([44, 46], [51, 69], [96, 99], 104, [113, 118], 155, [161, 163], 167), calc: [{ acte: 'vente-ancien' }, FX('promesse')] },
+    { nom: 'Prêts et garanties', nums: R([109, 112], [119, 130], [135, 148], 158, [164, 166]), calc: [{ acte: 'pret' }] },
     { nom: 'Mainlevées', nums: R([131, 134]) },
     { nom: 'Baux', nums: R([70, 86]), calc: [FX('location-gerance')] },
-    { nom: 'Copropriété, construction, servitudes', nums: R([87, 95], [105, 108]) },
+    { nom: 'Copropriété, construction, servitudes', nums: R([87, 95], [105, 108], [153, 154]) },
   ] },
   { id: 'famille', nom: 'Droit de la famille', icon: '👪', subs: [
     { nom: 'Successions', nums: R([1, 15], [24, 29], 47, 156, 171), calc: [FX('testament'), FX('depot-testament'), FX('notoriete'), FX('renonciation'), FX('option-conjoint'), FX('inventaire'), FX('carence')] },
@@ -273,9 +273,11 @@ const FAMILLES = [
     { nom: 'Liquidation et partage', nums: R(42, [48, 50], [101, 103]), calc: [FX('divorce')] },
   ] },
   { id: 'societe', nom: 'Société', icon: '🏢', subs: [
-    { nom: 'Sociétés et entreprise', nums: R(100, [139, 141], [150, 152]) },
+    { nom: 'Sociétés et entreprise', nums: R(100, [139, 141], [150, 152], [159, 160]) },
   ] },
 ];
+// acts of every field (complementary acts, discharge, deposit, minutes, extension, certificates…): shown in « Autres actes »
+const NUMS_COURANTS = R(149, [168, 170], [172, 180]);
 // tableau 5 numbers of a sheet: its number, else those of its article on Légifrance
 const ficheNums = (f) => { const n = parseInt(f.numero, 10); return n ? [n] : (f.article ? Lex.numerosOf(f.article) : []); };
 const inNums = (nums, list) => nums.some((n) => list.some(([a, b]) => n >= a && n <= b));
@@ -373,7 +375,7 @@ async function viewMulti(sec, dir) {
   const q0 = $('#q')?.value || '';
   rerender = () => viewMulti(sec, dir);
   if (!$('#lst')) $('#main').innerHTML = `<p class="muted">Chargement…</p>`;
-  const items = await loadList(dir);
+  const items = (await loadList(dir)).filter((i) => sec.id !== 'actes' || !/table alphab/i.test(fold(i.name))); // the index of the tariff is not an act
   const renvois = sec.id === 'actes' ? await Renvois.load() : [];
   const intro = sec.cat ? 'Importe les PDF : le nom de chaque dossier est lu automatiquement dans le titre du PDF.' : 'Importe les PDF : un dossier est créé pour chacun, nommé d’après le fichier.';
   $('#main').innerHTML = `<h2 class="${sec.kind ? 'khead kh-' + sec.kind : ''}">${sec.icon ? sec.icon + ' ' : ''}${esc(sec.nom)} <span class="muted">(${items.length})</span></h2>
@@ -391,7 +393,8 @@ async function viewMulti(sec, dir) {
   const saved = actes ? (await Shared.all('pretaxes', 'p:')).map((e) => e.v).sort((a, b) => b.maj - a.maj) : [];
   const drawFam = () => {
     if (!actes) return;
-    $('#fam').innerHTML = [...FAMILLES.map((F) => [F.id, `${F.icon} ${F.nom}`]), ['autres', 'Autres actes'], ['tous', 'Tous les tarifs'], ['mes', `🧮 Mes pré-taxes${saved.length ? ' (' + saved.length + ')' : ''}`]]
+    const cnt = (fid) => items.filter((i) => famOfFiche(i.name, i.fiche).some(([F]) => F.id === fid)).length, nAutres = items.filter((i) => !famOfFiche(i.name, i.fiche).length).length;
+    $('#fam').innerHTML = [...FAMILLES.map((F) => [F.id, `${F.icon} ${F.nom} (${cnt(F.id)})`]), ['autres', `Autres actes (${nAutres})`], ['tous', 'Tous les tarifs'], ['mes', `🧮 Mes pré-taxes${saved.length ? ' (' + saved.length + ')' : ''}`]]
       .map(([k, l]) => `<button class="famb ${viewMulti.fam === k ? 'on' : ''}" data-fam="${k}">${esc(l)}</button>`).join('');
     $('#fam').querySelectorAll('[data-fam]').forEach((b) => (b.onclick = () => { viewMulti.fam = b.dataset.fam; $('#q').value = ''; drawFam(); draw(); }));
   };
@@ -420,14 +423,17 @@ async function viewMulti(sec, dir) {
     const inSub = (i, S) => (fams.get(i) || []).some(([, s2]) => s2 === S);
     const rvIn = (r, S) => { const t = Renvois.target(r, items); return t ? inSub(t, S) : false; };
     if (viewMulti.fam === 'autres') {
-      const l = items.filter((i) => !fams.get(i).length), lr = renvois.filter((r) => { const t = Renvois.target(r, items); return !t || !fams.get(t).length; });
-      $('#lst').innerHTML = `<p class="muted sm">Fiches que Not’axe n’a pas pu ranger (ni n° du tableau 5, ni mot connu dans le nom) : ouvre-les et choisis leur catégorie. Et les actes dont le tarif reste à choisir.</p>` + (l.map(itemRow).join('') + lr.map(rvRow).join('') || '<p class="muted">Aucun acte.</p>');
+      const alpha = (a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
+      const all = items.filter((i) => !fams.get(i).length).sort(alpha), lr = renvois.filter((r) => { const t = Renvois.target(r, items); return !t || !fams.get(t).length; });
+      const cour = all.filter((i) => inNums(ficheNums(i.fiche), NUMS_COURANTS)), l = all.filter((i) => !cour.includes(i));
+      $('#lst').innerHTML = `<h3 class="grp">Actes courants, toutes matières <span class="muted">(${cour.length})</span></h3>${cour.map(itemRow).join('') || '<p class="muted sm">Aucune fiche.</p>'}
+        <h3 class="grp">Non rangés <span class="muted">(${l.length + lr.length})</span></h3><p class="muted sm">Fiches que Not’axe n’a pas pu ranger (ni n° du tableau 5, ni mot connu dans le nom) : ouvre-les et choisis leur catégorie. Et les actes dont le tarif reste à choisir.</p>` + (l.map(itemRow).join('') + lr.map(rvRow).join('') || '<p class="muted sm">Aucun.</p>');
       return wire();
     }
     const F = FAMILLES.find((x) => x.id === viewMulti.fam) || FAMILLES[0];
     $('#lst').innerHTML = F.subs.map((S) => {
-      const l = items.filter((i) => inSub(i, S)).sort((a, b) => (ficheNums(a.fiche)[0] || 999) - (ficheNums(b.fiche)[0] || 999) || a.name.localeCompare(b.name, 'fr'));
-      const lr = renvois.filter((r) => rvIn(r, S));
+      const l = items.filter((i) => inSub(i, S)).sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
+      const lr = renvois.filter((r) => rvIn(r, S)).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
       const calc = (S.calc || []).map(calcBtn).join('');
       return `<h3 class="grp">${esc(S.nom)} <span class="muted">(${l.length + lr.length})</span></h3>${calc ? `<div class="ptacts famcalc">${calc}</div>` : ''}${l.map(itemRow).join('')}${lr.map(rvRow).join('')}${!l.length && !lr.length ? '<p class="muted sm">Aucune fiche de tarif importée pour l’instant.</p>' : ''}`;
     }).join('');

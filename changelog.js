@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '3.80', d: '2026-12-19', items: [
+    'Actes : tous les actes du tableau 5 ont maintenant une place. Cahiers des charges, adjudication, expropriation et transports de droits litigieux vont dans Immobilier › Ventes ; ordre amiable, cession de biens et quittances dans Prêts et garanties ; devis et marchés dans Construction ; associations dans Société. Les actes de toutes matières (actes complémentaires et rectificatifs, décharges, dépôts, procès-verbaux, prorogation, attestations…) sont dans « Autres actes › Actes courants ».',
+    'Actes : chaque sous-famille est classée par ordre alphabétique. Le nombre d’actes s’affiche sur chaque catégorie. La « Table alphabétique » n’est plus comptée comme un acte.',
+  ], resout: [] },
   { v: '3.79', d: '2026-12-19', items: [
     'Actes : les fiches de tarif sans n° du tableau 5 sont rangées d’après le nom de l’acte (ex. « Partage » → Droit de la famille › Partages et Divorce ; « Divorce » → Divorce ; « Donation » → Donations…). Avant, elles n’apparaissaient que dans « Autres actes ».',
     'Fiche d’un acte : choix « Catégorie » (Automatique par défaut) pour ranger soi-même une fiche dans une famille et une sous-famille.',
