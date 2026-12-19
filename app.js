@@ -602,8 +602,10 @@ async function viewFolder(dir, opts) {
         <button id="save">Enregistrer</button><span class="muted sm" id="saved"></span></div></div>
     ${lexAlerts.map((c) => `<div class="lexalert" data-ln="${esc(c.num)}" data-ld="${esc(c.date)}">⚠ L’article <b>${esc(c.num)}</b> a été ${esc(c.type)} sur Légifrance (détecté le ${Lex.fr(c.date)}${c.debut ? `, en vigueur depuis le ${Lex.fr(c.debut)}` : ''}) : vérifie cette fiche.
       <button class="sec small lexok">J’ai vérifié</button></div>`).join('')}
-    ${back && sec.id === 'actes' ? `<div class="catrow"><label for="f_cat">Catégorie</label><select id="f_cat"><option value="">Automatique : ${esc([...new Set(famOfFiche(title, { ...fiche, categorie: '' }).map(([F]) => F.nom))].join(' et ') || 'Autres actes')}</option>${FAMILLES.map((F) => `<option value="${esc(F.id + '|' + F.subs[0].nom)}" ${String(fiche.categorie || '').startsWith(F.id + '|') ? 'selected' : ''}>${esc(F.nom)}</option>`).join('')}</select><button type="button" class="small catpt" id="mkpt" title="${calcF ? esc(calcLabel(calcF)) : 'Pré-taxe d’après le tarif de cette fiche'}">🧮 Faire une pré-taxe</button></div>` : ''}
-    ${rvHere.length ? `<p class="rvhere">↪ Ce tarif sert aussi pour : ${rvHere.map((r) => `<b>${esc(r.nom)}</b>`).join(' · ')}</p>` : ''}
+    ${back && sec.id === 'actes' ? `<div class="catrow"><label for="f_cat">Catégorie</label><select id="f_cat"><option value="">Automatique : ${esc([...new Set(famOfFiche(title, { ...fiche, categorie: '' }).map(([F]) => F.nom))].join(' et ') || 'Autres actes')}</option>${FAMILLES.map((F) => `<option value="${esc(F.id + '|' + F.subs[0].nom)}" ${String(fiche.categorie || '').startsWith(F.id + '|') ? 'selected' : ''}>${esc(F.nom)}</option>`).join('')}</select><button type="button" class="sec small catpt" id="liesb">↪ Actes liés (${rvHere.length}) ▾</button><button type="button" class="small catpt" id="mkpt" title="${calcF ? esc(calcLabel(calcF)) : 'Pré-taxe d’après le tarif de cette fiche'}">🧮 Faire une pré-taxe</button></div>` : ''}
+    ${back && sec.id === 'actes' ? `<div id="liesbox" hidden class="famdrop"><div class="famdh"><b>↪ Actes taxés avec ce tarif</b><button type="button" class="ghost small" id="liesx" title="Fermer">✕</button></div>
+      <div class="list">${rvHere.map((r) => `<div class="item ptrowfav" data-lie="${esc(r.k)}"><span class="t">${esc(r.nom)}</span><span class="art">🧮 pré-taxe</span></div>`).join('') || '<p class="muted sm">Aucun acte lié pour l’instant.</p>'}</div>
+      <p style="margin:8px 0 0"><button type="button" class="sec small" id="lieadd">+ Ajouter un acte lié</button></p></div>` : ''}
     <div class="fgrid ${two ? 'two' : ''}"><div class="fcol">
     ${!taxe && fiche.article ? `<p class="muted">Article : ${esc(fiche.article)}${legifranceUrl(fiche.article) ? ` <a class="lf" href="${legifranceUrl(fiche.article)}" target="_blank" rel="noopener">Légifrance ↗</a>` : ''}</p>` : ''}
     ${taxe ? `<div class="card" ${sec.id === 'actes' ? 'hidden' : ''}><h3>Références</h3>
@@ -830,11 +832,18 @@ async function viewFolder(dir, opts) {
   if (taxe) {
     drawArts(artsInit, 0);
     if ($('#f_cat')) $('#f_cat').onchange = async () => { const v = $('#f_cat').value; await updateFiche((f) => { if (v) f.categorie = v; else delete f.categorie; }); toast('Catégorie enregistrée ✓'); };
+    // acts taxed with this tariff under another name (e.g. « Apport d’un bien propre à la communauté » → contrat de mariage)
+    if ($('#liesb')) { const box = $('#liesbox');
+      $('#liesb').onclick = () => { box.hidden = !box.hidden; }; $('#liesx').onclick = () => { box.hidden = true; };
+      $('#lieadd').onclick = async () => { const n = (prompt('Nom de l’acte taxé avec ce tarif (ex. « Apport d’un bien propre à la communauté ») :') || '').trim(); if (!n) return;
+        await Renvois.save({ nom: n, k: Renvois.key(n) }, { cible: title }); toast(`« ${n} » lié à ce tarif ✓`); viewFolder(dir, opts); };
+      box.querySelectorAll('[data-lie]').forEach((el) => (el.onclick = () => { const r = rvHere.find((x) => x.k === el.dataset.lie); viewPretaxeActe.lieNom = r?.nom; $('#mkpt').click(); })); }
     if ($('#mkpt')) $('#mkpt').onclick = () => {
       if (!leave()) return; viewPretaxeActe.from = 'actes';
-      if (calcF) return viewPretaxeActe(calcF.acte, undefined, calcF.preset); // a dedicated pre-tax exists (sale, loan, fixed-fee acts)
+      if (calcF && !viewPretaxeActe.lieNom) return viewPretaxeActe(calcF.acte, undefined, calcF.preset); // a dedicated pre-tax exists (sale, loan, fixed-fee acts)
       const situations = (bm ? bm.read()?.situations : null) || fiche.bareme?.situations || (Lex.get(fiche.article) ? Bareme.parse(Lex.get(fiche.article).text) : []);
-      viewPretaxeActe('fiche', undefined, { ficheNom: title, article: fiche.article || '', situations: situations.map(({ label, mode, valeur }) => ({ label, mode, valeur })), sit: $('#bm .c-sit')?.value || '0', assiette: $('#bm .c-in')?.value || '' }); // the situation and base chosen in the sheet
+      const nomPt = viewPretaxeActe.lieNom ? `${viewPretaxeActe.lieNom} (tarif : ${title})` : title; viewPretaxeActe.lieNom = '';
+      viewPretaxeActe('fiche', undefined, { ficheNom: nomPt, article: fiche.article || '', situations: situations.map(({ label, mode, valeur }) => ({ label, mode, valeur })), sit: $('#bm .c-sit')?.value || '0', assiette: $('#bm .c-in')?.value || '' }); // the situation and base chosen in the sheet
     };
     if ($('#lexFix')) $('#lexFix').onclick = async () => { const a = $('#lexFix').dataset.a;
       await updateFiche((f) => { f.articlesAutres = [f.article, ...(f.articlesAutres || [])].filter((x) => x && Lex.numOf(x) !== a).slice(0, 5); f.article = 'C. com., art. A. ' + a.slice(1); f.articleAuto = false; });

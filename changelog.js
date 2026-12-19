@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '4.02', d: '2026-12-19', items: [
+    'Fiche d’un acte : bouton « ↪ Actes liés (n) » sur la ligne « Catégorie ». Il déroule la liste des actes taxés avec ce tarif sous un autre nom (ex. sur « Contrat de mariage » : « Apport d’un bien propre à la communauté »). Un clic sur un acte lié ouvre sa pré-taxe avec ce tarif ; « + Ajouter un acte lié » en ajoute un.',
+    'Premier acte lié ajouté : « Apport d’un bien propre à la communauté » → tarif du contrat de mariage (A. 444-82).',
+  ], resout: [] },
   { v: '4.01', d: '2026-12-19', items: [
     'Fiche d’un acte : la partie « Droits d’enregistrement » est retirée (les droits se saisissent dans la pré-taxe). Ce qui y était noté reste enregistré.',
   ], resout: [] },

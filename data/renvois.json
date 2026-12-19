@@ -1,3 +1,12 @@
 [
-  { "nom": "API suite dissolution de SCI", "article": "A. 444-163-5", "source": "Capture Notafrais de Justine (ticket NOUVELLE ORGANISATION, 18/12/2026) : « ATTESTATION PROPRIETE (DISSOLUTION SCI) », mode de calcul Art. A. 444-163-5 (T5…)" }
+  {
+    "nom": "API suite dissolution de SCI",
+    "article": "A. 444-163-5",
+    "source": "Capture Notafrais de Justine (ticket NOUVELLE ORGANISATION, 18/12/2026) : « ATTESTATION PROPRIETE (DISSOLUTION SCI) », mode de calcul Art. A. 444-163-5 (T5…)"
+  },
+  {
+    "nom": "Apport d'un bien propre à la communauté",
+    "article": "A. 444-82",
+    "source": "Justine (ticket Onglets actes et pré-taxes, 17/12/2026) : taxé au tarif du contrat de mariage / changement de régime"
+  }
 ]
