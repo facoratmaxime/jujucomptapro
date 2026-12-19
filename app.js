@@ -313,6 +313,10 @@ function famOfFiche(name, f) {
 const CALC_PAR_NUM = { 54: { acte: 'vente-ancien' }, 128: { acte: 'pret' }, 137: { acte: 'pret' }, 3: FX('testament'), 5: FX('depot-testament'),
   13: FX('notoriete'), 14: FX('notoriete'), 15: FX('notoriete'), 22: FX('dee'), 23: FX('dee'), 24: FX('option-conjoint'), 26: FX('renonciation'), 27: FX('renonciation'),
   40: FX('pacs'), 41: FX('contrat-mariage'), 43: FX('pma'), 156: FX('inventaire') };
+// the tableau 5 number of each pre-tax of the categories, to open its tariff sheet (Justine: a click leads to the tariff)
+const NUM_PAR_CALC = { 'vente-ancien': 54, pret: 137, testament: 3, 'depot-testament': 5, notoriete: 13, dee: 22, 'option-conjoint': 24, renonciation: 26,
+  pacs: 40, 'contrat-mariage': 41, pma: 43, 'pma-reco': 43, inventaire: 156, serment: 156, carence: 174, recepisse: 168 };
+const numOfCalc = (c) => NUM_PAR_CALC[c.preset ? c.preset.acte : c.acte] || null;
 const calcLabel = (c) => (c.preset ? (PT.forfaits().find((x) => x[0] === c.preset.acte) || [, c.preset.acte])[1] : PT.ACTES[c.acte]?.titre || c.acte);
 const calcBtn = (c) => (PT.ACTES[c.acte] && (!c.preset || PT.forfaits().some((x) => x[0] === c.preset.acte))
   ? `<button class="ptact ok" data-calc="${esc(JSON.stringify(c))}">🧮 ${esc(calcLabel(c))}</button>` : '');
@@ -422,6 +426,12 @@ async function viewMulti(sec, dir) {
       toast(on ? `« ${calcLabel(c)} » ajoutée à Mes favoris ✓` : `« ${calcLabel(c)} » retirée de Mes favoris`); draw(); }));
     root.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => { const o = viewMulti.open; o.has(b.dataset.acc) ? o.delete(b.dataset.acc) : o.add(b.dataset.acc); draw(); }));
     root.querySelectorAll('[data-re]').forEach((e) => (e.onclick = (ev) => { ev.stopPropagation(); viewRenvoiPick(renvois.find((x) => x.k === e.dataset.re), items, sec, dir); }));
+    // an act of a category: its tariff sheet (in the general list of acts), else its pre-tax
+    root.querySelectorAll('[data-acte]').forEach((b) => (b.onclick = () => { const c = JSON.parse(b.dataset.acte), n = numOfCalc(c);
+      const i = n && items.find((x) => ficheNums(x.fiche).includes(n));
+      if (i) return viewFolder(i.handle, { title: i.name, sec, back: () => viewMulti(sec, dir) });
+      toast(n ? 'La fiche de tarif de cet acte n’est pas encore importée : la pré-taxe s’ouvre.' : 'Pas de fiche de tarif pour cet acte : la pré-taxe s’ouvre.');
+      viewPretaxeActe.from = 'actes'; viewPretaxeActe(c.acte, undefined, c.preset); }));
     root.querySelectorAll('[data-calc]').forEach((b) => (b.onclick = () => { const c = JSON.parse(b.dataset.calc); viewPretaxeActe.from = 'actes'; viewPretaxeActe(c.acte, undefined, c.preset); }));
   };
   // a family: its sub-families, each with its pre-taxes and its tariff sheets (and the acts known under another name)
@@ -455,7 +465,7 @@ async function viewMulti(sec, dir) {
   };
   // one pre-tax as a row of the drop-down list: its star, then its name (a click starts it)
   const calcStar = (c) => { if (!calcBtn(c)) return ''; const k = JSON.stringify(c), on = favPt.has(k);
-    return `<div class="item ptrowfav" data-calc="${esc(k)}"><button type="button" class="pstar ${on ? 'on' : ''}" data-favpt="${esc(k)}" title="${on ? 'Retirer de Mes favoris' : 'Ajouter à Mes favoris'}">${on ? '★' : '☆'}</button><span class="t">🧮 ${esc(calcLabel(c))}</span></div>`; };
+    return `<div class="item ptrowfav" data-acte="${esc(k)}"><button type="button" class="pstar ${on ? 'on' : ''}" data-favpt="${esc(k)}" title="${on ? 'Retirer de Mes favoris' : 'Ajouter à Mes favoris'}">${on ? '★' : '☆'}</button><span class="t">${esc(calcLabel(c))}</span></div>`; };
   const alpha = (x, y) => (x.name || x.nom).localeCompare(y.name || y.nom, 'fr', { sensitivity: 'base' });
   const rows = (l) => l.sort(alpha).map((x) => (x.handle ? itemRow(x) : rvRow(x))).join('');
   const drawAcc = () => {

@@ -1,5 +1,9 @@
 /* What changed in each version (shown on the home page). Newest first. */
 self.CHANGELOG = [
+  { v: '4.03', d: '2026-12-19', items: [
+    'Actes › catégories : un clic sur un acte du menu déroulant (ex. Droit de la famille › « Contrat de mariage sans apport ») ouvre la fiche du tarif correspondant (ici « Contrat de mariage, contre-lettre, changement de régime matrimonial », n° 41), et non plus la pré-taxe. La pré-taxe se lance ensuite depuis la fiche.',
+    'Si la fiche du tarif n’est pas encore importée (ou si l’acte n’a pas de tarif, comme la promesse de vente), la pré-taxe s’ouvre directement, avec un message.',
+  ], resout: [] },
   { v: '4.02', d: '2026-12-19', items: [
     'Fiche d’un acte : bouton « ↪ Actes liés (n) » sur la ligne « Catégorie ». Il déroule la liste des actes taxés avec ce tarif sous un autre nom (ex. sur « Contrat de mariage » : « Apport d’un bien propre à la communauté »). Un clic sur un acte lié ouvre sa pré-taxe avec ce tarif ; « + Ajouter un acte lié » en ajoute un.',
     'Premier acte lié ajouté : « Apport d’un bien propre à la communauté » → tarif du contrat de mariage (A. 444-82).',
